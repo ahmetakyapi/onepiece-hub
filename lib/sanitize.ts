@@ -1,24 +1,14 @@
-import DOMPurify from 'isomorphic-dompurify'
+import sanitize from 'sanitize-html'
 
 /**
- * Sanitize user-generated content (comments, etc)
- * Removes potentially harmful scripts while preserving safe HTML
- */
-export function sanitizeHTML(dirty: string): string {
-  return DOMPurify.sanitize(dirty, {
-    ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'br', 'p'],
-    ALLOWED_ATTR: ['href', 'title', 'target', 'rel'],
-    KEEP_CONTENT: true,
-  })
-}
-
-/**
- * Strip all HTML tags — safer for user display
+ * Kullanıcı metnindeki tüm HTML etiketlerini atar, `<` ve `&` gibi
+ * karakterleri kaçışlar.
+ *
+ * `isomorphic-dompurify` kullanılmaz: sunucuda jsdom'a dayanıyor, jsdom'un
+ * ESM bağımlılığını Vercel'in Node'u `require` edemiyor ve yorum servisi
+ * komple 500 dönüyordu. Yerel Node bunu göstermez; denemek için:
+ * `NODE_OPTIONS=--no-experimental-require-module npm start`.
  */
 export function stripHTML(dirty: string): string {
-  return DOMPurify.sanitize(dirty, {
-    ALLOWED_TAGS: [],
-    ALLOWED_ATTR: [],
-    KEEP_CONTENT: true,
-  })
+  return sanitize(dirty, { allowedTags: [], allowedAttributes: {} })
 }

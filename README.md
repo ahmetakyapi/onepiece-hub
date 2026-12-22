@@ -110,7 +110,7 @@ Sayılar burada elle tutulmaz (eskiden tutuluyordu ve eskidi): hepsi
 | Veritabanı | Drizzle ORM + Neon Postgres (`@neondatabase/serverless`) |
 | Auth | Custom JWT (jose + bcryptjs), httpOnly cookie, 30d TTL |
 | Rate Limit | Upstash Redis (opsiyonel, prod) / in-memory fallback |
-| Sanitization | isomorphic-dompurify |
+| Sanitization | sanitize-html |
 | İkonlar | lucide-react |
 | Video | OnePaceTR iframe embed |
 | Analytics | @vercel/analytics |
