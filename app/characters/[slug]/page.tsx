@@ -4,15 +4,16 @@ import { CHARACTERS, getCharacterBySlug } from '@/lib/constants/characters'
 import CharacterDetailClient from '@/components/characters/CharacterDetail'
 
 type Props = {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 export function generateStaticParams() {
   return CHARACTERS.map((c) => ({ slug: c.slug }))
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const char = getCharacterBySlug(params.slug)
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const char = getCharacterBySlug(slug)
   if (!char) return { title: 'Karakter Bulunamadı' }
   return {
     title: char.name,
@@ -20,8 +21,9 @@ export function generateMetadata({ params }: Props): Metadata {
   }
 }
 
-export default function CharacterDetailPage({ params }: Props) {
-  const char = getCharacterBySlug(params.slug)
+export default async function CharacterDetailPage({ params }: Props) {
+  const { slug } = await params
+  const char = getCharacterBySlug(slug)
   if (!char) notFound()
 
   return <CharacterDetailClient character={char} />

@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useTransform, useInView } from 'framer-motion'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { useRef } from 'react'
 import { Play, Flame, Swords, Anchor, Quote, ArrowRight } from 'lucide-react'
 import { getArcBySlug } from '@/lib/constants/arcs'

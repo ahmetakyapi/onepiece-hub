@@ -104,7 +104,7 @@ Sayılar burada elle tutulmaz (eskiden tutuluyordu ve eskidi): hepsi
 
 | Katman | Teknoloji |
 |---|---|
-| Framework | Next.js 14 App Router + TypeScript strict |
+| Framework | Next.js 16 App Router + TypeScript strict |
 | Stil | Tailwind CSS 3.4 (token'lı dark + light tema) |
 | Animasyon | Framer Motion 11 (`lib/variants.ts` standart varyantlar) |
 | Veritabanı | Drizzle ORM + Neon Postgres (`@neondatabase/serverless`) |
@@ -293,6 +293,6 @@ One Piece evreni, karakterleri, logosu **Eiichiro Oda / Shueisha / Toei Animatio
 
 **[Canlı Demo](https://onepiece-hub.vercel.app)** · **[OnePaceTR](https://www.onepacetr.net/)** · **[Drizzle Docs](https://orm.drizzle.team/)** · **[Next.js Docs](https://nextjs.org/docs)**
 
-<sub>Built with Next.js 14, Framer Motion 11 and a deep respect for Oda's 25-year adventure.</sub>
+<sub>Built with Next.js 16, Framer Motion 11 and a deep respect for Oda's 25-year adventure.</sub>
 
 </div>

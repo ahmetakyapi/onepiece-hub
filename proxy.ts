@@ -78,7 +78,7 @@ async function checkRateLimit(ip: string, path: string, max: number): Promise<bo
   return entry.count > max
 }
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
   /* Rate limiting — yalnızca durum değiştiren istekler.
@@ -114,7 +114,7 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   /* RATE_LIMITS'e yeni bir /api yolu eklediğinde buraya da eklemeyi unutma —
-     matcher dışındaki yollarda middleware hiç çalışmaz. */
+     matcher dışındaki yollarda proxy hiç çalışmaz. */
   matcher: [
     '/profile/:path*',
     '/api/auth/:path*',

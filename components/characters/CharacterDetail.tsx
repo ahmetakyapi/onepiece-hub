@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useTransform, useInView } from 'framer-motion'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { useRef, useState } from 'react'
 import { useMotionGate } from '@/hooks/useMotionGate'
 import {

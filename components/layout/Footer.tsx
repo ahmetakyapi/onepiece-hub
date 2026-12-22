@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowRight, ArrowUpRight, Github } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { motion, useReducedMotion } from 'framer-motion'
 import { BrandLockup } from '@/components/brand/CompassMark'
 import { FOOTER_SECTIONS } from '@/lib/constants/navigation'

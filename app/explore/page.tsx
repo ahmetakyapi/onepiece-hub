@@ -3,7 +3,7 @@
 import { useMemo, useState, useCallback } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { useRef } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import Image from 'next/image'
 import {
   Compass, Sparkles, RefreshCw, Users, Cherry, Map,

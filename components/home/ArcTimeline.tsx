@@ -3,7 +3,7 @@
 import { motion, useInView } from 'framer-motion'
 import { useRef } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ChevronRight, Anchor, Compass, Film, ArrowRight } from 'lucide-react'
 import { SAGAS } from '@/lib/constants/sagas'
 import { getArcsBySaga } from '@/lib/constants/arcs'

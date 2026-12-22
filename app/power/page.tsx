@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { BarChart3, ArrowRight } from 'lucide-react'
 import PowerLeaderboard from '@/components/power/PowerLeaderboard'
 import SplitText from '@/components/motion/SplitText'

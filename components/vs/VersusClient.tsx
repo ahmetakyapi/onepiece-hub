@@ -1,7 +1,7 @@
 'use client'
 
 import { memo, useMemo, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Swords, Shuffle, Trophy, ArrowRight, Zap, Skull,

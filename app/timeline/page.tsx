@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Clock, Star, BookOpen, Compass, Anchor, Flame, Swords, Crown, Globe, Sparkles, Search, X } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import PageHero from '@/components/wiki/PageHero'
 import EraShowcase from '@/components/timeline/EraShowcase'
 import { fadeUp, EASE } from '@/lib/variants'

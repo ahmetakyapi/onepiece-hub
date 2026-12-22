@@ -1,7 +1,7 @@
 'use client'
 
 import { memo, useMemo, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { ArrowRight, Crown, Medal, Sparkles } from 'lucide-react'

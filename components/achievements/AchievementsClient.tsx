@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { motion } from 'framer-motion'
 import { LogIn, Sparkles } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'

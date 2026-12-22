@@ -8,7 +8,7 @@ import {
   Crown, Flame, Skull, Heart, Eye, Swords, Globe,
   CheckCircle2, BookOpen, MapPin
 } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { SITE_STATS, formatRuntime, getArcRuntimeSeconds } from '@/lib/constants/stats'
 import { SAGAS } from '@/lib/constants/sagas'
 import { getArcBySlug } from '@/lib/constants/arcs'

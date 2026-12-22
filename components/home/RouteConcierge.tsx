@@ -11,7 +11,7 @@ import {
   Swords,
   TimerReset,
 } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { useRef } from 'react'
 import { SITE_STATS } from '@/lib/constants/stats'
 

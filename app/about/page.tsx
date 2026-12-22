@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import {
   Compass, Film, Users, BrainCircuit,
   MessageCircle, Shield, Sparkles,

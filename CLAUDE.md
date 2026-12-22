@@ -19,7 +19,7 @@ Bu kural sahibinin tüm repolarında geçerli (9 Ekim 2026).
 
 ## Stack ve Komutlar
 
-Next.js 14 App Router · TypeScript strict · Tailwind 3.4 (dark + light) ·
+Next.js 16 App Router (React 19) · TypeScript strict · Tailwind 3.4 (dark + light) ·
 Manrope + Space Mono (`next/font`) · Framer Motion 11 · Lenis · Drizzle +
 Neon (`@neondatabase/serverless`) · custom JWT (jose + bcryptjs) · Vercel.
 
@@ -31,7 +31,7 @@ npm run db:push | db:generate | db:migrate | db:studio   # drizzle-kit
 Env: `DATABASE_URL`, `AUTH_SECRET` (`openssl rand -base64 32`),
 `NEXT_PUBLIC_APP_URL` — üçü de zorunlu, yoksa `lib/env.ts` açılışta throw eder.
 `NEXT_PUBLIC_APP_NAME` opsiyonel. `UPSTASH_REDIS_REST_URL/TOKEN` opsiyonel:
-`middleware.ts` rate limit'i onlarla, yoksa in-memory çalışır.
+`proxy.ts` rate limit'i onlarla, yoksa in-memory çalışır.
 
 ## Mimari
 
@@ -47,7 +47,7 @@ Env: `DATABASE_URL`, `AUTH_SECRET` (`openssl rand -base64 32`),
   `quizScores`, `comments`, `favorites`. `users`'ta e-posta yok → şifre sıfırlama
   bilinçli olarak yok.
 - **Auth**: `lib/token.ts` + `lib/password.ts`, httpOnly cookie, 30 gün.
-  Middleware `/profile`'ı korur ve API'ye yol bazlı rate limit uygular.
+  `proxy.ts` `/profile`'ı korur ve API'ye yol bazlı rate limit uygular.
 - **İzleme**: girişli → `/api/progress`; anonim → localStorage, giriş/kayıtta
   `hooks/useAuth.tsx` DB'ye senkronlar.
 - **API**: `lib/api.ts` → `ok()` / `err()` / `serverErr()`; mesajlar Türkçe.
@@ -177,8 +177,9 @@ tanımlama. Hepsi `prefers-reduced-motion`'da kapalı.
   `<svg>`'ye Framer transform yazınca dalga perdeden kopuyor.
 - **Hero bekleme**: `hooks/useIntroReady.ts` — hero animasyonları perde kalkınca
   başlar, yoksa perdenin arkasında oynayıp biter.
-- **Rota perdesi — `RouteCurtain.tsx`**: `useRouter()` nesnesinin `push`ı
-  sarılır; `next/link` aynı nesneyi çağırdığı için tüm gezinmeler yakalanır,
+- **Rota perdesi — `RouteCurtain.tsx`**: gezinmeyi `lib/curtain.ts` üzerinden
+  yakalar. Link `@/components/ui/Link`ten, `useRouter` `@/hooks/useRouter`dan
+  gelir (`next/link` ve `next/navigation`dakiler perdeyi atlar, lint yasaklar);
   linklerin kendi onClick'i (spoiler kilidi) bozulmaz. Bölümden bölüme, aynı
   rota, `replace` → perde yok. Aktifken `<html data-curtain>`; `useViewTransition`
   o zaman View Transition'ı atlar.

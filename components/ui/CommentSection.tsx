@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { MessageCircle, Send, User, Loader2, Trash2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { fadeUp } from '@/lib/variants'

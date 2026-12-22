@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from '@/components/ui/Link'
+import { useRouter } from '@/hooks/useRouter'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Eye, ExternalLink,

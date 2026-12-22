@@ -7,7 +7,7 @@ import {
   Menu, X, BookOpen, LogOut, User,
   ChevronDown, ArrowRight, Search,
 } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { usePathname } from 'next/navigation'
 import { BrandLockup } from '@/components/brand/CompassMark'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'

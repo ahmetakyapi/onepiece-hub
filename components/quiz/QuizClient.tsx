@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import {
   ArrowLeft, BrainCircuit, CheckCircle,
   XCircle, Trophy, RotateCcw, Zap,

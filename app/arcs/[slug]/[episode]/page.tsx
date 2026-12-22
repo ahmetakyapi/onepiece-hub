@@ -4,7 +4,7 @@ import { getArcBySlug, ARCS } from '@/lib/constants/arcs'
 import WatchPageClient from '@/components/watch/WatchPage'
 
 type Props = {
-  params: { slug: string; episode: string }
+  params: Promise<{ slug: string; episode: string }>
 }
 
 export function generateStaticParams() {
@@ -16,10 +16,11 @@ export function generateStaticParams() {
   )
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const arc = getArcBySlug(params.slug)
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug, episode: episodeSlug } = await params
+  const arc = getArcBySlug(slug)
   if (!arc) return { title: 'Bulunamadı' }
-  const episode = arc.episodes.find((e) => e.slug === params.episode)
+  const episode = arc.episodes.find((e) => e.slug === episodeSlug)
   if (!episode) return { title: 'Bulunamadı' }
   return {
     title: `${episode.title} - ${arc.name}`,
@@ -27,12 +28,13 @@ export function generateMetadata({ params }: Props): Metadata {
   }
 }
 
-export default function WatchPage({ params }: Props) {
-  const arcIndex = ARCS.findIndex((a) => a.slug === params.slug)
+export default async function WatchPage({ params }: Props) {
+  const { slug, episode: episodeSlug } = await params
+  const arcIndex = ARCS.findIndex((a) => a.slug === slug)
   if (arcIndex === -1) notFound()
 
   const arc = ARCS[arcIndex]
-  const episodeIndex = arc.episodes.findIndex((e) => e.slug === params.episode)
+  const episodeIndex = arc.episodes.findIndex((e) => e.slug === episodeSlug)
   if (episodeIndex === -1) notFound()
 
   const episode = arc.episodes[episodeIndex]

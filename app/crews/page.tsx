@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Anchor, Users, Crown, Shield, Skull, Swords, Sparkles } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import PageHero from '@/components/wiki/PageHero'
 import { CREWS, CREW_TYPE_LABELS } from '@/lib/constants/crews'
 import { fadeUp, staggerContainer, EASE } from '@/lib/variants'

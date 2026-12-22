@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { motion, useInView } from 'framer-motion'
 import { ArrowRight, BookOpen, CalendarClock, Radio, Tv } from 'lucide-react'
 import { EASE } from '@/lib/variants'

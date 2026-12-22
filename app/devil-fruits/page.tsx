@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { Search, Cherry, Filter, Skull, Sparkles, Zap, ArrowRight } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import Image from 'next/image'
 import PageHero from '@/components/wiki/PageHero'
 import EmptyState from '@/components/ui/EmptyState'

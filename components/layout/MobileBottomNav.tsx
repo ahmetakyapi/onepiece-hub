@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { usePathname } from 'next/navigation'
 import { Home, Compass, Users, Globe, User } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'

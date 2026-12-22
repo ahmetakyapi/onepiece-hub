@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useMotionValue, useSpring, useTransform, useMotionTemplate } from 'framer-motion'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { Anchor, Skull, Sparkles, ArrowRight } from 'lucide-react'
 import { memo, useRef, useCallback, useEffect, useState } from 'react'
 import { fadeUp } from '@/lib/variants'

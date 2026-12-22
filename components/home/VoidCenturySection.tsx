@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useScroll, useTransform, useInView } from 'framer-motion'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { Sparkles, Map, Cherry } from 'lucide-react'

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/hooks/useRouter'
 import { useCallback } from 'react'
 
 type StartViewTransition = (cb: () => void | Promise<void>) => {

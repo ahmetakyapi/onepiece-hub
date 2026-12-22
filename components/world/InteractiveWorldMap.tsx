@@ -3,7 +3,7 @@
 import { useState, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MapPin, X, Compass, Waves, ChevronRight, AlertTriangle } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { LOCATIONS, SEAS } from '@/lib/constants/locations'
 import { getArcBySlug } from '@/lib/constants/arcs'
 import { cn } from '@/lib/utils'

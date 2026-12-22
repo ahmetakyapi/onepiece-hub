@@ -1,7 +1,7 @@
 'use client'
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { motion } from 'framer-motion'
 import {
   Check, ChevronLeft, ChevronRight, Clock, Compass, Film,

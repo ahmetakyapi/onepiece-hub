@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { motion } from 'framer-motion'
 import { Home, Compass, Map, Anchor } from 'lucide-react'
 import { fadeUp, staggerContainer } from '@/lib/variants'

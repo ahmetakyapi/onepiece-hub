@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import {
   User, Film, Trophy,
   Compass, ArrowRight, Anchor, Play, Clock, LogOut, BrainCircuit,

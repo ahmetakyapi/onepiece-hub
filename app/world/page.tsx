@@ -14,7 +14,7 @@ import {
   Map,
   Navigation,
 } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import PageHero from '@/components/wiki/PageHero'
 import WorldMap from '@/components/world/WorldMap'
 import { GlassCard } from '@/components/ui/GlassCard'

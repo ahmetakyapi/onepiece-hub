@@ -2,7 +2,7 @@
 
 import { memo, useRef } from 'react'
 import { useMotionGate } from '@/hooks/useMotionGate'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import Image from 'next/image'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import {

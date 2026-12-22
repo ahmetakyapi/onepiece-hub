@@ -1,8 +1,10 @@
 'use client'
 
 import { AnimatePresence, motion } from 'framer-motion'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRouter } from '@/hooks/useRouter'
+import { registerCurtain } from '@/lib/curtain'
 import { CompassMark } from '@/components/brand/CompassMark'
 import {
   CURTAIN_NAVIGATE_EVENT,
@@ -20,15 +22,14 @@ import {
    yukarı çıkıp yeni sayfayı açar.
 
    Nasıl: App Router'da çıkış animasyonu yok — `Link` tıklandığı anda eski
-   ağaç atılır. Perdenin önce KAPANABİLMESİ için `useRouter()`ın döndürdüğü
-   router nesnesinin `push`ı sarılır. `next/link` de aynı context nesnesinin
-   `push`ını çağırdığı için tek noktadan HER gezinme yakalanır: linkler,
-   komut paleti, kartlar. Linklerin kendi onClick mantığı (ör. spoiler
-   kilidi `preventDefault` edip gezinmeyi hiç başlatmaz) olduğu gibi çalışır,
-   çünkü araya tıklamada değil gezinmede giriyoruz. Router nesnesi yeniden
-   oluşursa effect yeniden sarar; unmount'ta orijinal geri konur.
+   ağaç atılır. Perdenin önce KAPANABİLMESİ için gezinme `lib/curtain.ts`
+   üzerinden yakalanır: `components/ui/Link` ve `hooks/useRouter` önce
+   perdeye sorar; linkler, komut paleti, kartlar hep o ikisinden geçer.
+   Linklerin kendi onClick mantığı (ör. spoiler kilidi `preventDefault` edip
+   gezinmeyi hiç başlatmaz) olduğu gibi çalışır, çünkü araya tıklamada değil
+   gezinmede giriyoruz.
 
-   Perde OYNAMAZ (orijinal `push` doğrudan çağrılır):
+   Perde OYNAMAZ (gezinme doğrudan yapılır):
    - `prefers-reduced-motion`
    - bölümden bölüme (izleme akışı + kalıcı iframe)
    - aynı rota (yalnız query/hash değişiyorsa), dış URL, `replace` */
@@ -84,34 +85,32 @@ export default function RouteCurtain() {
     safetyTimer.current = setTimeout(reveal, SAFETY_MS)
   }, [reveal, router, set])
 
-  // `push`ı sar — Link dahil tüm gezinmeler buradan geçer
+  // Gezinmeleri yakala — linkler ve `hooks/useRouter` buradan geçer
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (reduced.matches) return
 
-    const target = router as typeof router & { push: typeof router.push }
-    const original = target.push
-
-    target.push = (href, options) => {
+    const unregister = registerCurtain((href, navigate, options) => {
       let next: URL
-      try { next = new URL(href, window.location.href) } catch { return original(href, options) }
+      try { next = new URL(href, window.location.href) } catch { return false }
       const here = window.location.pathname
       const skip =
         phaseRef.current !== 'idle' ||
         next.origin !== window.location.origin ||
         next.pathname === here ||
         (isEpisodePath(next.pathname) && isEpisodePath(here))
-      if (skip) return original(href, options)
+      if (skip) return false
       scrollTopRef.current = options?.scroll !== false
-      cover(next, () => original(href, options))
-    }
+      cover(next, navigate)
+      return true
+    })
     document.documentElement.setAttribute('data-curtain', '')
 
     return () => {
-      target.push = original
+      unregister()
       document.documentElement.removeAttribute('data-curtain')
     }
-  }, [router, cover])
+  }, [cover])
 
   // Perde kapanırken geri/ileri tuşu → bekleyen gezinmeyi iptal et, aç.
   // Yoksa tarayıcı geri gider ama ardından eski hedefe yine push edilirdi.

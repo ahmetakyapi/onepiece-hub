@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { X, Shield, ChevronRight, MapPin } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { SEAS } from '@/lib/constants/locations'
 import type { Location } from '@/types'
 import { getArcBySlug } from '@/lib/constants/arcs'

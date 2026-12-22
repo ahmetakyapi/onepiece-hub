@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import { ArrowUpRight } from 'lucide-react'
 import { memo, useEffect, useRef, useState } from 'react'
 import { SAGAS } from '@/lib/constants/sagas'

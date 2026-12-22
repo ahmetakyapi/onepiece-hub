@@ -4,15 +4,16 @@ import { CREWS, getCrewBySlug } from '@/lib/constants/crews'
 import CrewDetailClient from '@/components/crews/CrewDetail'
 
 type Props = {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 export function generateStaticParams() {
   return CREWS.map((c) => ({ slug: c.slug }))
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const crew = getCrewBySlug(params.slug)
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const crew = getCrewBySlug(slug)
   if (!crew) return { title: 'Mürettebat Bulunamadı' }
   return {
     title: `${crew.name}`,
@@ -20,8 +21,9 @@ export function generateMetadata({ params }: Props): Metadata {
   }
 }
 
-export default function CrewDetailPage({ params }: Props) {
-  const crew = getCrewBySlug(params.slug)
+export default async function CrewDetailPage({ params }: Props) {
+  const { slug } = await params
+  const crew = getCrewBySlug(slug)
   if (!crew) notFound()
 
   return <CrewDetailClient crew={crew} />

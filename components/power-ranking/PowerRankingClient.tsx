@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, Crown, Swords, Zap, ChevronDown, ChevronUp, BarChart3 } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { EASE } from '@/lib/variants'

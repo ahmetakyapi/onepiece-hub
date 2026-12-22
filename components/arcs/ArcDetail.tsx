@@ -4,7 +4,7 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef, useMemo } from 'react'
 import { useMotionGate } from '@/hooks/useMotionGate'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/Link'
 import {
   ArrowLeft, Play, Compass, Film, Clock,
   ChevronRight, BrainCircuit, MessageCircle,
