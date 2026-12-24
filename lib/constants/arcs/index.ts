@@ -37,7 +37,7 @@ export function getTotalEpisodes(): number {
 
 /**
  * Arc içindeki bölüm numarasını OnePaceTR'nin global bölüm numarasına çevirir.
- * OnePaceTR URL: https://www.onepacetr.net/bolum/{globalNumber}
+ * OnePaceTR URL: https://onepacetr.net/bolum/{globalNumber}
  */
 export function getGlobalEpisodeNumber(arcSlug: string, episodeNumber: number): number {
   let total = 0

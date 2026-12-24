@@ -8,6 +8,8 @@
  * unutursan site bunu dürüstçe belli eder, yanlış "canlı" iddiası yapmaz.
  */
 
+import { PLAYER_SOURCE } from '@/lib/player-config'
+
 export type SeriesTrack = {
   /** Kısa etiket — "Manga", "Anime", "One Pace" */
   label: string
@@ -25,7 +27,7 @@ export type SeriesTrack = {
 }
 
 /** Bu verinin doğrulandığı tarih — ISO 8601 */
-export const STATUS_AS_OF = '2026-07-30' as const
+export const STATUS_AS_OF = '2026-12-24' as const
 
 export const SERIES_STATUS = {
   /** Final Saga içindeki mevcut arc — manga tarafı */
@@ -34,34 +36,29 @@ export const SERIES_STATUS = {
 
   manga: {
     label: 'Manga',
-    current: 'Bölüm 1189',
-    context: 'Elbaf Arc · Final Saga',
-    next: 'Bölüm 1190',
-    nextReleaseISO: '2026-08-09',
-    note: '3 Ağustos Oda arası, 17 Ağustos Shonen Jump arası',
+    current: 'Bölüm 1202',
+    context: 'Elbaf Arc, Final Saga',
+    next: 'Bölüm 1203',
+    nextReleaseISO: '2027-01-03',
+    note: 'Yıl sonu arasının ardından geliyor',
     status: 'ongoing',
   },
 
   anime: {
     label: 'Anime',
-    current: 'Bölüm 1171',
-    context: 'Elbaf Arc · 2. cour',
-    next: 'Bölüm 1172',
-    nextReleaseISO: '2026-08-02',
-    note: 'Elbaf arc 26 bölüm, iki cour halinde yayınlanıyor',
-    status: 'ongoing',
+    current: 'Bölüm 1180',
+    context: 'Elbaf Arc',
+    note: '1181. bölümle 2027\'de dönecek, tarih henüz açıklanmadı',
+    status: 'break',
   },
 
-  /**
-   * One Pace = bu sitenin izleme kaynağı. Egghead'e kadar paced sürüm var;
-   * Elbaf henüz One Pace formatına dönüştürülmedi.
-   */
+  /** One Pace = bu sitenin izleme kaynağı (OnePaceTR). */
   onePace: {
     label: 'One Pace',
-    current: 'Egghead Arc tamamlandı',
-    context: '36 arc · filler\'sız',
-    note: 'Elbaf arc henüz One Pace formatında yayınlanmadı',
-    status: 'caught-up',
+    current: `Bölüm ${PLAYER_SOURCE.lastEpisode}`,
+    context: 'Wano Arc, Türkçe altyazılı',
+    note: 'Wano\'nun kalanı ve Egghead, OnePaceTR yayınladıkça eklenecek',
+    status: 'ongoing',
   },
 } as const satisfies { currentArcName: string; currentSagaName: string } & Record<
   'manga' | 'anime' | 'onePace',
@@ -74,15 +71,16 @@ export const SERIES_TRACKS: readonly SeriesTrack[] = [
   SERIES_STATUS.manga,
 ] as const
 
-/**
- * Sitedeki izlenebilir içeriğin serinin neresine denk geldiği.
- * Anime bölüm numarası bazlı kaba bir oran — "ne kadar gerideyiz" göstergesi.
- */
+/** İzlenebilir bölümlerin hikâyede geldiği yer */
 export const WATCHABLE_THROUGH = {
-  arcName: 'Egghead',
-  arcSlug: 'egghead',
-  sagaName: 'Final Saga',
+  arcName: 'Wano',
+  arcSlug: 'wano',
+  sagaName: 'Dört İmparator',
 } as const
+
+/** Aynı noktaya animeyle gelmek için gereken bölüm (aşağı yuvarlanmış) ve
+ *  yayın süresi. Ana sayfadaki karşılaştırma bunu kullanır. */
+export const ANIME_EQUIVALENT = { episodes: 1030, minutesPerEpisode: 24 } as const
 
 /** "3 gün önce" / "bugün" — STATUS_AS_OF için insan-okur tazelik etiketi */
 export function getStatusFreshness(asOf: string = STATUS_AS_OF): string {

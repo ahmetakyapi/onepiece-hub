@@ -14,15 +14,17 @@ export const MAIN_LINKS = [
 
 export const WIKI_LINKS = [
   { label: 'Şeytan Meyveleri', href: '/devil-fruits', icon: Cherry, desc: 'Tüm meyveler ve güçleri' },
-  { label: 'Haki Rehberi', href: '/haki', icon: Shield, desc: 'Üç Haki türü detaylı' },
+  { label: 'Haki Rehberi', href: '/haki', icon: Shield, desc: 'Üç tür ve ustaları' },
   { label: 'Dünya Haritası', href: '/world', icon: Globe, desc: 'Denizler ve lokasyonlar' },
-  { label: 'Organizasyonlar', href: '/crews', icon: Anchor, desc: 'Mürettebat ve gruplar' },
+  { label: 'Mürettebatlar', href: '/crews', icon: Anchor, desc: 'Bayraklar ve üyeleri' },
   { label: 'Efsanevi Savaşlar', href: '/battles', icon: Swords, desc: 'İkonik dövüşler' },
-  { label: 'Ödül Sıralaması', href: '/bounties', icon: Trophy, desc: 'Bounty leaderboard' },
+  { label: 'Ödül Sıralaması', href: '/bounties', icon: Trophy, desc: 'En yüksekten en düşüğe' },
   { label: 'Güç Sıralaması', href: '/power', icon: Swords, desc: 'Karakter güç seviyeleri' },
   { label: 'Teknikler', href: '/techniques', icon: Zap, desc: 'Haki, meyve ve özel saldırılar' },
   { label: 'Karşılaştır', href: '/vs', icon: Swords, desc: 'İki karakteri yan yana kıyasla' },
-  { label: 'Zaman Çizelgesi', href: '/timeline', icon: Clock, desc: 'Kronolojik tarih' },
+  { label: 'Zaman Çizelgesi', href: '/timeline', icon: Clock, desc: 'Kayıp yüzyıldan bugüne' },
+  { label: 'Quiz', href: '/quiz', icon: BrainCircuit, desc: 'Arc arc bilgini sına' },
+  { label: 'Başarımlar', href: '/achievements', icon: Award, desc: 'İzledikçe açılan rozetler' },
 ] as const
 
 export const FOOTER_SECTIONS = [
@@ -45,16 +47,17 @@ export const FOOTER_SECTIONS = [
       { label: 'Teknikler', href: '/techniques', icon: Zap },
       { label: 'Güç Sıralaması', href: '/power', icon: Swords },
       { label: 'Dünya Haritası', href: '/world', icon: Globe },
-      { label: 'Organizasyonlar', href: '/crews', icon: Anchor },
+      { label: 'Mürettebatlar', href: '/crews', icon: Anchor },
     ],
   },
   {
     title: 'Daha Fazla',
     links: [
       { label: 'Karşılaştır', href: '/vs', icon: Swords },
+      { label: 'Quiz', href: '/quiz', icon: BrainCircuit },
       { label: 'Başarımlar', href: '/achievements', icon: Award },
       { label: 'Zaman Çizelgesi', href: '/timeline', icon: Clock },
-      { label: 'Wanted Poster', href: '/wanted-poster', icon: Scroll },
+      { label: 'Afişini Yap', href: '/wanted-poster', icon: Scroll },
       { label: 'Hakkında', href: '/about', icon: BookOpen },
     ],
   },

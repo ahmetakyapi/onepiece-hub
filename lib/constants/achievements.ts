@@ -137,7 +137,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'all-arcs',
     name: 'Korsan Kralı',
-    description: 'Tüm arc\'ları tamamla',
+    description: '30 arc tamamla',
     icon: '👑',
     tier: 'legendary',
     category: 'watching',

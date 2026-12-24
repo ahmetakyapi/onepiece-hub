@@ -78,7 +78,7 @@ export const CREWS: Crew[] = [
     captainSlug: 'whitebeard',
     status: 'disbanded',
     description: '"Dünyanın En Güçlü Adamı" Edward Newgate\'in mürettebatı. 16 komutan ve 43 müttefik mürettebattan oluşan devasa bir güçtü.',
-    history: 'Whitebeard, Rocks Korsanları\'nın dağılmasından sonra kendi mürettebatını kurdu. Mürettebatını "ailesi" olarak gördü — Korsanlar Kralı olmak yerine aile istedi. Marineford Savaşı\'nda Ace\'i kurtarmaya çalışırken hayatını kaybetti. Son sözleri: "One Piece... gerçek!"',
+    history: 'Whitebeard, Rocks Korsanları\'nın dağılmasından sonra kendi mürettebatını kurdu. Mürettebatını "ailesi" olarak gördü, Korsanlar Kralı olmak yerine aile istedi. Marineford Savaşı\'nda Ace\'i kurtarmaya çalışırken hayatını kaybetti. Son sözleri: "One Piece... gerçek!"',
     totalBounty: '~20,000,000,000+ (tahmini)',
     territory: ['Sphinx', 'Fish-Man Island (eski)'],
     notableMembers: [
@@ -108,7 +108,7 @@ export const CREWS: Crew[] = [
     captainSlug: 'blackbeard',
     status: 'active',
     description: 'Tarihte iki Şeytan Meyvesi gücünü aynı anda taşıyan tek kişi olan Blackbeard\'ın mürettebatı. Fırsatçı ve acımasız bir yapıya sahip.',
-    history: 'Teach, Whitebeard Korsanları\'nda gizlice Yami Yami meyvesini bekledi. Thatch\'i öldürüp meyveyi çaldıktan sonra kendi mürettebatını kurdu. Ace\'i yakalayarak Marineford Savaşı\'nı tetikledi. Whitebeard\'ın ölümünden sonra Gura Gura meyvesini de çaldı — iki meyve gücüne sahip tek kişi oldu.',
+    history: 'Teach, Whitebeard Korsanları\'nda gizlice Yami Yami meyvesini bekledi. Thatch\'i öldürüp meyveyi çaldıktan sonra kendi mürettebatını kurdu. Ace\'i yakalayarak Marineford Savaşı\'nı tetikledi. Whitebeard\'ın ölümünden sonra Gura Gura meyvesini de çaldı, iki meyve gücüne sahip tek kişi oldu.',
     territory: ['Hachinosu (Korsan Adası)', 'Eski Whitebeard toprakları'],
     notableMembers: [
       { name: 'Marshall D. Teach', slug: 'blackbeard', role: 'Kaptan / Amiral' },
@@ -137,7 +137,7 @@ export const CREWS: Crew[] = [
     captainSlug: 'bigmom',
     status: 'defeated',
     description: 'Charlotte Linlin (Big Mom) tarafından yönetilen ve Totto Land\'ı kontrol eden devasa mürettebat. Big Mom\'un 85 çocuğu mürettebatın çekirdeğini oluşturur.',
-    history: 'Big Mom, 5 yaşında Elbaf\'ta Haoshoku Haki\'yi kullanarak kaos yarattı. Mother Carmel\'in gizemli kayboluşundan sonra kendi mürettebatını kurdu ve Totto Land\'ı inşa etti — tüm ırkların bir arada yaşadığı bir ütopya (aslında distopya). Wano\'da Law ve Kid tarafından yenildi.',
+    history: 'Big Mom, 5 yaşında Elbaf\'ta Haoshoku Haki\'yi kullanarak kaos yarattı. Mother Carmel\'in gizemli kayboluşundan sonra kendi mürettebatını kurdu ve Totto Land\'ı inşa etti, tüm ırkların bir arada yaşadığı bir ütopya (aslında distopya). Wano\'da Law ve Kid tarafından yenildi.',
     territory: ['Totto Land (35 ada)'],
     notableMembers: [
       { name: 'Charlotte Linlin', slug: 'bigmom', role: 'Kaptan' },
@@ -191,7 +191,7 @@ export const CREWS: Crew[] = [
     captain: 'Gol D. Roger',
     status: 'disbanded',
     description: 'Grand Line\'ı fetheden ve Laugh Tale\'e ulaşan tek mürettebat. Korsanlar Kralı Gol D. Roger\'ın efsanevi mürettebatı.',
-    history: 'Roger, ölümcül bir hastalığa yakalanmadan önce Grand Line\'ın sonuna ulaşmayı başardı. Dört Road Poneglyph\'i takip ederek Laugh Tale\'e vardı ve One Piece\'i buldu — ki bu onu o kadar güldürdü ki adaya "Laugh Tale" adını verdi. Roger, kendini Deniz Kuvvetleri\'ne teslim etti ve idam edildi. Son sözleri Büyük Korsan Çağı\'nı başlattı.',
+    history: 'Roger, ölümcül bir hastalığa yakalanmadan önce Grand Line\'ın sonuna ulaşmayı başardı. Dört Road Poneglyph\'i takip ederek Laugh Tale\'e vardı ve One Piece\'i buldu, ki bu onu o kadar güldürdü ki adaya "Laugh Tale" adını verdi. Roger, kendini Deniz Kuvvetleri\'ne teslim etti ve idam edildi. Son sözleri Büyük Korsan Çağı\'nı başlattı.',
     notableMembers: [
       { name: 'Gol D. Roger', role: 'Kaptan (Korsanlar Kralı)' },
       { name: 'Silvers Rayleigh', role: 'Yan Kaptan (Karanlık Kral)' },
@@ -218,7 +218,7 @@ export const CREWS: Crew[] = [
     type: 'marine',
     status: 'active',
     description: 'Dünya Hükümeti\'nin deniz askeri gücü. Adaleti ve düzeni sağlamakla görevli dünyanın en büyük askeri organizasyonu. Üç Amiral, bir Büyük Amiral ve binlerce asker.',
-    history: 'Deniz Kuvvetleri, Dünya Hükümeti\'nin kurulmasıyla birlikte oluşturuldu. Korsanlara, devrimcilere ve diğer tehditlere karşı savaşır. Ancak "adalet" anlayışı tartışmalıdır — Absolute Justice (Mutlak Adalet) taraftarları sivilleri bile feda edebilir.',
+    history: 'Deniz Kuvvetleri, Dünya Hükümeti\'nin kurulmasıyla birlikte oluşturuldu. Korsanlara, devrimcilere ve diğer tehditlere karşı savaşır. Ancak "adalet" anlayışı tartışmalıdır, Absolute Justice (Mutlak Adalet) taraftarları sivilleri bile feda edebilir.',
     notableMembers: [
       { name: 'Sakazuki / Akainu', slug: 'akainu', role: 'Büyük Amiral (Fleet Admiral)' },
       { name: 'Borsalino / Kizaru', slug: 'kizaru', role: 'Amiral' },
@@ -268,7 +268,7 @@ export const CREWS: Crew[] = [
     type: 'government',
     status: 'disbanded',
     description: 'Dünya Hükümeti tarafından tanınan yedi güçlü korsan. Deniz Kuvvetleri ile işbirliği karşılığında serbestçe korsanlık yapabilirler. Reverie kararıyla sistem kaldırıldı.',
-    history: 'Shichibukai sistemi, korsanlar arasında denge sağlamak için kuruldu. Yonko, Deniz Kuvvetleri ve Shichibukai — bu üç güç dünya dengesini koruyordu. Ancak üyelerin çoğu güvenilmez çıkınca ve Fujitora\'nın girişimleriyle Reverie\'de sistem kaldırıldı.',
+    history: 'Shichibukai sistemi, korsanlar arasında denge sağlamak için kuruldu. Yonko, Deniz Kuvvetleri ve Shichibukai, bu üç güç dünya dengesini koruyordu. Ancak üyelerin çoğu güvenilmez çıkınca ve Fujitora\'nın girişimleriyle Reverie\'de sistem kaldırıldı.',
     notableMembers: [
       { name: 'Dracule Mihawk', slug: 'mihawk', role: 'Dünyanın En İyi Kılıç Ustası' },
       { name: 'Boa Hancock', slug: 'hancock', role: 'Korsan İmparatoriçesi' },
