@@ -1,302 +1,138 @@
-'use client'
-
-import { motion, useScroll, useTransform } from 'framer-motion'
-import Image from 'next/image'
 import Link from '@/components/ui/Link'
-import { useRef } from 'react'
-import { useMotionGate } from '@/hooks/useMotionGate'
-import {
-  ArrowLeft, Crown, Users, Skull, BookOpen,
-  Trophy, MapPin, Anchor, Star, ArrowRight,
-} from 'lucide-react'
-import { fadeUp, staggerContainer, EASE } from '@/lib/variants'
-import { CREW_TYPE_LABELS } from '@/lib/constants/crews'
-import { getCharacterImage, getCharacterThumb } from '@/lib/constants/images'
 import FavoriteButton from '@/components/ui/FavoriteButton'
+import CrewCard from '@/components/crews/CrewCard'
+import { crewPortraits } from '@/components/crews/CrewCover'
+import { CREW_STATUS } from '@/components/crews/crew-text'
+import DetailHero from '@/components/related/DetailHero'
+import PortraitCard from '@/components/related/PortraitCard'
+import Section from '@/components/related/Section'
+import { bountyLabel, crewBountyLabel, resolveCharacterSlug, tidy, toParagraphs } from '@/components/related/format'
+import { getCharacterBySlug } from '@/lib/constants/characters'
+import { CREWS, CREW_TYPE_LABELS } from '@/lib/constants/crews'
+import { getCharacterImage, getCharacterThumb } from '@/lib/constants/images'
 import type { Crew } from '@/types'
-import SplitText from '@/components/motion/SplitText'
 
-export default function CrewDetailClient({ crew }: { crew: Crew }) {
-  /* Kaydırmaya bağlı parallax yalnız md+ ve hareket azaltma kapalıyken (§ 16) */
-  const parallaxEnabled = useMotionGate()
+/* Üye ızgarası hiç boşluk bırakmaz: tek sayılı kadroda ilk kart iki sütuna
+   yayılır, beş ve üstünde masaüstünde iki satır da kaplar. */
+function memberColumns(count: number): string {
+  if (count === 7 || count === 10) return 'md:grid-cols-5'
+  if (count < 4) return ['', 'md:grid-cols-1', 'md:grid-cols-2', 'md:grid-cols-3'][count]
+  return 'md:grid-cols-4'
+}
 
-  const heroRef = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  })
-  const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1.05, 1.25])
+function featureClass(count: number): string {
+  if (count % 2 === 0) return ''
+  if (count === 1) return 'col-span-2 sm:aspect-[2/1] md:col-span-1 md:aspect-[3/4]'
+  if (count === 3) return 'col-span-2 aspect-[4/3] md:col-span-1 md:aspect-[3/4]'
+  return 'col-span-2 aspect-[4/3] md:row-span-2 md:aspect-auto md:h-full'
+}
 
-  const captainImg = crew.captainSlug ? getCharacterImage(crew.captainSlug) : ''
+export default function CrewDetail({ crew }: { crew: Crew }) {
+  const portraits = crewPortraits(crew)
+  const members = crew.notableMembers.map((m) => ({ ...m, slug: resolveCharacterSlug(m.name, m.slug) }))
+  const pictured = members.filter((m) => m.slug)
+  const others = members.filter((m) => !m.slug)
+  const status = CREW_STATUS[crew.status]
+  const total = crewBountyLabel(crew.totalBounty)
+  const sideList = others.length > 0 && pictured.length <= 4
+
+  const index = CREWS.findIndex((c) => c.slug === crew.slug)
+  const next = [1, 2].map((step) => CREWS[(index + step) % CREWS.length])
 
   return (
-    <main className="relative min-h-screen">
-      {/* ─── Cinematic Hero ─────────────────────────────────── */}
-      <section
-        ref={heroRef}
-        className="relative h-[64vh] min-h-[380px] overflow-hidden sm:h-[68vh] sm:min-h-[400px] md:min-h-[440px]"
-      >
-        {captainImg ? (
-          <motion.div className="absolute inset-0" style={parallaxEnabled ? { y: heroY, scale: heroScale } : {}}>
-            <Image
-              src={captainImg}
-              alt={crew.captain || crew.name}
-              fill
-              className="object-cover object-top"
-              sizes="100vw"
-              priority
-            />
-          </motion.div>
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-ocean-surface to-ocean-deep" />
-        )}
+    <main className="relative z-10 min-h-screen pb-20">
+      <DetailHero
+        title={crew.name}
+        japanese={crew.japaneseName}
+        description={tidy(crew.description)}
+        facts={[
+          ...(total ? [{ label: 'Toplam ödül', value: `${total} Berry`, gold: true }] : []),
+          ...(crew.captain ? [{ label: 'Kaptan', value: crew.captain }] : []),
+          { label: 'Öne çıkan üye', value: String(crew.notableMembers.length) },
+        ]}
+        images={portraits.slice(0, 4).map((slug) => ({ src: getCharacterImage(slug), alt: getCharacterBySlug(slug)?.name ?? '' }))}
+        ambient={getCharacterThumb(portraits[0] ?? '')}
+        back={{ href: '/crews', label: 'Bütün topluluklar' }}
+        actions={<FavoriteButton targetType="crew" targetSlug={crew.slug} />}
+        badge={
+          <span className="inline-flex gap-3 rounded-md bg-ocean-deep/70 px-3 py-1 text-sm font-bold text-pirate-text ring-1 ring-ink/15">
+            {CREW_TYPE_LABELS[crew.type]}
+            <span className={status.tone}>{status.label}</span>
+          </span>
+        }
+      />
 
-        <div className="absolute inset-0 bg-gradient-to-b from-ocean-deep/40 via-ocean-deep/30 to-ocean-deep" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ocean-deep/65 via-transparent to-ocean-deep/45" />
-        <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-ocean-deep via-ocean-deep/85 to-transparent" />
-
-        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-gold/[0.08] blur-[80px]" />
-        <div className="pointer-events-none absolute -left-28 -bottom-28 h-80 w-80 rounded-full bg-sea/[0.05] blur-[80px]" />
-
-        <motion.div
-          initial={{ opacity: 0, x: -12 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4, ease: EASE }}
-          className="absolute left-0 right-0 top-0 z-10 px-6 pt-24 sm:pt-28"
-        >
-          <div className="mx-auto max-w-4xl">
-            <Link
-              href="/crews"
-              className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-ocean-deep/50 px-4 py-2 text-[13px] text-pirate-text/70 backdrop-blur-md transition-all duration-300 hover:border-gold/30 hover:text-gold group"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
-              Tüm Organizasyonlar
-            </Link>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE, delay: 0.15 }}
-          className="absolute inset-x-0 bottom-0 z-10 px-6 pb-10 sm:pb-14"
-        >
-          <div className="mx-auto max-w-4xl">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-md ${crew.bg} ${crew.color}`}>
-                {CREW_TYPE_LABELS[crew.type]}
-              </span>
-              <span className={`rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur-md ${
-                crew.status === 'active' ? 'border-accent-emerald/30 bg-accent-emerald/10 text-accent-emerald' :
-                crew.status === 'disbanded' ? 'border-pirate-muted/30 bg-pirate-muted/10 text-pirate-muted' :
-                'border-luffy/30 bg-luffy/10 text-luffy'
-              }`}>
-                <span className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${
-                  crew.status === 'active' ? 'bg-accent-emerald animate-pulse' :
-                  crew.status === 'disbanded' ? 'bg-pirate-muted/60' : 'bg-luffy'
-                }`} />
-                {crew.status === 'active' ? 'Aktif' :
-                 crew.status === 'disbanded' ? 'Dağıtılmış' :
-                 crew.status === 'defeated' ? 'Yenilmiş' : 'Bilinmiyor'}
-              </span>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <Section title="Kadro" note={`${members.length} öne çıkan üye`} className="mt-14">
+          <div className={sideList ? `grid gap-8 lg:gap-12 ${pictured.length === 1 ? 'md:grid-cols-[20rem_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'}` : ''}>
+            <div className={`grid grid-cols-2 gap-3 self-start sm:gap-4 ${memberColumns(pictured.length)} ${!sideList && pictured.length < 4 ? 'max-w-5xl' : ''}`}>
+              {pictured.map((m, i) => (
+                <PortraitCard
+                  key={m.name}
+                  slug={m.slug}
+                  name={m.name.split(' / ')[0]}
+                  line={tidy(m.role)}
+                  lineClass="text-pirate-text/85"
+                  meta={bountyLabel(getCharacterBySlug(m.slug)?.bounty) || undefined}
+                  className={i === 0 ? featureClass(pictured.length) : undefined}
+                />
+              ))}
             </div>
-
-            <div className="mb-2 flex flex-wrap items-center gap-3">
-              {/* Kaptan fotoğrafının üstünde duran metin — okunabilirlik
-                  gölgesi token'lı, iki temada da doğru yöne düşer. */}
-              <SplitText as="h1" play delay={0.2} className={`text-4xl font-extrabold drop-shadow-[0_4px_24px_rgb(var(--ocean-deep)/0.6)] sm:text-5xl md:text-6xl ${crew.color}`} text={crew.name} />
-              <FavoriteButton targetType="crew" targetSlug={crew.slug} />
-            </div>
-            <p className="mb-4 font-mono text-sm text-pirate-text/50 drop-shadow-[0_2px_6px_rgb(var(--ocean-deep)/0.5)]">
-              {crew.japaneseName}
-            </p>
-            <p className="max-w-2xl text-sm leading-relaxed text-pirate-text/80 drop-shadow-[0_2px_8px_rgb(var(--ocean-deep)/0.5)] sm:text-base">
-              {crew.description}
-            </p>
-          </div>
-        </motion.div>
-      </section>
-
-      <div className="mx-auto max-w-4xl px-6 pt-10 pb-20">
-        <motion.div variants={staggerContainer(0.1)} initial="hidden" animate="visible">
-          {/* Quick stats */}
-          <motion.div variants={fadeUp} className="mb-10 grid gap-3 sm:grid-cols-3">
-            {crew.captain && (
-              <div className="bento-card flex items-center gap-3 rounded-xl px-4 py-3">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gold/10 border border-gold/20">
-                  <Crown className="h-4 w-4 text-gold" />
-                </div>
-                <div className="min-w-0">
-                  <p className="eyebrow text-pirate-muted">Lider</p>
-                  {crew.captainSlug ? (
-                    <Link href={`/characters/${crew.captainSlug}`} className="block truncate text-sm font-bold text-gold transition-colors hover:text-gold-bright">
-                      {crew.captain}
-                    </Link>
-                  ) : (
-                    <p className="truncate text-sm font-bold text-pirate-text">{crew.captain}</p>
-                  )}
-                </div>
-              </div>
-            )}
-            {crew.totalBounty && (
-              <div className="bento-card flex items-center gap-3 rounded-xl px-4 py-3">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gold/10 border border-gold/20">
-                  <Trophy className="h-4 w-4 text-gold" />
-                </div>
-                <div>
-                  <p className="eyebrow text-pirate-muted">Toplam Ödül</p>
-                  <p className="stat-number font-mono text-sm font-bold text-gold">{crew.totalBounty} Berry</p>
-                </div>
-              </div>
-            )}
-            <div className="bento-card flex items-center gap-3 rounded-xl px-4 py-3">
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-sea/10 border border-sea/20">
-                <Users className="h-4 w-4 text-sea" />
-              </div>
-              <div>
-                <p className="eyebrow text-pirate-muted">Bilinen Üye</p>
-                <p className="stat-number font-mono text-sm font-bold text-sea">{crew.notableMembers.length} korsan</p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* History */}
-          <motion.div variants={fadeUp} className="mb-10">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-pirate-text">
-              <BookOpen className="h-5 w-5 text-gold" />
-              Tarihçe
-            </h2>
-            <div className="bento-card relative overflow-hidden rounded-2xl p-6">
-              <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-gold/40 via-sea/25 to-transparent" />
-              <p className="pl-4 text-sm leading-relaxed text-pirate-muted whitespace-pre-line sm:text-[15px]">
-                {crew.history}
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Members — avatar grid */}
-          <motion.div variants={fadeUp} className="mb-10">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-pirate-text">
-              <Users className="h-5 w-5 text-gold" />
-              Önemli Üyeler
-              <span className={`ml-1 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ${crew.bg} ${crew.color}`}>
-                {crew.notableMembers.length}
-              </span>
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {crew.notableMembers.map((member) => {
-                const img = member.slug ? getCharacterThumb(member.slug) : ''
-                const inner = (
-                  <div className="bento-card group relative flex items-center gap-3 overflow-hidden rounded-2xl p-3 transition-all duration-500 hover:border-gold/20">
-                    <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl border border-pirate-border/30 bg-ocean-surface">
-                      {img ? (
-                        <Image
-                          src={img}
-                          alt={member.name}
-                          fill
-                          className="object-cover object-top transition-transform duration-500 group-hover:scale-110"
-                          sizes="56px"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center">
-                          <Users className="h-5 w-5 text-pirate-muted/40" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-pirate-text transition-colors group-hover:text-gold">
-                        {member.name}
-                      </p>
-                      <p className="truncate text-[11px] text-pirate-muted">{member.role}</p>
-                    </div>
-                    {member.slug && (
-                      <ArrowRight className="h-4 w-4 flex-shrink-0 text-pirate-muted/40 transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-gold" />
-                    )}
-                  </div>
-                )
-                return member.slug ? (
-                  <Link key={member.name} href={`/characters/${member.slug}`}>
-                    {inner}
-                  </Link>
-                ) : (
-                  <div key={member.name}>{inner}</div>
-                )
-              })}
-            </div>
-          </motion.div>
-
-          {/* Territory */}
-          {crew.territory && crew.territory.length > 0 && (
-            <motion.div variants={fadeUp} className="mb-10">
-              <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-pirate-text">
-                <MapPin className="h-5 w-5 text-sea" />
-                Topraklar
-              </h2>
-              <div className="bento-card rounded-2xl p-4">
-                <div className="flex flex-wrap gap-2">
-                  {crew.territory.map((t) => (
-                    <span key={t} className="inline-flex items-center gap-1.5 rounded-lg border border-sea/20 bg-sea/5 px-3 py-1.5 text-xs font-medium text-sea">
-                      <Anchor className="h-3 w-3" />
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Achievements */}
-          <motion.div variants={fadeUp} className="mb-10">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-pirate-text">
-              <Trophy className="h-5 w-5 text-gold" />
-              Başarılar
-            </h2>
-            <div className="bento-card rounded-2xl p-5">
-              <div className="space-y-3">
-                {crew.achievements.map((achievement, i) => (
-                  <div key={i} className="group flex gap-3 rounded-xl border border-pirate-border/20 bg-ocean-surface/40 px-4 py-3 transition-colors hover:border-gold/20 hover:bg-gold/[0.03]">
-                    <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-gold/10 border border-gold/25">
-                      <Star className="h-2.5 w-2.5 text-gold" />
-                    </div>
-                    <p className="flex-1 text-sm leading-relaxed text-pirate-muted group-hover:text-pirate-text transition-colors">
-                      {achievement}
-                    </p>
-                  </div>
+            {others.length > 0 && (
+              <ul className={sideList ? 'self-start' : 'mt-8 grid gap-x-10 sm:grid-cols-2'}>
+                {others.map((m) => (
+                  <li key={m.name} className="border-t border-pirate-border py-3.5 last:border-b sm:last:odd:col-span-2">
+                    <p className="text-base font-bold text-pirate-text">{m.name}</p>
+                    <p className="text-sm text-pirate-muted">{tidy(m.role)}</p>
+                  </li>
                 ))}
-              </div>
+              </ul>
+            )}
+          </div>
+        </Section>
+
+        <div className="mt-16 grid gap-12 sm:mt-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
+          <section>
+            <h2 className="text-2xl font-extrabold text-pirate-text sm:text-3xl">Tarihçe</h2>
+            <div className="mt-5 max-w-[68ch] space-y-5 text-base leading-[1.8] text-pirate-text/90 sm:text-lg sm:leading-[1.8]">
+              {toParagraphs(crew.history, 2).map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
             </div>
-          </motion.div>
-
-          {/* Jolly Roger — dramatic showcase */}
-          {crew.jollyRoger && (
-            <motion.div variants={fadeUp} className="mb-10">
-              <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-pirate-text">
-                <Skull className="h-5 w-5 text-pirate-text" />
-                Jolly Roger
-              </h2>
-              <div className="relative overflow-hidden rounded-2xl border border-gold/20 bg-gradient-to-br from-ocean-deep via-ocean-surface to-ocean-deep p-6 sm:p-8">
-                <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-luffy/[0.06] blur-[100px]" />
-                <div className="pointer-events-none absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-gold/[0.05] blur-[80px]" />
-
-                <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:items-start">
-                  <div className="relative flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-2xl border-2 border-gold/25 bg-ocean-deep/70">
-                    <Skull className="h-12 w-12 text-pirate-text/80" />
-                    <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-gold/[0.08] to-transparent" />
+            {(crew.jollyRoger || (crew.territory && crew.territory.length > 0)) && (
+              <dl className="mt-8 grid max-w-[68ch] gap-x-8 gap-y-4 border-t border-pirate-border pt-6 sm:grid-cols-2">
+                {crew.jollyRoger && (
+                  <div>
+                    <dt className="text-sm text-pirate-muted">Bayrağı</dt>
+                    <dd className="mt-0.5 text-base font-semibold text-pirate-text">{tidy(crew.jollyRoger)}</dd>
                   </div>
-                  <div className="flex-1 text-center sm:text-left">
-                    <p className="eyebrow mb-2 text-gold/70">
-                      Sembol
-                    </p>
-                    <p className="text-sm leading-relaxed text-pirate-text sm:text-base">
-                      {crew.jollyRoger}
-                    </p>
+                )}
+                {crew.territory && crew.territory.length > 0 && (
+                  <div>
+                    <dt className="text-sm text-pirate-muted">Toprakları</dt>
+                    <dd className="mt-0.5 text-base font-semibold text-pirate-text">{crew.territory.map(tidy).join(', ')}</dd>
                   </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </motion.div>
+                )}
+              </dl>
+            )}
+          </section>
+          <section>
+            <h2 className="text-2xl font-extrabold text-pirate-text">Yaptıkları</h2>
+            <ol className="mt-5">
+              {crew.achievements.map((text, i) => (
+                <li key={text} className="reveal grid grid-cols-[2.25rem_minmax(0,1fr)] border-t border-pirate-border py-4">
+                  <span aria-hidden className="font-mono text-base font-bold text-gold">{i + 1}</span>
+                  <span className="text-base text-pirate-text">{tidy(text)}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <Section title="Sıradaki Topluluklar">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+            {next.map((c) => <CrewCard key={c.slug} crew={c} wide />)}
+          </div>
+          <Link href="/crews" className="btn-ghost mt-6">Bütün topluluklara dön</Link>
+        </Section>
       </div>
     </main>
   )

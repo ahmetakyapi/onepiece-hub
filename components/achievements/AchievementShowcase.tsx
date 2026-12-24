@@ -1,107 +1,55 @@
-'use client'
-
-import { motion } from 'framer-motion'
-import { Award, Lock } from 'lucide-react'
-import { ACHIEVEMENTS, TIER_CONFIG, type UserStats } from '@/lib/constants/achievements'
+import { cn } from '@/lib/utils'
+import { TIER_CONFIG, type AchievementTier } from '@/lib/constants/achievements'
 import AchievementCard from './AchievementCard'
-import { EASE } from '@/lib/variants'
+import { TIERS, type Badge } from './progress'
 
-interface AchievementShowcaseProps {
-  stats: UserStats
+/* Kademe yükseldikçe kart büyür: altı bronz, beş gümüş, üç altın, iki efsane.
+   Sütun sayısı kademedeki rozet sayısı kadar, tek kalan kart olmaz. */
+const GRID: Record<AchievementTier, string> = {
+  bronze: 'md:grid-cols-3 lg:grid-cols-6',
+  silver: 'md:grid-cols-5',
+  gold: 'md:grid-cols-3',
+  legendary: 'md:grid-cols-2',
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  watching: 'İzleme',
-  quiz: 'Quiz',
-  exploration: 'Keşif',
-  social: 'Sosyal',
+const TIER_TEXT: Record<AchievementTier, string> = {
+  bronze: 'İlk adımlar. Bir akşamda birkaçını birden açabilirsin.',
+  silver: 'Düzenli izleyenlerin rozetleri.',
+  gold: 'Yolu yarılayanlara.',
+  legendary: 'Rotanın sonunu görenlere.',
 }
 
-export default function AchievementShowcase({ stats }: AchievementShowcaseProps) {
-  const unlocked = ACHIEVEMENTS.filter((a) => a.check(stats))
-  const locked = ACHIEVEMENTS.filter((a) => !a.check(stats))
-  const total = ACHIEVEMENTS.length
-  const progress = (unlocked.length / total) * 100
-
-  // Group by category
-  const categories = Object.entries(
-    ACHIEVEMENTS.reduce<Record<string, typeof ACHIEVEMENTS>>((acc, a) => {
-      if (!acc[a.category]) acc[a.category] = []
-      acc[a.category].push(a)
-      return acc
-    }, {}),
-  )
-
+export default function AchievementShowcase({ badges }: { badges: Badge[] }) {
   return (
-    <div className="space-y-8">
-      {/* Summary header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: EASE }}
-        className="bento-card overflow-hidden rounded-2xl p-6"
-      >
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold/10">
-            <Award className="h-5 w-5 text-gold" />
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-pirate-text">Başarımlar</h3>
-            <p className="font-mono text-[11px] text-pirate-muted">
-              {unlocked.length}/{total} tamamlandı
-            </p>
-          </div>
-          <div className="ml-auto text-right">
-            <p className="text-2xl font-bold text-gold stat-number">%{Math.round(progress)}</p>
-          </div>
-        </div>
-
-        {/* Progress bar */}
-        <div className="h-2 overflow-hidden rounded-full bg-ocean-surface">
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${progress}%` }}
-            transition={{ duration: 1, ease: EASE, delay: 0.3 }}
-            className="h-full rounded-full bg-gradient-to-r from-sea via-gold to-luffy"
-          />
-        </div>
-
-        {/* Tier summary */}
-        <div className="mt-4 flex flex-wrap gap-3">
-          {(['bronze', 'silver', 'gold', 'legendary'] as const).map((tier) => {
-            const tierAchievements = unlocked.filter((a) => a.tier === tier)
-            const config = TIER_CONFIG[tier]
-            return (
-              <div key={tier} className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 ${config.bg}`}>
-                <span className={`font-mono text-xs font-bold ${config.color}`}>{tierAchievements.length}</span>
-                <span className="eyebrow text-pirate-muted">{config.label}</span>
+    <div className="space-y-14 sm:space-y-20">
+      {TIERS.map((tier) => {
+        const items = badges.filter((b) => b.achievement.tier === tier)
+        const open = items.filter((b) => b.unlocked).length
+        const wide = tier === 'gold' || tier === 'legendary'
+        return (
+          <section key={tier} aria-labelledby={`tier-${tier}`}>
+            <div className="mb-5 flex items-end justify-between gap-4 sm:mb-7">
+              <div>
+                <h2 id={`tier-${tier}`} className={cn('text-3xl font-extrabold sm:text-5xl', TIER_CONFIG[tier].color)}>
+                  {TIER_CONFIG[tier].label}
+                </h2>
+                <p className="mt-1.5 text-sm text-pirate-muted sm:text-base">{TIER_TEXT[tier]}</p>
               </div>
-            )
-          })}
-        </div>
-      </motion.div>
-
-      {/* Categories */}
-      {categories.map(([category, achievements]) => (
-        <div key={category}>
-          <h4 className="mb-3 flex items-center gap-2 text-sm font-bold text-pirate-text">
-            {CATEGORY_LABELS[category] ?? category}
-            <span className="font-mono text-xs font-bold text-pirate-muted">
-              {achievements.filter((a) => a.check(stats)).length}/{achievements.length}
-            </span>
-          </h4>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {achievements.map((achievement, i) => (
-              <AchievementCard
-                key={achievement.id}
-                achievement={achievement}
-                unlocked={achievement.check(stats)}
-                index={i}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
+              <p className="stat-number flex-shrink-0 text-xl font-extrabold text-pirate-text sm:text-3xl">
+                {open}
+                <span className="text-pirate-muted"> / {items.length}</span>
+              </p>
+            </div>
+            <ul className={cn('grid gap-3 sm:gap-4', GRID[tier])}>
+              {items.map((badge) => (
+                <li key={badge.achievement.id} className="reveal">
+                  <AchievementCard badge={badge} wide={wide} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
     </div>
   )
 }

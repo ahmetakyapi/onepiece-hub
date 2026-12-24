@@ -63,7 +63,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https://static.wikia.nocookie.net https://i.imgur.com https://cdn.myanimelist.net https://avatars.githubusercontent.com",
-              "frame-src https://www.onepacetr.net",
+              "frame-src 'none'",
               "connect-src 'self' https://va.vercel-scripts.com",
             ].join('; '),
           },

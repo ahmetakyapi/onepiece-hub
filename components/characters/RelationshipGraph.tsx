@@ -53,8 +53,11 @@ function buildSelected(slug: string): SelectedInfo | null {
   return { slug, name: char.name, relations }
 }
 
+/** "Monkey D. Luffy" → "Luffy": dar etikette ayırt eden kısım son sözcük. */
+const shortName = (name: string) => name.replace(/\s*\(.*\)/, '').split(' ').at(-1) ?? name
+
 export default function RelationshipGraph() {
-  const [selected, setSelected] = useState<SelectedInfo | null>(null)
+  const [selected, setSelected] = useState<SelectedInfo | null>(() => buildSelected('luffy'))
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null)
   const [filterType, setFilterType] = useState<RelationType | null>(null)
   const [isMobile, setIsMobile] = useState(false)
@@ -67,17 +70,9 @@ export default function RelationshipGraph() {
     return () => mq.removeEventListener('change', update)
   }, [])
 
-  // Default: show Luffy's relations on mobile for instant context
-  useEffect(() => {
-    if (isMobile && !selected) {
-      const luffy = buildSelected('luffy')
-      if (luffy) setSelected(luffy)
-    }
-  }, [isMobile, selected])
-
   const svgSize = 1200
   const center = svgSize / 2
-  const radius = 450
+  const radius = 520
 
   const positions = useMemo(() => {
     const layout = getCircularLayout(GRAPH_CHARACTERS.length, center, center, radius)
@@ -103,12 +98,12 @@ export default function RelationshipGraph() {
   }, [selected, filterType])
 
   return (
-    <div className="space-y-4">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start">
       {/* Filter chips */}
-      <div className="-mx-2 flex gap-2 overflow-x-auto px-2 pb-1 scrollbar-thin sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+      <div className="-mx-2 flex min-w-0 gap-2 overflow-x-auto px-2 pb-1 scrollbar-thin sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 lg:col-span-2">
         <button
           onClick={() => setFilterType(null)}
-          className={cn('chip flex-shrink-0', !filterType && 'border-gold/30 bg-gold/10 text-gold')}
+          className={cn('chip h-11 flex-shrink-0', !filterType && 'border-gold/30 bg-gold/10 text-gold')}
         >
           Tümü
         </button>
@@ -116,7 +111,7 @@ export default function RelationshipGraph() {
           <button
             key={type}
             onClick={() => setFilterType(type as RelationType)}
-            className={cn('chip flex-shrink-0', filterType === type && 'border-gold/30 bg-gold/10 text-gold')}
+            className={cn('chip h-11 flex-shrink-0', filterType === type && 'border-gold/30 bg-gold/10 text-gold')}
           >
             <span className="h-2 w-2 rounded-full" style={{ background: relationColor(type as RelationType) }} />
             {config.label}
@@ -126,7 +121,7 @@ export default function RelationshipGraph() {
 
       {/* Mobile: character picker rail */}
       {isMobile && (
-        <div className="bento-card overflow-hidden rounded-2xl p-4">
+        <div className="bento-card min-w-0 overflow-hidden rounded-2xl p-4">
           <p className="eyebrow mb-3 px-1 text-pirate-muted">
             Karakter seç, ilişkilerini gör
           </p>
@@ -168,9 +163,9 @@ export default function RelationshipGraph() {
                   </div>
                   <span className={cn(
                     'line-clamp-2 text-center text-xs font-semibold leading-tight transition-colors',
-                    isActive ? 'text-gold' : 'text-pirate-muted/70',
+                    isActive ? 'text-gold' : 'text-pirate-muted',
                   )}>
-                    {(char?.name ?? slug).split(' ')[0]}
+                    {shortName(char?.name ?? slug)}
                   </span>
                 </button>
               )
@@ -194,7 +189,7 @@ export default function RelationshipGraph() {
                   if (!pos) return null
                   return (
                     <clipPath key={`clip-${slug}`} id={`clip-${slug}`}>
-                      <circle cx={pos.x} cy={pos.y} r="28" />
+                      <circle cx={pos.x} cy={pos.y} r="46" />
                     </clipPath>
                   )
                 })}
@@ -218,8 +213,8 @@ export default function RelationshipGraph() {
                     x2={to.x}
                     y2={to.y}
                     stroke={relationColor(rel.type)}
-                    strokeWidth={isHighlighted ? 2 : 0.8}
-                    strokeOpacity={isHighlighted ? 0.8 : 0.15}
+                    strokeWidth={isHighlighted ? 3 : 1.5}
+                    strokeOpacity={isHighlighted ? 0.9 : 0.3}
                     strokeDasharray={config.dash ? '6,4' : undefined}
                     className="transition-all duration-300"
                   />
@@ -253,7 +248,7 @@ export default function RelationshipGraph() {
                       <circle
                         cx={pos.x}
                         cy={pos.y}
-                        r="44"
+                        r="62"
                         fill={slug === 'luffy' ? 'rgb(var(--luffy) / 0.15)' : 'rgb(var(--sea) / 0.15)'}
                       />
                     )}
@@ -261,10 +256,10 @@ export default function RelationshipGraph() {
                     {getCharacterThumb(slug) && (
                       <image
                         href={getCharacterThumb(slug)}
-                        x={pos.x - 28}
-                        y={pos.y - 28}
-                        width="56"
-                        height="56"
+                        x={pos.x - 46}
+                        y={pos.y - 46}
+                        width="92"
+                        height="92"
                         clipPath={`url(#clip-${slug})`}
                         preserveAspectRatio="xMidYMin slice"
                         opacity={selected && !isConnected && !isSelected ? 0.2 : 1}
@@ -277,10 +272,10 @@ export default function RelationshipGraph() {
                         <circle
                           cx={pos.x}
                           cy={pos.y}
-                          r={isHovered || isSelected ? 32 : 28}
+                          r={isHovered || isSelected ? 50 : 46}
                           fill={isSelected ? 'rgb(var(--gold))' : 'rgb(var(--ocean-surface) / 0.9)'}
                           stroke={isSelected ? 'rgb(var(--gold))' : isHovered ? 'rgb(var(--sea-light))' : 'rgb(var(--sea) / 0.25)'}
-                          strokeWidth={isSelected ? 2.5 : 1.5}
+                          strokeWidth={isSelected ? 5 : 2}
                           opacity={selected && !isConnected && !isSelected ? 0.2 : 1}
                           className="transition-all duration-300"
                         />
@@ -302,24 +297,24 @@ export default function RelationshipGraph() {
                     <circle
                       cx={pos.x}
                       cy={pos.y}
-                      r={isHovered || isSelected ? 32 : 28}
+                      r={isHovered || isSelected ? 50 : 46}
                       fill="none"
                       stroke={isSelected ? 'rgb(var(--gold))' : isHovered ? 'rgb(var(--sea-light))' : 'rgb(var(--sea) / 0.25)'}
-                      strokeWidth={isSelected ? 2.5 : 1.5}
+                      strokeWidth={isSelected ? 5 : 2}
                       opacity={selected && !isConnected && !isSelected ? 0.2 : 1}
                       className="transition-all duration-300"
                     />
                     {(isHovered || isSelected || (selected && isConnected)) && (
                       <text
                         x={pos.x}
-                        y={pos.y - 32}
+                        y={pos.y - 56}
                         textAnchor="middle"
                         fill="rgb(var(--pirate-text))"
-                        fontSize="11"
-                        fontWeight="600"
+                        fontSize="19"
+                        fontWeight="700"
                         className="pointer-events-none"
                       >
-                        {char?.name ?? slug}
+                        {shortName(char?.name ?? slug)}
                       </text>
                     )}
                   </g>
@@ -338,7 +333,7 @@ export default function RelationshipGraph() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.3, ease: EASE }}
-            className="glass-elevated overflow-hidden rounded-2xl border border-gold/15 p-5 shadow-card-hover sm:rounded-3xl sm:p-8"
+            className="scrollbar-thin max-h-[52rem] min-w-0 overflow-y-auto rounded-2xl border border-pirate-border bg-ocean-surface p-5"
           >
             <div className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
               <div className="flex min-w-0 items-center gap-3">
@@ -348,14 +343,14 @@ export default function RelationshipGraph() {
                 <div className="min-w-0">
                   <h3 className="truncate text-base font-bold text-pirate-text sm:text-lg">{selected.name}</h3>
                   <span className="eyebrow text-pirate-muted">
-                    {filteredSelectedRelations.length} ilişki bağlantısı
+                    {filteredSelectedRelations.length} bağ
                   </span>
                 </div>
               </div>
               {!isMobile && (
                 <button
                   onClick={() => setSelected(null)}
-                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-pirate-border/20 bg-ocean-surface/30 text-pirate-muted/60 transition-all hover:border-gold/40 hover:bg-ocean-surface/60 hover:text-pirate-text"
+                  className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-pirate-muted transition-colors hover:text-pirate-text"
                   aria-label="Kapat"
                 >
                   <X className="h-4 w-4" />
@@ -364,8 +359,8 @@ export default function RelationshipGraph() {
             </div>
 
             {filteredSelectedRelations.length === 0 ? (
-              <p className="rounded-xl border border-pirate-border/20 bg-ocean-surface/20 px-4 py-6 text-center text-xs text-pirate-muted/70">
-                Bu filtreyle ilişki bulunamadı.
+              <p className="rounded-xl border border-pirate-border/20 bg-ocean-surface/20 px-4 py-6 text-center text-xs text-pirate-muted">
+                Bu süzgeçte bir bağı yok.
               </p>
             ) : (
               <div className="space-y-3">
@@ -375,7 +370,7 @@ export default function RelationshipGraph() {
                     <Link
                       key={`${rel.slug}-${rel.type}`}
                       href={`/characters/${rel.slug}`}
-                      className="group flex items-center gap-3 rounded-xl border border-pirate-border/30 bg-gradient-to-r from-ocean-surface/50 to-ocean-surface/30 px-3 py-4 transition-all hover:border-gold/40 hover:from-ocean-surface/80 hover:to-ocean-surface/60 hover:shadow-gold-glow sm:px-4 sm:py-3.5"
+                      className="group flex items-center gap-3 rounded-xl border border-pirate-border/30 bg-ink/[0.03] px-4 py-3 transition-colors hover:border-gold/60"
                     >
                       <span
                         className="h-4 w-4 flex-shrink-0 rounded-full ring-2 sm:h-3.5 sm:w-3.5"
@@ -388,11 +383,11 @@ export default function RelationshipGraph() {
                         <p className="truncate text-base font-bold text-pirate-text transition-colors group-hover:text-gold sm:text-base">
                           {rel.name}
                         </p>
-                        <p className="eyebrow mt-1 text-pirate-muted">{config.label}</p>
+                        <p className="eyebrow mt-1 text-pirate-muted">{config.label}{rel.label && <span className="hidden lg:inline">, {rel.label}</span>}</p>
                       </div>
                       {rel.label && (
                         <span
-                          className="hidden flex-shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-bold sm:inline"
+                          className="hidden flex-shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-bold sm:inline lg:hidden"
                           style={{
                             background: relationColor(rel.type, 0.15),
                             color: relationColor(rel.type),
@@ -402,7 +397,7 @@ export default function RelationshipGraph() {
                           {rel.label}
                         </span>
                       )}
-                      <ChevronRight className="ml-1 h-5 w-5 flex-shrink-0 text-pirate-muted/40 transition-all group-hover:translate-x-1 group-hover:text-gold sm:h-5 sm:w-5" />
+                      <ChevronRight className="ml-1 h-5 w-5 flex-shrink-0 text-pirate-muted transition-all group-hover:translate-x-1 group-hover:text-gold sm:h-5 sm:w-5" />
                     </Link>
                   )
                 })}

@@ -16,7 +16,6 @@ type TrackMeta = {
   icon: typeof Tv
   accent: string
   ring: string
-  glow: string
   href?: string
   cta?: string
 }
@@ -27,7 +26,6 @@ const TRACK_META: readonly TrackMeta[] = [
     icon: Radio,
     accent: 'text-gold',
     ring: 'border-gold/25',
-    glow: 'bg-gold/[0.07]',
     href: '/arcs',
     cta: 'İzlemeye Başla',
   },
@@ -36,14 +34,12 @@ const TRACK_META: readonly TrackMeta[] = [
     icon: Tv,
     accent: 'text-sea',
     ring: 'border-sea/25',
-    glow: 'bg-sea/[0.07]',
   },
   {
     track: SERIES_STATUS.manga,
     icon: BookOpen,
     accent: 'text-luffy',
     ring: 'border-luffy/25',
-    glow: 'bg-luffy/[0.07]',
   },
 ]
 
@@ -58,7 +54,7 @@ function NextRelease({ track }: { track: SeriesTrack }) {
   if (!track.next || days === null) return null
 
   return (
-    <p className="mt-2 flex items-center gap-1.5 text-[11px] text-pirate-muted">
+    <p className="mt-2 flex items-center gap-1.5 text-xs text-pirate-muted">
       <CalendarClock className="h-3 w-3 flex-shrink-0 opacity-70" />
       <span className="font-mono font-semibold text-pirate-text/80">{track.next}</span>
       <span className="opacity-70">
@@ -80,8 +76,8 @@ export default function SeriesStatus() {
   const inView = useInView(ref, { once: true, margin: '-80px' })
 
   return (
-    <section ref={ref} className="relative z-10 px-6 py-14 sm:py-20">
-      <div className="mx-auto max-w-6xl">
+    <section ref={ref} className="relative z-10 px-5 pb-20 sm:px-6 sm:pb-28">
+      <div className="mx-auto max-w-7xl">
         {/* ── Başlık ─────────────────────────────────────────────────── */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -90,8 +86,8 @@ export default function SeriesStatus() {
           className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
         >
           <div>
-            <SplitText as="h2" className="text-2xl font-extrabold sm:text-3xl" parts={[{ text: 'Şu an', className: 'text-pirate-text' }, { text: SERIES_STATUS.currentArcName, className: 'text-gold-gradient' }]} />
-            <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-pirate-muted sm:text-sm">
+            <SplitText as="h2" className="text-4xl font-extrabold sm:text-6xl" parts={[{ text: 'Şu an rota:', className: 'text-pirate-text' }, { text: SERIES_STATUS.currentArcName, className: 'text-gold' }]} />
+            <p className="mt-5 max-w-xl text-base text-pirate-muted sm:text-lg">
               Manga, anime ve One Pace üç farklı hızda ilerliyor. Nerede olduğunu
               buradan takip et. Sitedeki bölümler{' '}
               <Link
@@ -100,7 +96,7 @@ export default function SeriesStatus() {
               >
                 {WATCHABLE_THROUGH.arcName}
               </Link>{' '}
-              arc&apos;ına kadar izlenebilir.
+              Arc&apos;ına kadar izlenebilir.
             </p>
           </div>
 
@@ -123,13 +119,8 @@ export default function SeriesStatus() {
                 initial={{ opacity: 0, y: 24 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.55, ease: EASE, delay: 0.1 + i * 0.09 }}
-                className={`bento-card relative overflow-hidden p-5 ${item.ring}`}
+                className={`bento-card relative overflow-hidden p-6 ${item.ring}`}
               >
-                <div
-                  className={`pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full ${item.glow} blur-[50px]`}
-                  aria-hidden="true"
-                />
-
                 <div className="relative mb-3 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2">
                     <item.icon className={`h-4 w-4 ${item.accent}`} />
@@ -153,7 +144,7 @@ export default function SeriesStatus() {
                 <p className="relative font-mono text-base font-extrabold text-pirate-text sm:text-lg">
                   {track.current}
                 </p>
-                <p className="relative mt-0.5 text-[11px] text-pirate-muted">{track.context}</p>
+                <p className="relative mt-0.5 text-xs text-pirate-muted">{track.context}</p>
 
                 <NextRelease track={track} />
 
@@ -166,7 +157,7 @@ export default function SeriesStatus() {
                 {item.href && (
                   <Link
                     href={item.href}
-                    className={`relative mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold ${item.accent} transition-opacity hover:opacity-80`}
+                    className={`relative mt-3 inline-flex items-center gap-1.5 text-xs font-bold ${item.accent} transition-opacity hover:opacity-80`}
                   >
                     {item.cta}
                     <ArrowRight className="h-3 w-3" />

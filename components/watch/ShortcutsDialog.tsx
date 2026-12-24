@@ -47,8 +47,8 @@ export default function ShortcutsDialog({ onClose }: Props) {
                 <h2 id="shortcuts-title" className="text-sm font-bold text-pirate-text">
                   Klavye Kısayolları
                 </h2>
-                <p className="text-[11px] text-pirate-muted">
-                  Video alanı dışına tıkladığında aktif olur
+                <p className="text-xs text-pirate-muted">
+                  Bölüm sayfasında her an çalışır
                 </p>
               </div>
             </div>
@@ -68,12 +68,12 @@ export default function ShortcutsDialog({ onClose }: Props) {
                 key={shortcut.label}
                 className="flex items-center justify-between gap-4 rounded-lg px-2 py-2 odd:bg-ink/[0.02]"
               >
-                <span className="text-[13px] text-pirate-text">{shortcut.label}</span>
+                <span className="text-sm text-pirate-text">{shortcut.label}</span>
                 <span className="flex flex-shrink-0 items-center gap-1">
                   {shortcut.keys.map((key) => (
                     <kbd
                       key={key}
-                      className="min-w-[1.75rem] rounded border border-pirate-border/70 bg-ocean-deep/70 px-1.5 py-0.5 text-center font-mono text-[11px] font-bold text-gold/90"
+                      className="min-w-[1.75rem] rounded border border-pirate-border/70 bg-ocean-deep/70 px-1.5 py-0.5 text-center font-mono text-xs font-bold text-gold/90"
                     >
                       {key}
                     </kbd>

@@ -1,99 +1,82 @@
-'use client'
-
+import Image from 'next/image'
+import { ArrowRight } from 'lucide-react'
 import Link from '@/components/ui/Link'
-import { motion } from 'framer-motion'
-import { Home, Compass, Map, Anchor } from 'lucide-react'
-import { fadeUp, staggerContainer } from '@/lib/variants'
-import SpeechBubble from '@/components/ui/SpeechBubble'
-import { SITE_STATS } from '@/lib/constants/stats'
+import { getCharacterImage } from '@/lib/constants/images'
 
-const QUICK_LINKS = [
-  { label: 'Ana Sayfa', href: '/', icon: Home, desc: 'Maceraya geri dön' },
-  { label: "Arc'lar", href: '/arcs', icon: Compass, desc: 'Tüm hikaye yayları' },
-  { label: 'Karakterler', href: '/characters', icon: Anchor, desc: `${SITE_STATS.characters} karakter` },
-  { label: 'Dünya Haritası', href: '/world', icon: Map, desc: 'Grand Line' },
-]
+const PATHS = [
+  { label: 'Arc\'lar', href: '/arcs' },
+  { label: 'Karakterler', href: '/characters' },
+  { label: 'İzleme Rehberi', href: '/guide' },
+  { label: 'Dünya Haritası', href: '/world' },
+] as const
 
 export default function NotFound() {
   return (
-    <main className="relative min-h-screen flex items-center justify-center px-4 py-24 overflow-hidden">
-      <div className="orb absolute w-[360px] h-[360px] rounded-full blur-[100px] opacity-25" style={{ background: 'rgb(var(--gold) / 0.5)', top: '6%', left: '8%' }} />
-      <div className="orb absolute w-[280px] h-[280px] rounded-full blur-[80px] opacity-20" style={{ background: 'rgb(var(--luffy) / 0.35)', bottom: '12%', right: '10%' }} />
-
-      <motion.div
-        variants={staggerContainer(0.1)}
-        initial="hidden"
-        animate="visible"
-        className="relative z-10 mx-auto max-w-4xl text-center"
-      >
-        <motion.div variants={fadeUp} className="manga-grid manga-grid-action mb-10 shadow-2xl">
-          <div className="manga-panel manga-panel-highlight manga-speed-lines relative flex items-center justify-center p-6 sm:p-10">
-            <div className="manga-speed-line" style={{ top: '20%', width: '80%', left: '-10%', animationDelay: '0.05s' }} />
-            <div className="manga-speed-line" style={{ top: '40%', width: '70%', left: '-10%', animationDelay: '0.12s' }} />
-            <div className="manga-speed-line" style={{ top: '65%', width: '75%', left: '-10%', animationDelay: '0.2s' }} />
-            <span className="relative z-10 text-[7rem] sm:text-[10rem] font-extrabold leading-none text-gold-gradient drop-shadow-[0_6px_18px_rgb(var(--gold)/0.25)]">
-              404
-            </span>
+    <main className="relative z-10 min-h-screen pb-20 pt-24 sm:pt-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <section className="scene-dark relative isolate overflow-hidden rounded-3xl bg-ocean-deep shadow-card md:flex md:min-h-[38rem] md:items-center">
+          {/* Zoro ve şaşmış rota: kesikli çizgi haritadan çıkıp gidiyor */}
+          <div aria-hidden className="relative h-72 sm:h-96 md:absolute md:inset-y-0 md:right-0 md:h-auto md:w-[46%]">
+            <div className="hero-strip absolute inset-y-0 -left-2 w-[72%] overflow-hidden bg-ocean-elevated md:left-0">
+              <Image
+                src={getCharacterImage('zoro')}
+                alt=""
+                fill
+                priority
+                className="object-cover object-[50%_6%]"
+                sizes="(min-width: 768px) 24rem, 72vw"
+              />
+            </div>
+            <div
+              className="hero-strip absolute inset-y-0 -right-[14%] w-[52%] overflow-hidden bg-gold"
+              style={{ '--i': 1 } as React.CSSProperties}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-ocean-deep via-transparent to-transparent md:bg-gradient-to-r md:from-ocean-deep md:via-transparent" />
           </div>
-
-          <div className="manga-panel flex flex-col justify-between p-5 sm:p-6">
-            <div>
-              <h1 className="text-xl font-extrabold leading-tight text-pirate-text sm:text-2xl">
-                Bu ada henüz keşfedilmedi
-              </h1>
-            </div>
-            <span
-              className="manga-sfx mt-6 block text-right text-3xl font-black tracking-[0.12em] sm:text-5xl"
-              style={{ transform: 'rotate(-4deg)' }}
-            >
-              DOKAAN!
-            </span>
-          </div>
-
-          <div className="manga-panel manga-panel-diagonal col-span-full flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-            <div className="relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border-2 border-gold/30 bg-ocean-surface/60">
-              <Compass className="h-6 w-6 text-gold animate-pulse" />
-            </div>
-            <div className="flex-1 text-left">
-              <p className="text-sm text-pirate-muted sm:text-base">
-                Log Pose yanlış yönü gösteriyor gibi... Aradığın sayfa Grand Line&apos;ın derinliklerinde kaybolmuş.
-              </p>
-            </div>
-            <div className="flex-shrink-0 self-end sm:self-center">
-              <SpeechBubble tail="bottom-right" variant="whisper">
-                Kaybolmak da maceranın bir parçası. Zoro
-              </SpeechBubble>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          variants={fadeUp}
-          className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4"
-        >
-          {QUICK_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="glass rounded-xl p-4 text-center group hover:border-gold/30 transition-all duration-300"
-            >
-              <link.icon className="mx-auto mb-2 h-6 w-6 text-gold transition-transform group-hover:scale-110" />
-              <span className="block text-sm font-semibold text-pirate-text">{link.label}</span>
-              <span className="mt-1 block text-xs text-pirate-muted">{link.desc}</span>
-            </Link>
-          ))}
-        </motion.div>
-
-        <motion.div variants={fadeUp}>
-          <Link
-            href="/"
-            className="btn-gold inline-flex items-center gap-2 px-8 py-3 text-base font-semibold"
+          <svg
+            aria-hidden
+            viewBox="0 0 1200 600"
+            preserveAspectRatio="xMidYMid slice"
+            className="pointer-events-none absolute inset-0 -z-[1] hidden h-full w-full md:block"
+            fill="none"
           >
-            <Compass className="h-5 w-5" />
-            Ana Sayfaya Dön
-          </Link>
-        </motion.div>
-      </motion.div>
+            <path
+              d="M530 570 C 650 550 690 440 600 400 S 480 260 580 210 S 700 110 560 80 S 400 90 350 40"
+              stroke="rgb(var(--pirate-text) / 0.2)"
+              strokeWidth="4"
+              strokeDasharray="4 16"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          <div className="relative px-6 pb-9 sm:px-10 md:w-[58%] md:py-14 lg:px-14">
+            <p className="stat-number hero-rise text-8xl font-extrabold leading-none tracking-tighter text-gold sm:text-9xl lg:text-[11rem]">404</p>
+            <h1 className="hero-rise mt-4 text-4xl font-extrabold text-pirate-text sm:text-5xl lg:text-6xl" style={{ '--d': '90ms' } as React.CSSProperties}>
+              Rotadan Çıktın
+            </h1>
+            <p className="hero-rise mt-4 max-w-md text-base text-pirate-text/85" style={{ '--d': '160ms' } as React.CSSProperties}>
+              Bu adreste bir ada yok. Zoro&apos;yu takip ettiysen normal, o da düz yolda kaybolur.
+            </p>
+            <div className="hero-rise mt-7" style={{ '--d': '230ms' } as React.CSSProperties}>
+              <Link href="/" className="btn-gold min-h-12">
+                Ana Sayfaya Dön
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <nav aria-label="Diğer sayfalar" className="mt-5 flex flex-wrap gap-x-6">
+                {PATHS.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="inline-flex min-h-11 items-center text-base font-semibold text-pirate-text underline decoration-pirate-dim underline-offset-4 transition-colors hover:text-gold hover:decoration-gold"
+                  >
+                    {p.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
   )
 }

@@ -1,352 +1,178 @@
 'use client'
 
-import { useState, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, Crown, Swords, Zap, ChevronDown, ChevronUp, BarChart3 } from 'lucide-react'
-import Link from '@/components/ui/Link'
+import { useMemo, useState } from 'react'
 import Image from 'next/image'
+import { Plus, X } from 'lucide-react'
+import Link from '@/components/ui/Link'
+import RadarChart from '@/components/power-ranking/RadarChart'
+import { ROSTER, STAT_KEYS, getFighter, sortRoster, statLabel, statValue, type Fighter, type SortKey } from '@/components/power/roster'
+import { tidy } from '@/components/related/format'
+import { getCharacterImage, getCharacterThumb } from '@/lib/constants/images'
 import { cn } from '@/lib/utils'
-import { EASE } from '@/lib/variants'
-import { CHARACTERS } from '@/lib/constants/characters'
-import { POWER_LEVELS, STAT_LABELS, type PowerStats } from '@/lib/constants/power-levels'
-import { getCharacterImage } from '@/lib/constants/images'
-import SplitText from '@/components/motion/SplitText'
 
-/* ─── Radar Chart (SVG) ──────────────────────────────────────────────── */
-/* `color` artık tam bir CSS rengi (token'lı). Dolgu opaklığı eskiden
-   `${color}15` diye hex'e eklenerek üretiliyordu — bu biçim `rgb(var(--x))`
-   ile çalışmaz, o yüzden `fillOpacity` ayrı prop'a taşındı. */
-function RadarChart({ stats, color = 'rgb(var(--gold))', size = 200 }: {
-  stats: PowerStats['stats']
-  color?: string
-  size?: number
-}) {
-  const statKeys = Object.keys(STAT_LABELS) as (keyof typeof stats)[]
-  const center = size / 2
-  const radius = size * 0.38
-  const levels = 5
+type Slot = 'main' | 'rival'
 
-  // Generate polygon points for each level
-  const getPoint = (index: number, value: number) => {
-    const angle = (2 * Math.PI * index) / statKeys.length - Math.PI / 2
-    const r = (value / 100) * radius
-    return { x: center + r * Math.cos(angle), y: center + r * Math.sin(angle) }
+const SORT_KEYS: readonly SortKey[] = ['overall', ...STAT_KEYS]
+const COLORS = { main: 'rgb(var(--gold))', rival: 'rgb(var(--sea-light))' } as const
+
+const shortName = (f: Fighter) => f.character.name.replace(/\s*\(.*\)/, '')
+
+function Portrait({ fighter, slot, compact }: { fighter: Fighter; slot: Slot; compact: boolean }) {
+  return (
+    <div className="relative h-full flex-1 overflow-hidden">
+      <Image key={fighter.character.slug} src={getCharacterImage(fighter.character.slug)} alt={fighter.character.name} fill priority={slot === 'main'} sizes="(min-width: 1024px) 460px, 100vw" className="animate-fade-in object-cover object-top" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ocean-deep via-ocean-deep/10 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
+        <p className={cn('stat-number font-extrabold leading-none', slot === 'main' ? 'text-gold' : 'text-sea-light', compact ? 'text-5xl' : 'text-7xl')}>{fighter.power.overall}</p>
+        <h2 className={cn('mt-2 font-extrabold leading-tight text-pirate-text', compact ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl')}>
+          <Link href={`/characters/${fighter.character.slug}`} className="hover:underline">{shortName(fighter)}</Link>
+        </h2>
+        {!compact && fighter.character.epithet && <p className="text-base text-pirate-text/85">{tidy(fighter.character.epithet)}</p>}
+      </div>
+    </div>
+  )
+}
+
+export default function PowerRankingClient() {
+  const [mainSlug, setMainSlug] = useState(ROSTER[0].character.slug)
+  const [rivalSlug, setRivalSlug] = useState<string | null>(null)
+  const [slot, setSlot] = useState<Slot>('main')
+  const [sort, setSort] = useState<SortKey>('overall')
+
+  const main = getFighter(mainSlug) ?? ROSTER[0]
+  const rival = rivalSlug ? getFighter(rivalSlug) : undefined
+  const rows = useMemo(() => sortRoster(sort), [sort])
+
+  const pick = (slug: string) => {
+    if (slot === 'main') {
+      if (slug === rivalSlug) setRivalSlug(mainSlug)
+      setMainSlug(slug)
+    } else if (slug !== mainSlug) {
+      setRivalSlug(slug)
+    }
   }
 
-  const dataPoints = statKeys.map((key, i) => getPoint(i, stats[key]))
-  const dataPath = dataPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z'
+  const clearRival = () => { setRivalSlug(null); setSlot('main') }
 
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-[280px] mx-auto">
-      {/* Grid levels */}
-      {Array.from({ length: levels }).map((_, level) => {
-        const levelPoints = statKeys.map((_, i) => getPoint(i, ((level + 1) / levels) * 100))
-        const path = levelPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z'
-        return (
-          <path
-            key={level}
-            d={path}
-            fill="none"
-            stroke="rgb(var(--sea) / 0.08)"
-            strokeWidth="0.5"
+    <>
+      {/* ─── Sahne: portre + radar ─── */}
+      <section aria-label="Seçili karakter" className="scene-dark overflow-hidden rounded-2xl bg-ocean-surface shadow-card lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="flex h-[24rem] gap-1 bg-ocean-deep lg:h-auto lg:min-h-[36rem]">
+          <Portrait fighter={main} slot="main" compact={Boolean(rival)} />
+          {rival && <Portrait fighter={rival} slot="rival" compact />}
+        </div>
+        <div className="flex flex-col justify-center gap-4 p-4 sm:p-8">
+          <RadarChart
+            series={[
+              { name: shortName(main), stats: main.power.stats, color: COLORS.main },
+              ...(rival ? [{ name: shortName(rival), stats: rival.power.stats, color: COLORS.rival }] : []),
+            ]}
           />
-        )
-      })}
-
-      {/* Axis lines */}
-      {statKeys.map((_, i) => {
-        const endPoint = getPoint(i, 100)
-        return (
-          <line
-            key={i}
-            x1={center}
-            y1={center}
-            x2={endPoint.x}
-            y2={endPoint.y}
-            stroke="rgb(var(--sea) / 0.06)"
-            strokeWidth="0.5"
-          />
-        )
-      })}
-
-      {/* Data polygon */}
-      <motion.path
-        initial={{ opacity: 0, scale: 0.5 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8, ease: EASE }}
-        d={dataPath}
-        fill={color}
-        fillOpacity={0.08}
-        stroke={color}
-        strokeWidth="1.5"
-        style={{ transformOrigin: `${center}px ${center}px` }}
-      />
-
-      {/* Data points */}
-      {dataPoints.map((p, i) => (
-        <circle key={i} cx={p.x} cy={p.y} r="3" fill={color} />
-      ))}
-
-      {/* Labels */}
-      {statKeys.map((key, i) => {
-        const labelPoint = getPoint(i, 120)
-        const config = STAT_LABELS[key]
-        return (
-          <text
-            key={key}
-            x={labelPoint.x}
-            y={labelPoint.y}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            fill={config.color}
-            fontSize="9"
-            fontWeight="600"
-          >
-            {config.label}
-          </text>
-        )
-      })}
-    </svg>
-  )
-}
-
-/* ─── Comparison View ────────────────────────────────────────────────── */
-function ComparisonView({ char1, char2 }: { char1: PowerStats; char2: PowerStats }) {
-  const c1 = CHARACTERS.find((c) => c.slug === char1.slug)
-  const c2 = CHARACTERS.find((c) => c.slug === char2.slug)
-  const statKeys = Object.keys(STAT_LABELS) as (keyof PowerStats['stats'])[]
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: EASE }}
-      className="bento-card rounded-2xl p-6"
-    >
-      {/* Headers */}
-      <div className="mb-6 grid grid-cols-3 items-center gap-4">
-        <div className="text-center">
-          <p className="text-sm font-bold text-pirate-text">{c1?.name}</p>
-          <p className="text-2xl font-extrabold text-sea stat-number">{char1.overall}</p>
-        </div>
-        <div className="flex items-center justify-center">
-          <Swords className="h-5 w-5 text-gold" />
-        </div>
-        <div className="text-center">
-          <p className="text-sm font-bold text-pirate-text">{c2?.name}</p>
-          <p className="text-2xl font-extrabold text-luffy stat-number">{char2.overall}</p>
-        </div>
-      </div>
-
-      {/* Stat bars */}
-      <div className="space-y-3">
-        {statKeys.map((key) => {
-          const v1 = char1.stats[key]
-          const v2 = char2.stats[key]
-          const config = STAT_LABELS[key]
-          const winner = v1 > v2 ? 1 : v2 > v1 ? 2 : 0
-
-          return (
-            <div key={key}>
-              <div className="mb-1 flex items-center justify-between text-[11px]">
-                <span className={cn('font-mono font-bold', winner === 1 ? 'text-sea' : 'text-pirate-muted')}>{v1}</span>
-                <span className="eyebrow" style={{ color: config.color }}>{config.label}</span>
-                <span className={cn('font-mono font-bold', winner === 2 ? 'text-luffy' : 'text-pirate-muted')}>{v2}</span>
-              </div>
-              <div className="flex gap-1">
-                {/* Left bar (char1) */}
-                <div className="flex h-2 flex-1 justify-end overflow-hidden rounded-full bg-ocean-surface">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${v1}%` }}
-                    transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
-                    className="h-full rounded-full bg-sea"
-                  />
-                </div>
-                {/* Right bar (char2) */}
-                <div className="flex h-2 flex-1 overflow-hidden rounded-full bg-ocean-surface">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${v2}%` }}
-                    transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
-                    className="h-full rounded-full bg-luffy"
-                  />
-                </div>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </motion.div>
-  )
-}
-
-/* ─── Main Component ─────────────────────────────────────────────────── */
-export default function PowerRankingClient() {
-  const [selectedChar, setSelectedChar] = useState<string | null>(null)
-  const [compareChar, setCompareChar] = useState<string | null>(null)
-  const [showCompare, setShowCompare] = useState(false)
-
-  const sorted = useMemo(
-    () => [...POWER_LEVELS].sort((a, b) => b.overall - a.overall),
-    [],
-  )
-
-  const selectedPower = POWER_LEVELS.find((p) => p.slug === selectedChar)
-  const comparePower = POWER_LEVELS.find((p) => p.slug === compareChar)
-
-  return (
-    <main className="relative min-h-screen pt-24 pb-20">
-      <div className="mx-auto max-w-5xl px-6">
-        <Link href="/" className="mb-6 inline-flex items-center gap-1.5 text-sm text-pirate-muted transition-colors hover:text-gold">
-          <ArrowLeft className="h-4 w-4" />
-          Ana Sayfa
-        </Link>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="mb-10 text-center"
-        >
-          <SplitText as="h1" play delay={0.2} className="mb-3 text-3xl font-extrabold sm:text-4xl" parts={[{ text: 'Güç Sıralaması', className: 'text-gold-gradient' }]} />
-          <p className="mx-auto max-w-lg text-sm text-pirate-muted">
-            Karakterlerin güç seviyelerini karşılaştır. Bir karaktere tıkla, ardından karşılaştırmak istediğin karakteri seç.
-          </p>
-        </motion.div>
-
-        {/* grid-cols-1 = minmax(0, 1fr): uzun lakaplar tek sütunu 390px'te
-            ekrandan taşırıyordu (grid blowout). */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
-          {/* Ranking List */}
-          <div className="lg:col-span-3 space-y-2">
-            {sorted.map((power, i) => {
-              const char = CHARACTERS.find((c) => c.slug === power.slug)
-              if (!char) return null
-              const isSelected = selectedChar === power.slug
-              const isCompare = compareChar === power.slug
-              const imgSrc = getCharacterImage(power.slug)
-
+          <dl className="grid grid-cols-3 gap-x-4 gap-y-4 border-t border-pirate-border pt-5 sm:gap-x-8">
+            {STAT_KEYS.map((key) => {
+              const a = main.power.stats[key]
+              const b = rival?.power.stats[key]
               return (
-                <motion.button
-                  key={power.slug}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.4, ease: EASE, delay: i * 0.03 }}
-                  onClick={() => {
-                    if (showCompare && selectedChar && selectedChar !== power.slug) {
-                      setCompareChar(power.slug)
-                    } else {
-                      setSelectedChar(power.slug)
-                      setCompareChar(null)
-                    }
-                  }}
-                  className={cn(
-                    'group flex w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left transition-all duration-300',
-                    isSelected
-                      ? 'border-gold/30 bg-gold/[0.06]'
-                      : isCompare
-                      ? 'border-luffy/30 bg-luffy/[0.06]'
-                      : 'bento-card',
-                  )}
-                >
-                  {/* Rank */}
-                  <div className={cn(
-                    'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold',
-                    i === 0 ? 'bg-gold/15 text-gold' : i < 3 ? 'bg-sea/10 text-sea' : 'bg-ocean-surface text-pirate-muted',
-                  )}>
-                    {i === 0 ? <Crown className="h-4 w-4" /> : i + 1}
-                  </div>
-
-                  {/* Avatar */}
-                  <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-xl bg-ocean-surface">
-                    {imgSrc ? (
-                      <Image src={imgSrc} alt={char.name} fill className="object-cover object-top" sizes="40px" />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-xs font-bold text-pirate-dim">
-                        {char.name.charAt(0)}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Name + epithet */}
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-pirate-text group-hover:text-gold transition-colors truncate">
-                      {char.name}
-                    </p>
-                    {char.epithet && (
-                      <p className="text-xs text-pirate-muted truncate">{char.epithet}</p>
-                    )}
-                  </div>
-
-                  {/* Power bar */}
-                  <div className="hidden w-24 sm:block">
-                    <div className="h-1.5 overflow-hidden rounded-full bg-ocean-surface">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${power.overall}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8, ease: EASE, delay: 0.1 + i * 0.03 }}
-                        className="h-full rounded-full bg-gradient-to-r from-sea via-gold to-luffy"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Overall score */}
-                  <span className="w-10 text-right font-mono text-lg font-bold text-gold stat-number">
-                    {power.overall}
-                  </span>
-                </motion.button>
+                <div key={key}>
+                  <dt className="text-xs text-pirate-text/80 sm:text-sm">{statLabel(key)}</dt>
+                  <dd className="mt-0.5 flex items-baseline gap-2 font-mono text-xl font-bold tabular-nums sm:text-2xl">
+                    <span className={b !== undefined && b > a ? 'text-gold/70' : 'text-gold'}>{a || 'Yok'}</span>
+                    {b !== undefined && <span className={a > b ? 'text-sea-light/70' : 'text-sea-light'}>{b || 'Yok'}</span>}
+                  </dd>
+                </div>
               )
             })}
-          </div>
-
-          {/* Detail / Compare Panel */}
-          <div className="lg:col-span-2 space-y-4">
-            {/* Compare toggle */}
-            <button
-              onClick={() => { setShowCompare(!showCompare); setCompareChar(null) }}
-              className={cn(
-                'btn-ghost w-full gap-2',
-                showCompare && 'border-gold/30 bg-gold/10 text-gold',
-              )}
-            >
-              <BarChart3 className="h-4 w-4" />
-              {showCompare ? 'Karşılaştırma Modu Aktif' : 'Karşılaştır'}
-            </button>
-
-            {/* Radar chart */}
-            {selectedPower && !comparePower && (
-              <motion.div
-                key={selectedPower.slug}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4, ease: EASE }}
-                className="bento-card rounded-2xl p-4"
-              >
-                <h3 className="mb-2 text-center text-sm font-bold text-pirate-text">
-                  {CHARACTERS.find((c) => c.slug === selectedPower.slug)?.name}
-                </h3>
-                <RadarChart stats={selectedPower.stats} />
-              </motion.div>
-            )}
-
-            {/* Comparison view */}
-            {selectedPower && comparePower && (
-              <ComparisonView char1={selectedPower} char2={comparePower} />
-            )}
-
-            {!selectedChar && (
-              <div className="bento-card flex flex-col items-center justify-center rounded-2xl px-6 py-12 text-center">
-                <Zap className="mb-3 h-8 w-8 text-pirate-dim" />
-                <p className="text-sm text-pirate-muted">
-                  Bir karakter seç
-                </p>
-              </div>
-            )}
-          </div>
+          </dl>
         </div>
-      </div>
-    </main>
+      </section>
+
+      {/* ─── Kadro seçici ─── */}
+      <section aria-label="Karakter seç" className="mt-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" aria-pressed={slot === 'main'} onClick={() => setSlot('main')} className={cn('h-11 rounded-full border px-4 text-sm font-bold transition-colors', slot === 'main' ? 'border-gold bg-gold/15 text-pirate-text' : 'border-pirate-border bg-ocean-surface text-pirate-text')}>
+            {shortName(main)}
+          </button>
+          <button type="button" aria-pressed={slot === 'rival'} onClick={() => setSlot('rival')} className={cn('inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-bold transition-colors', slot === 'rival' ? 'border-sea bg-sea/15 text-pirate-text' : 'border-pirate-border bg-ocean-surface text-pirate-text')}>
+            {rival ? shortName(rival) : <><Plus aria-hidden className="h-4 w-4" />Rakip ekle</>}
+          </button>
+          {rival && (
+            <button type="button" onClick={clearRival} aria-label="Rakibi kaldır" className="flex h-11 w-11 items-center justify-center rounded-full text-pirate-muted transition-colors hover:text-pirate-text">
+              <X aria-hidden className="h-5 w-5" />
+            </button>
+          )}
+          <p className="w-full text-sm text-pirate-muted sm:ml-2 sm:w-auto">
+            {slot === 'main' ? 'İncelemek istediğin karaktere dokun.' : 'Grafiğin üstüne binecek rakibi seç.'}
+          </p>
+        </div>
+        <ul className="scrollbar-thin -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-3 sm:-mx-6 sm:px-6">
+          {ROSTER.map((f) => {
+            const { slug } = f.character
+            const isMain = slug === mainSlug
+            const isRival = slug === rivalSlug
+            return (
+              <li key={slug} className="flex-shrink-0">
+                <button type="button" onClick={() => pick(slug)} aria-pressed={isMain || isRival} disabled={slot === 'rival' && isMain} className="group w-20 text-center disabled:cursor-not-allowed">
+                  <span className={cn('relative block h-24 w-20 overflow-hidden rounded-lg bg-ocean-elevated ring-inset transition-opacity', isMain || isRival ? 'opacity-100' : 'opacity-80 group-hover:opacity-100')}>
+                    <Image src={getCharacterThumb(slug)} alt="" fill sizes="80px" className="object-cover object-top" />
+                    {(isMain || isRival) && <span aria-hidden className={cn('absolute inset-0 rounded-[inherit] ring-[3px] ring-inset', isMain ? 'ring-gold' : 'ring-sea')} />}
+                  </span>
+                  <span className="mt-1.5 block truncate text-xs font-semibold text-pirate-text">{shortName(f)}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      {/* ─── Bütün puanlar ─── */}
+      <section className="mt-14 sm:mt-20">
+        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <h2 className="text-2xl font-extrabold text-pirate-text sm:text-3xl">Bütün Puanlar</h2>
+          <select
+            aria-label="Tabloyu sırala"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+            className="h-12 rounded-xl border border-pirate-border bg-ocean-surface px-4 text-base font-semibold text-pirate-text focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
+          >
+            {SORT_KEYS.map((key) => <option key={key} value={key}>{statLabel(key)}</option>)}
+          </select>
+        </div>
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-pirate-border text-sm text-pirate-muted">
+              <th scope="col" className="py-3 pr-3 font-semibold">Karakter</th>
+              {SORT_KEYS.map((key) => (
+                <th key={key} scope="col" aria-sort={sort === key ? 'descending' : undefined} className={cn('px-2 py-3 text-right font-semibold', sort === key ? 'text-pirate-text' : 'hidden md:table-cell')}>
+                  {statLabel(key)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((f) => (
+              <tr key={f.character.slug} className="border-b border-pirate-border/60 transition-colors hover:bg-ink/[0.04]">
+                <th scope="row" className="py-1.5 pr-3 font-normal">
+                  <Link href={`/characters/${f.character.slug}`} className="flex min-h-11 items-center gap-3 text-base font-bold text-pirate-text hover:text-gold">
+                    <span className="relative block h-11 w-11 flex-shrink-0 overflow-hidden rounded-lg bg-ocean-elevated">
+                      <Image src={getCharacterThumb(f.character.slug)} alt="" fill sizes="44px" className="object-cover object-top" />
+                    </span>
+                    {shortName(f)}
+                  </Link>
+                </th>
+                {SORT_KEYS.map((key) => {
+                  const value = statValue(f.power, key)
+                  return (
+                    <td key={key} className={cn('px-2 text-right font-mono text-base tabular-nums', sort === key ? 'font-bold text-gold' : 'hidden text-pirate-text md:table-cell', value === 0 && 'text-pirate-muted')}>
+                      {value || 'Yok'}
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </>
   )
 }

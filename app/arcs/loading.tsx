@@ -1,24 +1,13 @@
-import { Skeleton, SkeletonArcCard } from '@/components/ui/Skeleton'
+import { Skeleton, SkeletonPageHero } from '@/components/ui/Skeleton'
 
 export default function ArcsLoading() {
   return (
-    <main className="relative min-h-screen pt-28 sm:pt-32">
-      <div className="mx-auto max-w-6xl px-6">
-        {/* Hero skeleton */}
-        <div className="mb-10 flex flex-col items-center gap-4 py-10">
-          <Skeleton className="h-12 w-12 rounded-2xl" />
-          <Skeleton className="h-10 w-48" />
-          <Skeleton className="h-4 w-80 max-w-full" />
-        </div>
-
-        {/* Search skeleton */}
-        <Skeleton className="mb-6 h-12 w-full rounded-2xl" />
-
-        {/* Grid skeleton */}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 9 }).map((_, i) => (
-            <SkeletonArcCard key={i} />
-          ))}
+    <main className="relative min-h-screen pt-24 sm:pt-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <SkeletonPageHero />
+        <Skeleton className="mb-10 h-14 w-full rounded-2xl" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-80 rounded-2xl" />)}
         </div>
       </div>
     </main>

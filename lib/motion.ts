@@ -91,8 +91,7 @@ export function getRouteLabel(pathname: string): RouteLabel {
   return { eyebrow: parentLabel, title: humanizeSlug(segments[segments.length - 1]) }
 }
 
-/** Bölümden bölüme geçişte perde OYNAMAZ: izleme akışını bölmesin, ve
- *  oynatıcının kalıcı iframe'i zaten aynı sayfada kalıyor. */
+/** Bölümden bölüme geçişte perde OYNAMAZ: izleme akışını bölmesin. */
 export function isEpisodePath(pathname: string): boolean {
   return /^\/arcs\/[^/]+\/[^/]+\/?$/.test(pathname)
 }

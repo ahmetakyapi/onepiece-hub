@@ -1,8 +1,6 @@
-'use client'
-
-import { motion } from 'framer-motion'
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
-import { EASE } from '@/lib/variants'
+import { getCharacterThumb } from '@/lib/constants/images'
 
 type Theme =
   | 'luffy-sleeping'
@@ -19,31 +17,31 @@ interface EmptyStateProps {
   className?: string
 }
 
-const THEMES: Record<Theme, { emoji: string; defaultTitle: string; defaultDesc: string }> = {
+const THEMES: Record<Theme, { face: string; defaultTitle: string; defaultDesc: string }> = {
   'luffy-sleeping': {
-    emoji: '(-_-)zzZ',
-    defaultTitle: 'Burada bir şey yok...',
-    defaultDesc: 'Luffy gibi bir şekerleme mi yapıyorsun? Başka bir yere bakmaya ne dersin?',
+    face: 'luffy',
+    defaultTitle: 'Burada Henüz Bir Şey Yok',
+    defaultDesc: 'Luffy bile bir şey bulamadı. Başka bir yerden devam edebilirsin.',
   },
   'zoro-lost': {
-    emoji: '(o_O)?',
-    defaultTitle: 'Kaybolmuş gibisin!',
-    defaultDesc: 'Zoro bile burada kaybolurdu. Yanlış yere mi geldin?',
+    face: 'zoro',
+    defaultTitle: 'Yanlış Yola Girdin',
+    defaultDesc: 'Zoro da buralardaydı. Geri dönüp başka bir yoldan dene.',
   },
   'chopper-searching': {
-    emoji: '(>_<)',
-    defaultTitle: 'Aradığın şey bulunamadı',
-    defaultDesc: 'Chopper her yere baktı ama bir şey bulamadı. Arama terimini değiştirmeyi dene!',
+    face: 'chopper',
+    defaultTitle: 'Sonuç Bulunamadı',
+    defaultDesc: 'Chopper her yere baktı. Daha kısa bir kelime dene ya da filtreleri temizle.',
   },
   'brook-lonely': {
-    emoji: '(T_T)',
-    defaultTitle: 'Burası çok sessiz...',
-    defaultDesc: 'Brook 50 yıl yalnız kaldı ama burası ondan bile daha sessiz. Henüz içerik eklenmemiş.',
+    face: 'brook',
+    defaultTitle: 'Burası Şimdilik Boş',
+    defaultDesc: 'Henüz içerik eklenmemiş. İlk ekleyen sen olabilirsin.',
   },
   'nami-angry': {
-    emoji: '(#`O´)',
-    defaultTitle: 'Bir hata oluştu!',
-    defaultDesc: 'Nami sinirli! Bir şeyler ters gitti. Tekrar denemeni öneririz.',
+    face: 'nami',
+    defaultTitle: 'Bir Şeyler Ters Gitti',
+    defaultDesc: 'Nami rotayı yeniden çiziyor. Birazdan tekrar dene.',
   },
 }
 
@@ -57,59 +55,13 @@ export default function EmptyState({
   const config = THEMES[theme]
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: EASE }}
-      className={cn(
-        'flex flex-col items-center justify-center px-6 py-16 text-center',
-        className,
-      )}
-    >
-      {/* Manga-style emoji face */}
-      <motion.div
-        initial={{ scale: 0.5, rotate: -8 }}
-        animate={{ scale: 1, rotate: 0 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.1 }}
-        className="mb-6 select-none"
-      >
-        <span
-          className="block font-mono text-5xl text-pirate-muted/40"
-          style={{ textShadow: '0 4px 24px rgb(var(--gold) / 0.1)' }}
-        >
-          {config.emoji}
-        </span>
-      </motion.div>
-
-      {/* Decorative dots */}
-      <div className="mb-6 flex items-center gap-1.5">
-        {[0, 1, 2].map((i) => (
-          <motion.div
-            key={i}
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.3 + i * 0.1, type: 'spring', stiffness: 400 }}
-            className="h-1.5 w-1.5 rounded-full bg-gold/30"
-          />
-        ))}
-      </div>
-
-      <h3 className="mb-2 text-lg font-bold text-pirate-text">
-        {title ?? config.defaultTitle}
-      </h3>
-      <p className="mb-6 max-w-sm text-sm leading-relaxed text-pirate-muted">
-        {description ?? config.defaultDesc}
-      </p>
-
-      {action && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.4, ease: EASE }}
-        >
-          {action}
-        </motion.div>
-      )}
-    </motion.div>
+    <div className={cn('animate-fade-in-up flex flex-col items-center px-6 py-14 text-center', className)}>
+      <span className="relative mb-6 block h-28 w-24 -rotate-3 overflow-hidden rounded-xl border-4 border-pirate-text bg-ocean-elevated shadow-card">
+        <Image src={getCharacterThumb(config.face)} alt="" fill className="object-cover object-[50%_8%]" sizes="96px" />
+      </span>
+      <h3 className="text-xl font-extrabold text-pirate-text sm:text-2xl">{title ?? config.defaultTitle}</h3>
+      <p className="mt-2 max-w-sm text-base text-pirate-muted">{description ?? config.defaultDesc}</p>
+      {action && <div className="mt-6">{action}</div>}
+    </div>
   )
 }

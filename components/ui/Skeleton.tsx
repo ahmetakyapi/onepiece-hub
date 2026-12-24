@@ -98,11 +98,10 @@ export function SkeletonAvatar({ size = 'md', className }: SkeletonProps & { siz
 /* ─── Page hero skeleton ─────────────────────────────────────────────── */
 export function SkeletonPageHero({ className }: SkeletonProps) {
   return (
-    <div className={cn('flex flex-col items-center gap-4 py-20', className)}>
-      <Skeleton className="h-14 w-14 rounded-2xl" />
-      <Skeleton className="h-10 w-64" />
-      <Skeleton className="h-4 w-96 max-w-full" />
-      <Skeleton className="h-4 w-72 max-w-full" />
+    <div className={cn('mb-10 flex min-h-[25rem] flex-col justify-end gap-4 rounded-3xl bg-ocean-surface/60 px-6 pb-8 sm:mb-14 sm:px-10 md:min-h-[27rem] md:justify-center md:pb-0 lg:px-14', className)}>
+      <Skeleton className="h-12 w-72 max-w-full" />
+      <Skeleton className="h-12 w-96 max-w-full" />
+      <Skeleton className="h-5 w-[28rem] max-w-full" />
     </div>
   )
 }

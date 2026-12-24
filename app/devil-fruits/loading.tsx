@@ -1,27 +1,14 @@
-import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton'
+import { Skeleton } from '@/components/ui/Skeleton'
 
 export default function DevilFruitsLoading() {
   return (
-    <main className="relative min-h-screen pt-28 sm:pt-32">
-      <div className="mx-auto max-w-6xl px-6">
-        {/* Hero skeleton */}
-        <div className="mb-10 flex flex-col items-center gap-4 py-10">
-          <Skeleton className="h-12 w-12 rounded-2xl" />
-          <Skeleton className="h-10 w-56" />
-          <Skeleton className="h-4 w-72 max-w-full" />
-        </div>
-
-        {/* Search + filter skeleton */}
-        <div className="mb-6 flex gap-3">
-          <Skeleton className="h-12 flex-1 rounded-2xl" />
-          <Skeleton className="h-12 w-32 rounded-2xl" />
-        </div>
-
-        {/* Grid skeleton */}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 9 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
+    <main className="relative z-10 min-h-screen pb-20 pt-24 sm:pt-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <Skeleton className="mb-10 h-[25rem] w-full rounded-3xl sm:mb-14 md:h-[27rem]" />
+        <Skeleton className="mb-4 h-12 w-full rounded-xl" />
+        <Skeleton className="mb-10 h-11 w-full rounded-full" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+          {Array.from({ length: 12 }).map((_, i) => <Skeleton key={i} className="aspect-[3/4] w-full rounded-xl" />)}
         </div>
       </div>
     </main>

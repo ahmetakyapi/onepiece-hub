@@ -5,19 +5,19 @@ import { motion, AnimatePresence, useMotionValueEvent, useScroll } from 'framer-
 // motion used for dropdown/drawer animations, not header element itself
 import {
   Menu, X, BookOpen, LogOut, User,
-  ChevronDown, ArrowRight, Search,
+  ChevronDown, Search, Shield,
 } from 'lucide-react'
 import Link from '@/components/ui/Link'
 import { usePathname } from 'next/navigation'
 import { BrandLockup } from '@/components/brand/CompassMark'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { useAuth } from '@/hooks/useAuth'
+import { useSpoilerGate } from '@/hooks/useSpoilerGate'
 import { MAIN_LINKS, WIKI_LINKS } from '@/lib/constants/navigation'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
 export default function Header() {
-  const [mounted, setMounted] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [hovered, setHovered] = useState<string | null>(null)
@@ -26,13 +26,16 @@ export default function Header() {
   const [isMac, setIsMac] = useState(true)
   const wikiRef = useRef<HTMLDivElement>(null)
   const { user, logout, loading } = useAuth()
+  const { active: spoilerActive } = useSpoilerGate()
   const { scrollY } = useScroll()
   const pathname = usePathname()
+
+  /* Ana sayfanın hero'su iki temada da koyu; üstündeyken header da koyu sahne */
+  const overHero = pathname === '/' && !scrolled
 
   const isWikiActive = WIKI_LINKS.some((link) => pathname.startsWith(link.href))
 
   useEffect(() => {
-    setMounted(true)
     setIsMac(/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent))
   }, [])
 
@@ -77,17 +80,17 @@ export default function Header() {
     <>
       {/* ── Desktop Header ───────────────────────────────────────── */}
       <header
-        className="header-shell fixed inset-x-0 top-0 z-50"
+        className={`header-shell fixed inset-x-0 top-0 z-50 ${overHero ? 'scene-dark' : ''}`}
         data-hidden={hidden && !menuOpen && !wikiOpen ? 'true' : 'false'}
       >
         {/* Blur backdrop that grows on scroll — zemin token'lı, temayla döner */}
         <div
           className={`absolute inset-0 transition-all duration-500 ${
-            scrolled ? 'bg-ocean-deep/[0.82]' : 'bg-ocean-deep/0'
+            scrolled ? 'bg-ocean-deep/[0.92]' : 'bg-ocean-deep/0'
           }`}
           style={{
-            backdropFilter: scrolled ? 'blur(20px) saturate(1.4)' : 'blur(0px)',
-            WebkitBackdropFilter: scrolled ? 'blur(20px) saturate(1.4)' : 'blur(0px)',
+            backdropFilter: scrolled ? 'blur(12px)' : 'blur(0px)',
+            WebkitBackdropFilter: scrolled ? 'blur(12px)' : 'blur(0px)',
           }}
         />
 
@@ -99,12 +102,12 @@ export default function Header() {
 
         {/* Kaydırınca küçülür — üstte ferah, okurken yer açar */}
         <div
-          className={`relative mx-auto flex max-w-7xl items-center justify-between px-6 transition-[height] duration-500 ease-expo-out ${
-            scrolled ? 'h-16 sm:h-[4.5rem]' : 'h-24 sm:h-28'
+          className={`relative mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 transition-[height] duration-500 ease-expo-out ${
+            scrolled ? 'h-16 sm:h-[4.5rem]' : 'h-20 sm:h-24'
           }`}
         >
           {/* Logo — pusula işareti + wordmark */}
-          <Link href="/" className="group relative flex items-center" aria-label="One Piece Hub ana sayfa">
+          <Link href="/" className="group relative flex flex-shrink-0 items-center whitespace-nowrap" aria-label="One Piece Hub ana sayfa">
             <BrandLockup
               markSize={scrolled ? 30 : 38}
               size="md"
@@ -113,7 +116,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop nav — floating pill style */}
-          <nav className="hidden items-center md:flex">
+          <nav className="hidden items-center xl:flex">
             {/* Nav pill container */}
             <div
               className="flex items-center gap-0.5 rounded-full border border-ink/[0.06] bg-ink/[0.03] px-1 py-1 backdrop-blur-sm"
@@ -126,7 +129,7 @@ export default function Header() {
                     key={link.href}
                     href={link.href}
                     onMouseEnter={() => setHovered(link.href)}
-                    className={`group relative flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors duration-300 ${
+                    className={`group relative flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-300 ${
                       isActive ? 'text-gold' : 'text-pirate-text/80 hover:text-pirate-text'
                     }`}
                   >
@@ -145,7 +148,6 @@ export default function Header() {
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                       />
                     )}
-                    <link.icon className={`relative h-3.5 w-3.5 transition-all duration-500 ${isActive ? 'text-gold opacity-100' : 'opacity-60 group-hover:-rotate-12 group-hover:opacity-100 group-hover:text-gold'}`} />
                     <span className="roll-text relative" data-text={link.label}>
                       <span>{link.label}</span>
                     </span>
@@ -158,7 +160,7 @@ export default function Header() {
                 <button
                   onClick={() => setWikiOpen(!wikiOpen)}
                   onMouseEnter={() => setHovered(null)}
-                  className={`group flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-300 ${
+                  className={`group flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300 ${
                     wikiOpen
                       ? 'bg-ink/[0.08] text-pirate-text'
                       : isWikiActive
@@ -166,7 +168,6 @@ export default function Header() {
                         : 'text-pirate-text/80 hover:bg-ink/[0.06] hover:text-pirate-text'
                   }`}
                 >
-                  <BookOpen className={`h-3.5 w-3.5 transition-all ${isWikiActive ? 'text-gold opacity-100' : 'opacity-60 group-hover:opacity-100 group-hover:text-gold'}`} />
                   Wiki
                   <ChevronDown className={`h-3 w-3 opacity-50 transition-transform duration-300 ${wikiOpen ? 'rotate-180' : ''}`} />
                 </button>
@@ -178,18 +179,9 @@ export default function Header() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 8, scale: 0.96 }}
                       transition={{ duration: 0.2, ease: EASE }}
-                      className="glass-elevated absolute right-0 top-full mt-3 w-80 overflow-hidden rounded-2xl p-2"
+                      className="absolute right-0 top-full border border-pirate-border/40 bg-ocean-elevated shadow-2xl mt-3 w-[38rem] overflow-hidden rounded-2xl p-3"
                     >
-                      {/* Header */}
-                      <div className="mb-1 flex items-center justify-between px-3 py-2">
-                        <span className="text-xs font-bold text-pirate-muted">
-                          Ansiklopedi
-                        </span>
-                        <span className="rounded-full bg-gold/10 px-2 py-0.5 text-xs font-bold text-gold">
-                          {WIKI_LINKS.length} bölüm
-                        </span>
-                      </div>
-
+                      <div className="grid grid-cols-2 gap-1">
                       {WIKI_LINKS.map((link, i) => (
                         <motion.div
                           key={link.href}
@@ -202,34 +194,20 @@ export default function Header() {
                             onClick={() => setWikiOpen(false)}
                             className="group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-200 hover:bg-ink/[0.04]"
                           >
-                            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-gold/[0.06] transition-colors group-hover:bg-gold/[0.12]">
-                              <link.icon className="h-3.5 w-3.5 text-gold/70 transition-colors group-hover:text-gold" />
+                            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gold/[0.08] transition-colors group-hover:bg-gold/[0.12]">
+                              <link.icon className="h-5 w-5 text-gold" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-[13px] font-semibold text-pirate-text transition-colors group-hover:text-pirate-text">
+                              <p className="text-sm font-semibold text-pirate-text transition-colors group-hover:text-pirate-text">
                                 {link.label}
                               </p>
-                              <p className="text-[11px] text-pirate-muted/70">{link.desc}</p>
+                              <p className="text-xs text-pirate-muted">{link.desc}</p>
                             </div>
-                            <ArrowRight className="h-3.5 w-3.5 text-pirate-muted/30 transition-all group-hover:translate-x-0.5 group-hover:text-gold/50" />
                           </Link>
                         </motion.div>
                       ))}
 
-                      <div className="my-1.5 mx-3 h-px bg-gradient-to-r from-transparent via-pirate-border/30 to-transparent" />
-
-                      <Link
-                        href="/about"
-                        onClick={() => setWikiOpen(false)}
-                        className="group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-200 hover:bg-ink/[0.04]"
-                      >
-                        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-sea/[0.06]">
-                          <BookOpen className="h-3.5 w-3.5 text-sea/70 transition-colors group-hover:text-sea" />
-                        </div>
-                        <p className="text-[13px] font-semibold text-pirate-text transition-colors group-hover:text-pirate-text">
-                          Hakkında
-                        </p>
-                      </Link>
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -242,22 +220,25 @@ export default function Header() {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event('open-command-palette'))}
-              className="group hidden h-9 items-center gap-2 rounded-xl border border-pirate-border/30 bg-ocean-surface/40 pl-3 pr-2 text-[12px] text-pirate-muted transition-all duration-200 hover:border-gold/25 hover:bg-gold/[0.06] hover:text-gold sm:flex"
+              className="group hidden h-9 items-center gap-2 rounded-xl border border-pirate-border/30 bg-ocean-surface/40 pl-3 pr-2 text-xs text-pirate-muted transition-all duration-200 hover:border-gold/25 hover:bg-gold/[0.06] hover:text-gold sm:flex"
               title={isMac ? 'Ara (⌘K)' : 'Ara (Ctrl+K)'}
             >
               <Search className="h-3.5 w-3.5" />
               <span>Ara</span>
-              <kbd className="ml-1 rounded border border-pirate-border/40 bg-ocean-deep/50 px-1.5 py-0.5 text-[9px] font-bold tracking-wider">
+              <kbd className="ml-1 hidden rounded border border-pirate-border/40 bg-ocean-deep/50 px-1.5 py-0.5 text-xs font-bold tracking-wider xl:inline">
                 {isMac ? '⌘K' : 'Ctrl+K'}
               </kbd>
             </button>
             <button
               type="button"
-              onClick={() => window.dispatchEvent(new Event('open-command-palette'))}
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-pirate-muted transition-all duration-200 hover:bg-gold/10 hover:text-gold sm:hidden"
-              aria-label="Ara"
+              onClick={() => window.dispatchEvent(new Event('open-spoiler-gate'))}
+              className={`hidden h-9 w-9 items-center justify-center rounded-xl border transition-colors sm:flex ${
+                spoilerActive ? 'border-gold/40 bg-gold/10 text-gold' : 'border-pirate-border/30 bg-ocean-surface/40 text-pirate-muted hover:border-gold/25 hover:text-gold'
+              }`}
+              aria-label="Spoiler kalkanı"
+              title="Spoiler kalkanı"
             >
-              <Search className="h-4 w-4" />
+              <Shield className="h-4 w-4" />
             </button>
             <ThemeToggle className="hidden sm:flex" />
             {!loading && (
@@ -265,16 +246,16 @@ export default function Header() {
                 <div className="hidden items-center gap-2 sm:flex">
                   <Link
                     href="/profile"
-                    className="group flex items-center gap-2 rounded-full border border-ink/[0.08] bg-ink/[0.03] px-4 py-2 text-[13px] font-semibold text-pirate-text transition-all duration-300 hover:border-gold/20 hover:bg-gold/[0.06] hover:text-gold"
+                    className="group flex items-center gap-2 rounded-full border border-ink/[0.08] bg-ink/[0.03] px-4 py-2 text-sm font-semibold text-pirate-text transition-all duration-300 hover:border-gold/20 hover:bg-gold/[0.06] hover:text-gold"
                   >
                     <div className="flex h-5 w-5 items-center justify-center rounded-full bg-gold/15">
                       <User className="h-3 w-3 text-gold" />
                     </div>
-                    {user.name || user.username}
+                    <span className="max-w-28 truncate">{user.name || user.username}</span>
                   </Link>
                   <button
                     onClick={logout}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-luffy/20 bg-luffy/[0.06] text-luffy transition-all duration-200 hover:bg-luffy/15 hover:border-luffy/40 hover:shadow-[0_0_12px_rgba(231,76,60,0.2)]"
+                    className="hidden h-9 w-9 items-center justify-center rounded-full border border-luffy/20 bg-luffy/[0.06] text-luffy transition-all duration-200 hover:bg-luffy/15 hover:border-luffy/40 xl:flex"
                     title="Çıkış Yap"
                     aria-label="Çıkış Yap"
                   >
@@ -284,7 +265,7 @@ export default function Header() {
               ) : (
                 <Link
                   href="/login"
-                  className="hidden items-center gap-2 rounded-full border border-gold/20 bg-gold/[0.06] px-4 py-2 text-[13px] font-semibold text-gold transition-all duration-300 hover:bg-gold/[0.12] hover:shadow-[0_0_20px_rgba(244,163,0,0.1)] sm:flex"
+                  className="hidden items-center gap-2 rounded-full border border-gold/20 bg-gold/[0.06] px-4 py-2 whitespace-nowrap text-sm font-semibold text-gold transition-all duration-300 hover:bg-gold/[0.12] hover:shadow-[0_0_20px_rgba(244,163,0,0.1)] sm:flex"
                 >
                   <User className="h-3.5 w-3.5" />
                   Giriş Yap
@@ -295,13 +276,14 @@ export default function Header() {
             {/* Mobile menu toggle */}
             <button
               onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Menu"
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl text-pirate-text transition-colors hover:text-gold md:hidden"
+              aria-label={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+              aria-expanded={menuOpen}
+              className="relative flex -mr-2 h-12 w-12 items-center justify-center rounded-xl text-pirate-text transition-colors hover:text-gold xl:hidden"
             >
               {menuOpen ? (
-                <X className="h-5 w-5" />
+                <X className="h-6 w-6" />
               ) : (
-                <Menu className="h-5 w-5" />
+                <Menu className="h-6 w-6" />
               )}
             </button>
           </div>
@@ -318,7 +300,7 @@ export default function Header() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-40 bg-black/60 xl:hidden"
               onClick={() => setMenuOpen(false)}
             />
 
@@ -328,10 +310,28 @@ export default function Header() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -16, scale: 0.98 }}
               transition={{ duration: 0.3, ease: EASE }}
-              className={`glass-elevated fixed inset-x-4 z-40 max-h-[75vh] overflow-y-auto rounded-2xl p-3 md:hidden scrollbar-thin ${
-                scrolled ? 'top-[4.5rem]' : 'top-[6.5rem]'
+              className={`border border-pirate-border/40 bg-ocean-elevated shadow-2xl fixed inset-x-4 z-40 max-h-[75vh] overflow-y-auto rounded-2xl p-3 xl:hidden scrollbar-thin ${
+                scrolled ? 'top-[4.5rem]' : 'top-[5.5rem]'
               }`}
             >
+              {/* Araçlar: arama ve spoiler kalkanı telefonda menünün içinde */}
+              <div className="grid grid-cols-2 gap-2 px-1 py-2">
+                {[
+                  { event: 'open-command-palette', icon: Search, label: 'Ara' },
+                  { event: 'open-spoiler-gate', icon: Shield, label: 'Spoiler Kalkanı' },
+                ].map((tool) => (
+                  <button
+                    key={tool.event}
+                    type="button"
+                    onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event(tool.event)) }}
+                    className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-pirate-border/40 bg-ink/[0.04] text-sm font-semibold text-pirate-text"
+                  >
+                    <tool.icon className="h-4 w-4 text-gold" />
+                    {tool.label}
+                  </button>
+                ))}
+              </div>
+
               {/* Main links */}
               <div className="mb-2 space-y-0.5">
                 {MAIN_LINKS.map((link, i) => {
@@ -364,7 +364,7 @@ export default function Header() {
               {/* Wiki section */}
               <div className="mb-2">
                 <p className="px-4 py-2 text-xs font-bold text-pirate-muted">
-                  Wiki & Ansiklopedi
+                  Ansiklopedi
                 </p>
                 <div className="space-y-0.5">
                   {WIKI_LINKS.map((link, i) => (
@@ -383,7 +383,7 @@ export default function Header() {
                           <link.icon className="h-3.5 w-3.5 text-gold/70" />
                         </div>
                         <div>
-                          <p className="text-[13px] font-semibold text-pirate-text">{link.label}</p>
+                          <p className="text-sm font-semibold text-pirate-text">{link.label}</p>
                           <p className="text-xs text-pirate-muted">{link.desc}</p>
                         </div>
                       </Link>

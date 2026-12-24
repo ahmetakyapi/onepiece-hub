@@ -91,7 +91,7 @@ export default function ToastContainer() {
             </div>
             <button
               onClick={() => dismiss(t.id)}
-              className="flex-shrink-0 rounded-full p-1 text-pirate-muted/60 transition-colors hover:bg-ocean-surface/60 hover:text-pirate-text"
+              className="flex-shrink-0 rounded-full p-1 text-pirate-muted transition-colors hover:bg-ocean-surface/60 hover:text-pirate-text"
               aria-label="Kapat"
             >
               <X className="h-3.5 w-3.5" />

@@ -17,7 +17,14 @@
 :root {
   --font-sans: 'Manrope';
   --font-mono: 'Space Mono';
+}
 
+/* `.scene-dark` — görsel sahnesi: afiş, kapak, hero, poster gibi fotoğraf
+   üstü yüzeyler HER İKİ TEMADA koyu kalır. Bu sınıfı alan kutunun içinde
+   bütün token'lar dark değerlerine döner; `from-ocean-deep` degradesi light'ta
+   görseli krem rengine boyamaz, metin açık kalır. Yeni görsel kartında
+   sabit beyaz yazmak yerine kutuya `scene-dark` ver. */
+:root, .scene-dark {
   /* ── Zemin merdiveni ────────────────────────────────────────────────
      deep = sayfa zemini · surface/elevated = kart · mid/shallow/light =
      dekoratif degrade dolguları (yukarı çıktıkça görsel ağırlık artar). */
@@ -48,8 +55,8 @@
 
   /* ── Metin merdiveni ─────────────────────────────────────────────── */
   --pirate-text:   232 234 240;    /* #e8eaf0 */
-  --pirate-muted:  139 143 163;    /* #8b8fa3 */
-  --pirate-dim:     61 90 122;     /* #3d5a7a — pasif/izlenmemiş */
+  --pirate-muted:  164 173 194;    /* #a4adc2 — koyu zeminde AA üstü */
+  --pirate-dim:     92 118 150;    /* #5c7696 — pasif/izlenmemiş */
   --pirate-border:  28 58 92;      /* #1c3a5c */
 
   /* ── Kategori: şeytan meyvesi · haki · şichibukai ─────────────────── */
@@ -192,7 +199,7 @@
   --luffy-glow:    243 213 205;    /* #f3d5cd */
 
   --pirate-text:    16 28 45;      /* #101c2d */
-  --pirate-muted:   90 100 114;    /* #5a6472 */
+  --pirate-muted:   74 84 99;      /* #4a5463 */
   --pirate-dim:    154 167 181;    /* #9aa7b5 */
   --pirate-border: 220 218 211;    /* rgba(6,14,26,.1) ⊕ parşömen */
 
@@ -273,6 +280,7 @@ html {
   color-scheme: dark;
 }
 [data-theme='light'] { color-scheme: light; }
+.scene-dark { color-scheme: dark; color: rgb(var(--pirate-text)); }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Smooth scroll only when user hasn't opted out AND is on a larger screen.
@@ -375,7 +383,6 @@ body::after {
   /* Simplify ambient orbs on mobile */
   body::after { opacity: calc(var(--orb-opacity) * 0.7); }
   /* Reduce blur intensity on mobile for smoother compositing */
-  .glass { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   .glass-elevated { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .surface { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   .bento-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -409,14 +416,14 @@ body::after {
   .eyebrow {
     font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 600;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     letter-spacing: 0;
   }
   .eyebrow-lg {
     font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 600;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     line-height: 1.3;
     letter-spacing: 0;
   }
@@ -428,8 +435,6 @@ body::after {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: blur(16px) saturate(1.25);
-    backdrop-filter: blur(16px) saturate(1.25);
     border-radius: var(--radius-lg);
   }
 
@@ -461,13 +466,11 @@ body::after {
     border-radius: 999px;
     border: 1px solid var(--chip-border);
     background: var(--chip-bg);
-    padding: 0.5rem 0.9rem;
-    font-size: 0.75rem;
+    padding: 0.6rem 1.05rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     color: rgb(var(--pirate-text));
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    transition: all 0.3s var(--ease-smooth);
+    transition: color 0.3s, border-color 0.3s, background-color 0.3s;
     cursor: pointer;
     user-select: none;
   }
@@ -487,8 +490,6 @@ body::after {
      Degradeler de token'lı: light temada koyu altın/deniz uçlarına döner. */
   .text-gold-gradient { color: rgb(var(--gold)); }
   .text-gold-shimmer  { color: rgb(var(--gold)); }
-  .text-sea-gradient  { color: rgb(var(--sea)); }
-  .text-fire-gradient { color: rgb(var(--luffy)); }
 
   @supports (background-clip: text) or (-webkit-background-clip: text) {
     .text-gold-gradient {
@@ -518,19 +519,7 @@ body::after {
       animation: text-shimmer-sweep 6s linear infinite;
     }
 
-    .text-sea-gradient {
-      background: linear-gradient(135deg, rgb(var(--sea)), rgb(var(--sea-light)));
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
 
-    .text-fire-gradient {
-      background: linear-gradient(135deg, rgb(var(--luffy)), rgb(var(--gold)));
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -552,7 +541,7 @@ body::after {
     border-radius: var(--radius-md);
     background: var(--btn-gold-bg);
     padding: 0.75rem 1.5rem;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 700;
     color: var(--btn-gold-fg);
     box-shadow:
@@ -594,7 +583,7 @@ body::after {
     border-radius: var(--radius-md);
     background: linear-gradient(135deg, rgb(var(--luffy)) 0%, rgb(192 57 43) 100%);
     padding: 0.75rem 1.5rem;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 700;
     color: white;
     box-shadow:
@@ -618,11 +607,9 @@ body::after {
     background: rgb(var(--ocean-surface) / 0.4);
     border: 1px solid rgb(var(--sea) / 0.16);
     padding: 0.75rem 1.5rem;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     color: rgb(var(--pirate-text));
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
     transition: all 0.35s var(--ease-out-expo);
   }
   .btn-ghost:hover {
@@ -648,69 +635,13 @@ body::after {
   }
 
   /* ── Link hover — sophisticated underline ──────────────────────────── */
-  .link-glow {
-    position: relative;
-    text-decoration: none;
-  }
   /* Alt çizgi `width` yerine `scaleX` ile açılır: her hover'da layout
      tetiklemek yerine GPU'da bileşiklenir. Degrade tam genişlikte durduğu
      için açılırken sıkışık görünür, açıldığında birebir aynı. */
-  .link-glow::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgb(var(--gold)), rgb(var(--sea)));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.4s var(--ease-out-expo);
-  }
-  .link-glow:hover::after {
-    transform: scaleX(1);
-  }
 
   /* ── Shine sweep on hover — premium ────────────────────────────────── */
-  .shine-hover {
-    position: relative;
-    overflow: hidden;
-  }
-  .shine-hover::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 60%;
-    height: 100%;
-    background: linear-gradient(
-      105deg,
-      transparent 20%,
-      rgb(var(--gold) / 0.06) 40%,
-      rgb(var(--gold) / 0.12) 50%,
-      rgb(var(--gold) / 0.06) 60%,
-      transparent 80%
-    );
-    transition: left 0.7s var(--ease-out-expo);
-    z-index: 1;
-    pointer-events: none;
-  }
-  .shine-hover:hover::before {
-    left: 130%;
-  }
 
   /* ── Card lift effect — enhanced ───────────────────────────────────── */
-  .glass-lift {
-    transition:
-      transform 0.5s var(--ease-out-expo),
-      box-shadow 0.5s var(--ease-out-expo),
-      border-color 0.5s var(--ease-out-expo);
-  }
-  .glass-lift:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-lift);
-  }
 
   /* ── Glow pulse for featured items ─────────────────────────────────── */
   .glow-pulse {
@@ -718,25 +649,6 @@ body::after {
   }
 
   /* ── Section divider — animated gradient line ──────────────────────── */
-  .divider-glow {
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgb(var(--gold) / 0.25) 30%,
-      rgb(var(--sea) / 0.25) 70%,
-      transparent 100%
-    );
-    position: relative;
-  }
-  .divider-glow::after {
-    content: '';
-    position: absolute;
-    inset: -2px 0;
-    background: inherit;
-    filter: blur(4px);
-    opacity: 0.5;
-  }
 
   /* ── Bento card — for grid layouts ─────────────────────────────────── */
   .bento-card {
@@ -1376,27 +1288,9 @@ html.lenis, html.lenis body { height: auto; }
    Degrade metin kuralıyla aynı desen: önce okunur bir dolgu, kontur yalnız
    destekleniyorsa. Koşulsuz `color: transparent` yazılsaydı text-stroke
    desteklenmeyen yerde metin tamamen görünmez olurdu. */
-.text-outline { color: rgb(var(--pirate-text) / 0.18); }
 @supports (-webkit-text-stroke: 1px black) {
-  .text-outline {
-    color: transparent;
-    -webkit-text-stroke: 1.5px rgb(var(--pirate-text) / 0.38);
-  }
 }
-.saga-index { color: rgb(255 255 255 / 0.25); }
-@supports (-webkit-text-stroke: 1px black) {
-  .saga-index {
-    color: transparent;
-    -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.55);
-  }
-}
-
 /* ── Kaydırma ipucu damlası ────────────────────────────────────────────── */
-.scroll-cue-drop { animation: scroll-cue 2.2s cubic-bezier(0.76, 0, 0.24, 1) infinite; }
-@keyframes scroll-cue {
-  0%   { transform: translateY(-100%); }
-  100% { transform: translateY(200%); }
-}
 
 /* ── Yuvarlanan link metni ─────────────────────────────────────────────────
    Hover'da metin yukarı kayar, altından aynı metnin kopyası gelir.
@@ -1462,3 +1356,96 @@ html.lenis, html.lenis body { height: auto; }
   from { transform: translateX(-100%); }
   to   { transform: translateX(400%); }
 }
+
+/* ═══ Kaydırmayla giriş — CSS'in kendisi ═══════════════════════════════════
+   JS gözlemcisi yok: destekleyen tarayıcıda öğe görünüm alanına girdikçe
+   yükselir, desteklemeyende ve hareket azaltmada baştan yerindedir. İçerik
+   hiçbir koşulda boş kalmaz (eski `whileInView` girişleri hızlı kaydırmada
+   ekran boyu boşluk bırakıyordu). Yalnız opaklık + transform. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .reveal-scale {
+      animation: reveal-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+    .drift-y {
+      animation: drift-y linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes reveal-rise { from { opacity: 0; transform: translateY(44px); } to { opacity: 1; transform: none; } }
+@keyframes reveal-zoom { from { opacity: 0.2; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes drift-y { from { transform: translateY(-5%) scale(1.1); } to { transform: translateY(5%) scale(1.1); } }
+
+/* ═══ Kahraman panelleri — manga karesi gibi eğik şeritler ════════════════ */
+.hero-strip {
+  clip-path: polygon(24% 0, 100% 0, 76% 100%, 0 100%);
+  animation: strip-in 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(120ms + var(--i, 0) * 90ms);
+}
+.hero-strip:nth-child(even) { --from: -34%; }
+.hero-strip img { animation: strip-drift 16s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -3s); }
+@keyframes strip-in { from { opacity: 0; transform: translateY(var(--from, 34%)); } to { opacity: 1; transform: none; } }
+@keyframes strip-drift { from { transform: scale(1.04); } to { transform: scale(1.12) translateY(-2%); } }
+.hero-rise { animation: hero-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-strip, .hero-strip img, .hero-rise { animation: none; }
+}
+
+/* Uzun listelerde ekran dışı kartlar çizilmez */
+.cv-card { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+
+/* ═══ Ana sayfa ═══════════════════════════════════════════════════════════ */
+/* Hero'nun alt kenarı manga karesi gibi eğik biter */
+.hero-cut { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3.5vw), 0 100%); }
+
+/* Mürettebat duvarı: eğik dikey paneller, üstüne gelinen açılır.
+   Yalnız fare/klavye ve geniş ekranda; telefonda yatay kaydırılan kartlar. */
+@media (min-width: 1024px) {
+  .crew-panel {
+    flex: 1 1 0%;
+    margin-left: -2.2%;
+    clip-path: polygon(17% 0, 100% 0, 83% 100%, 0 100%);
+    transition: flex-grow 0.7s var(--ease-out-expo), clip-path 0.7s var(--ease-out-expo);
+  }
+  .crew-panel:first-child { margin-left: 0; }
+  .crew-wall:not(:hover):not(:focus-within) .crew-panel:first-child,
+  .crew-panel:hover, .crew-panel:focus-visible {
+    flex-grow: 2.7;
+    clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+  }
+  .crew-panel .crew-info { opacity: 0; transform: translateY(12px); transition: opacity 0.35s ease, transform 0.5s var(--ease-out-expo); }
+  .crew-panel .crew-tag { transition: opacity 0.25s ease; }
+  .crew-wall:not(:hover):not(:focus-within) .crew-panel:first-child .crew-info,
+  .crew-panel:hover .crew-info, .crew-panel:focus-visible .crew-info { opacity: 1; transform: none; transition-delay: 0.15s; }
+  .crew-wall:not(:hover):not(:focus-within) .crew-panel:first-child .crew-tag,
+  .crew-panel:hover .crew-tag, .crew-panel:focus-visible .crew-tag { opacity: 0; }
+}
+
+/* WANTED afişi: kâğıt iki temada da aynı sepya (kasıtlı tema dışı) */
+.poster-paper {
+  background:
+    radial-gradient(120% 90% at 50% 40%, rgb(240 224 185) 0%, rgb(226 203 153) 62%, rgb(196 165 110) 100%);
+  color: rgb(58 36 18);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45), inset 0 0 40px rgb(120 80 30 / 0.28);
+}
+.poster-tilt { transform: rotate(var(--tilt, 0deg)); transition: transform 0.6s var(--ease-out-expo); }
+.poster-tilt:hover, .poster-tilt:focus-visible { transform: rotate(0deg) translateY(-10px) scale(1.04); z-index: 5; }
+
+/* Karşılaştırma çizgileri: görünüme girince uzar */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .grow-x { transform-origin: left; animation: grow-x linear both; animation-timeline: view(); animation-range: entry 20% cover 40%; }
+  }
+  .ship-bob { animation: ship-bob 3.6s ease-in-out infinite; }
+}
+@keyframes grow-x { from { transform: scaleX(0.04); } to { transform: scaleX(1); } }
+@keyframes ship-bob { 0%, 100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-3px); } }

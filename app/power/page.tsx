@@ -1,62 +1,53 @@
 import type { Metadata } from 'next'
+import { ArrowRight } from 'lucide-react'
+import Image from 'next/image'
 import Link from '@/components/ui/Link'
-import { BarChart3, ArrowRight } from 'lucide-react'
 import PowerLeaderboard from '@/components/power/PowerLeaderboard'
-import SplitText from '@/components/motion/SplitText'
+import PageHero from '@/components/wiki/PageHero'
+import { getCharacterImage } from '@/lib/constants/images'
 
-/* /power → tier bazlı sıralama · /power-ranking → radar chart'lı stat analizi.
+/* /power → kademeli sıralama · /power-ranking → radar grafikli özellik analizi.
    Başlıkları bilerek ayrı: aynı başlıkla iki sayfa SEO'da birbirini yiyordu. */
 export const metadata: Metadata = {
-  title: 'Güç Sıralaması - Tier Listesi',
+  title: 'Güç Sıralaması: Kademe Listesi',
   description:
-    'One Piece karakterlerinin tier bazlı güç sıralaması. Yonko, Komutan ve Supernova seviyeleri; stat bazında sırala.',
+    'One Piece karakterlerinin kademeli güç sıralaması. İmparator, Komutan ve Süpernova seviyeleri; istediğin özelliğe göre sırala.',
 }
+
+const NEXT_STEPS = [
+  { href: '/power-ranking', title: 'Radarla İncele', text: 'Altı özelliği tek grafikte gör, iki karakteri üst üste koy.', cast: 'garp' },
+  { href: '/vs', title: 'İkisini Kapıştır', text: 'Seçtiğin iki karakter karşı karşıya, kazanan ortada.', cast: 'sabo' },
+] as const
 
 export default function PowerPage() {
   return (
-    <main className="min-h-screen bg-ocean-deep">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-pirate-border/20 bg-gradient-to-b from-ocean-surface/60 via-ocean-deep to-ocean-deep px-6 py-20 sm:py-32">
-        <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-gold/[0.08] blur-[100px]" />
-        <div className="pointer-events-none absolute -left-32 -bottom-32 h-80 w-80 rounded-full bg-sea/[0.06] blur-[80px]" />
+    <main className="relative z-10 min-h-screen pb-20 pt-24 sm:pt-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <PageHero
+          title="Güç Sıralaması"
+          subtitle="Zirvede kim var?"
+          description="İmparatorlardan Süpernovalara karakterler kademe kademe. İstediğin özelliğe göre sırala."
+          cast={['kaido', 'shanks', 'whitebeard', 'mihawk', 'akainu']}
+        />
+        <PowerLeaderboard />
 
-        <div className="relative mx-auto max-w-4xl text-center">
-          {/* Metin rengi token'a bağlandı: eskiden `text-white` + siyah
-              drop-shadow vardı, light temada parşömen zeminde kayboluyordu.
-              Gölge de ocean-deep'e bağlı — light'ta kendiliğinden sönüyor. */}
-          <SplitText as="h1" play delay={0.2} className="mb-3 text-5xl font-extrabold text-pirate-text drop-shadow-[0_4px_24px_rgb(var(--ocean-deep)/0.6)] sm:text-6xl md:text-7xl" text="Güç Sıralaması" />
-          <p className="mx-auto max-w-2xl text-base leading-relaxed text-pirate-text/70 drop-shadow-[0_2px_8px_rgb(var(--ocean-deep)/0.4)] sm:text-lg">
-            One Piece dünyasının en güçlü korsanlarını keşfet. Güç seviyeleri, yetenekler ve istatistiklerle karşılaştır.
-          </p>
-        </div>
-      </section>
-
-      {/* Leaderboard */}
-      <section className="relative px-6 py-16 sm:py-20">
-        <div className="mx-auto max-w-4xl">
-          <PowerLeaderboard />
-
-          {/* Detaylı stat analizine köprü — /power-ranking aksi halde
-              hiçbir yerden linkli olmayan bir orphan sayfaydı. */}
-          <Link
-            href="/power-ranking"
-            className="bento-card group mt-10 flex items-center gap-4 p-5 transition-colors hover:border-sea/25"
-          >
-            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-sea/20 bg-sea/[0.08]">
-              <BarChart3 className="h-5 w-5 text-sea" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-pirate-text transition-colors group-hover:text-sea">
-                Detaylı Stat Analizi
+        <div className="mt-16 grid gap-3 sm:grid-cols-2 sm:gap-5">
+          {NEXT_STEPS.map((step) => (
+            <Link key={step.href} href={step.href} className="scene-dark group relative block h-44 overflow-hidden rounded-xl bg-ocean-deep shadow-card sm:h-52">
+              <span aria-hidden className="absolute inset-y-0 right-0 w-1/2 overflow-hidden [clip-path:polygon(26%_0,100%_0,100%_100%,0_100%)]">
+                <Image src={getCharacterImage(step.cast)} alt="" fill sizes="300px" className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.05]" />
               </span>
-              <span className="block text-xs text-pirate-muted">
-                Radar grafikleri ve karakter bazında altı stat kırılımı
+              <span className="relative flex h-full w-3/5 flex-col justify-end p-5 sm:p-7">
+                <span className="flex items-center gap-2 text-xl font-extrabold text-pirate-text group-hover:text-gold sm:text-2xl">
+                  {step.title}
+                  <ArrowRight aria-hidden className="h-5 w-5 flex-shrink-0 transition-transform group-hover:translate-x-1" />
+                </span>
+                <span className="mt-1 text-sm text-pirate-text/85">{step.text}</span>
               </span>
-            </span>
-            <ArrowRight className="h-4 w-4 flex-shrink-0 text-sea transition-transform group-hover:translate-x-1" />
-          </Link>
+            </Link>
+          ))}
         </div>
-      </section>
+      </div>
     </main>
   )
 }

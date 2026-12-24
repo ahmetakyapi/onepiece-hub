@@ -31,7 +31,7 @@ import {
 
    Perde OYNAMAZ (gezinme doğrudan yapılır):
    - `prefers-reduced-motion`
-   - bölümden bölüme (izleme akışı + kalıcı iframe)
+   - bölümden bölüme (izleme akışını bölmesin)
    - aynı rota (yalnız query/hash değişiyorsa), dış URL, `replace` */
 
 type Phase = 'idle' | 'covering' | 'covered' | 'revealing'

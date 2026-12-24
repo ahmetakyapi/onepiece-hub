@@ -211,7 +211,7 @@ export default function Preloader() {
                       x={isl.x}
                       y={isl.above ? isl.y - 20 : isl.y + 30}
                       textAnchor="middle"
-                      className="hidden fill-pirate-muted font-mono sm:inline text-[10px] font-bold uppercase tracking-[0.24em]"
+                      className="hidden fill-pirate-muted font-mono sm:inline text-xs font-bold uppercase tracking-[0.24em]"
                     >
                       {isl.name}
                     </text>

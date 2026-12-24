@@ -50,11 +50,11 @@ export default function ResumeBar({ compact = false, className = '' }: Props) {
         <Image
           src={lastWatched.cover}
           alt=""
-          width={112}
-          height={72}
-          sizes="112px"
+          width={128}
+          height={80}
+          sizes="128px"
           className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
-            compact ? 'h-12 w-[72px]' : 'h-14 w-[88px]'
+            compact ? 'h-12 w-[72px]' : 'h-16 w-24 sm:h-20 sm:w-32'
           }`}
         />
         {/* Görsel üstü okunabilirlik scrim'i — iki temada da koyu kalır */}
@@ -65,18 +65,18 @@ export default function ResumeBar({ compact = false, className = '' }: Props) {
 
       {/* Metin */}
       <div className="min-w-0 flex-1">
-        <p className="eyebrow flex items-center gap-1.5 text-gold/70">
-          <TimerReset className="h-3 w-3" />
-          Kaldığın Yerden
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-gold">
+          <TimerReset className="h-4 w-4" />
+          Kaldığın yerden
         </p>
         <Link
           href={`/arcs/${lastWatched.arcSlug}/${lastWatched.episodeSlug}`}
-          className="block truncate text-[13px] font-bold text-pirate-text transition-colors hover:text-gold sm:text-sm"
+          className="block truncate text-base font-bold text-pirate-text transition-colors hover:text-gold sm:text-lg"
         >
           {lastWatched.episodeTitle}
         </Link>
-        <p className="truncate font-mono text-xs text-pirate-muted">
-          {lastWatched.arcName} · {lastWatched.episodeNumber}/{lastWatched.episodeCount} ·{' '}
+        <p className="truncate text-sm text-pirate-muted">
+          {lastWatched.arcName}, {lastWatched.episodeNumber}/{lastWatched.episodeCount}, {' '}
           {getTimeAgo(new Date(lastWatched.at).toISOString())}
         </p>
         {/* Arc içi konum */}
@@ -89,15 +89,15 @@ export default function ResumeBar({ compact = false, className = '' }: Props) {
       <div className="flex flex-shrink-0 items-center gap-1.5">
         <Link
           href={`/arcs/${lastWatched.arcSlug}/${lastWatched.episodeSlug}`}
-          className="btn-gold !rounded-lg !px-3 !py-1.5 text-[11px]"
+          className="btn-gold !px-4 !py-2.5"
         >
-          <Play className="h-3 w-3" />
+          <Play className="h-4 w-4" />
           <span className="hidden sm:inline">Devam Et</span>
         </Link>
         <button
           onClick={clear}
           aria-label="Devam etme kaydını temizle"
-          className="flex h-7 w-7 items-center justify-center rounded-lg border border-pirate-border/60 text-pirate-muted transition-colors hover:border-luffy/30 hover:text-luffy"
+          className="flex h-10 w-10 items-center justify-center rounded-lg border border-pirate-border/60 text-pirate-muted transition-colors hover:border-luffy/30 hover:text-luffy"
         >
           <X className="h-3.5 w-3.5" />
         </button>

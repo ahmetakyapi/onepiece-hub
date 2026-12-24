@@ -1,68 +1,78 @@
-'use client'
-
 import { memo } from 'react'
-import { motion } from 'framer-motion'
+import Image from 'next/image'
+import { Check, Lock } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { TIER_CONFIG, type Achievement } from '@/lib/constants/achievements'
-import { EASE } from '@/lib/variants'
+import { getCharacterImage } from '@/lib/constants/images'
+import { TIER_CONFIG, type AchievementTier } from '@/lib/constants/achievements'
+import type { Badge } from './progress'
 
-interface AchievementCardProps {
-  achievement: Achievement
-  unlocked: boolean
-  index?: number
+/* Tailwind sınıfları tam yazılı olmalı; TIER_CONFIG'teki soluk tonlar
+   vitrin çerçevesi için yetersiz kalıyordu */
+const FRAME: Record<AchievementTier, { border: string; bar: string }> = {
+  bronze: { border: 'border-accent-bronze', bar: 'bg-accent-bronze' },
+  silver: { border: 'border-accent-silver', bar: 'bg-accent-silver' },
+  gold: { border: 'border-gold', bar: 'bg-gold' },
+  legendary: { border: 'border-fruit', bar: 'bg-fruit' },
 }
 
-/* memo: 16 elemanlı grid — filtre/sekme değişiminde tüm kartlar yeniden
-   render oluyordu. CharacterCard ve ArcCard zaten memo'lu, bu atlanmıştı. */
-function AchievementCard({ achievement, unlocked, index = 0 }: AchievementCardProps) {
-  const tier = TIER_CONFIG[achievement.tier]
+type Props = {
+  badge: Badge
+  /** Üst kademelerde görsel yanda, kart yatay ve büyük */
+  wide?: boolean
+}
+
+function AchievementCard({ badge, wide }: Props) {
+  const { achievement, face, unlocked, current, target } = badge
+  const frame = FRAME[achievement.tier]
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16, scale: 0.95 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, margin: '-30px' }}
-      transition={{ duration: 0.4, ease: EASE, delay: index * 0.05 }}
+    <article
       className={cn(
-        'group relative overflow-hidden rounded-2xl border p-4 transition-all duration-500',
-        unlocked
-          ? `bento-card ${tier.border} ${tier.glow}`
-          : 'border-pirate-border/10 bg-ocean-surface/20 opacity-50 grayscale',
+        'grid h-full grid-cols-[6rem_minmax(0,1fr)] overflow-hidden rounded-2xl border-2 bg-ocean-surface',
+        wide ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : 'md:grid-cols-1 md:grid-rows-[auto_1fr]',
+        unlocked ? frame.border : 'border-pirate-border',
       )}
     >
-      {/* Unlocked glow */}
-      {unlocked && (
-        <div className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-full bg-current opacity-[0.03] blur-[30px]" />
-      )}
+      <div className={cn('scene-dark relative min-h-[7.5rem] overflow-hidden bg-ocean-deep', wide ? 'md:min-h-[13rem]' : 'md:aspect-[4/5]')}>
+        <Image
+          src={getCharacterImage(face)}
+          alt=""
+          fill
+          className={cn('object-cover object-[50%_8%]', !unlocked && 'opacity-55 grayscale')}
+          sizes="(min-width: 768px) 16rem, 6rem"
+        />
+        <span
+          className={cn(
+            'absolute bottom-2.5 left-2.5 flex h-9 w-9 items-center justify-center rounded-full md:bottom-3 md:left-3',
+            unlocked ? `${frame.bar} text-ocean-deep` : 'bg-ocean-deep text-pirate-text',
+          )}
+        >
+          {unlocked ? <Check className="h-5 w-5" strokeWidth={3} /> : <Lock className="h-4 w-4" />}
+        </span>
+      </div>
 
-      <div className="flex items-center gap-3">
-        {/* Icon */}
-        <div className={cn(
-          'flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl text-xl transition-transform duration-300',
-          unlocked ? `${tier.bg} group-hover:scale-110` : 'bg-ocean-surface/40',
-        )}>
-          {unlocked ? achievement.icon : '🔒'}
-        </div>
-
-        {/* Info */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <p className={cn(
-              'text-sm font-bold truncate',
-              unlocked ? 'text-pirate-text' : 'text-pirate-muted/60',
-            )}>
-              {achievement.name}
-            </p>
-            {unlocked && (
-              <span className={cn('eyebrow rounded-full px-1.5 py-1 text-xs', tier.bg, tier.color)}>
-                {tier.label}
+      <div className={cn('flex min-w-0 flex-col justify-center p-4', wide ? 'md:p-6' : 'md:justify-start')}>
+        <h3 className={cn('text-base font-extrabold leading-snug text-pirate-text', wide && 'md:text-2xl')}>{achievement.name}</h3>
+        <p className={cn('mt-1 text-sm text-pirate-muted', wide && 'md:text-base')}>{achievement.description}</p>
+        <div className={cn('pt-3', !wide && 'md:mt-auto')}>
+          {unlocked ? (
+            <p className={cn('text-sm font-bold', TIER_CONFIG[achievement.tier].color)}>Kazanıldı</p>
+          ) : (
+            <div className="flex items-center gap-3">
+              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-pirate-border">
+                <span
+                  className={cn('block h-full origin-left rounded-full', frame.bar)}
+                  style={{ transform: `scaleX(${current / target})` }}
+                />
               </span>
-            )}
-          </div>
-          <p className="text-xs text-pirate-muted/70 truncate">{achievement.description}</p>
+              <span className="stat-number text-sm font-semibold text-pirate-text">
+                {current}/{target}
+              </span>
+            </div>
+          )}
         </div>
       </div>
-    </motion.div>
+    </article>
   )
 }
 

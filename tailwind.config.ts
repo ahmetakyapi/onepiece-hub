@@ -27,6 +27,13 @@ const config: Config = {
       screens: {
         short: { raw: '(max-height: 500px)' },
       },
+      /* Okunur ölçek: sitenin en küçük metni 13px. `text-[9px]`…`text-[12px]`
+         gibi elle ölçü yazma, `text-xs` zaten en küçüğü. */
+      fontSize: {
+        xs:   ['0.8125rem', { lineHeight: '1.2rem' }],
+        sm:   ['0.9375rem', { lineHeight: '1.45rem' }],
+        base: ['1.0625rem', { lineHeight: '1.7rem' }],
+      },
       fontFamily: {
         sans: ['var(--font-sans)', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         /* Veri — Space Mono: ödüller, bölüm numaraları, süreler. Etiketler Manrope. */

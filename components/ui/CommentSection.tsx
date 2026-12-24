@@ -1,11 +1,10 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import Link from '@/components/ui/Link'
-import { MessageCircle, Send, User, Loader2, Trash2 } from 'lucide-react'
+import { Loader2, Send, Trash2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-import { fadeUp } from '@/lib/variants'
+import { toast } from '@/lib/toast'
 import { getTimeAgo } from '@/lib/utils'
 
 type Comment = {
@@ -21,6 +20,20 @@ type Props = {
   targetSlug: string
 }
 
+const MAX_LENGTH = 500
+const PAGE_SIZE = 10
+
+function Initial({ name }: { name: string }) {
+  return (
+    <span
+      aria-hidden
+      className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-sea/15 text-base font-extrabold text-sea-light"
+    >
+      {name.charAt(0).toLocaleUpperCase('tr-TR')}
+    </span>
+  )
+}
+
 export default function CommentSection({ targetType, targetSlug }: Props) {
   const { user } = useAuth()
   const [comments, setComments] = useState<Comment[]>([])
@@ -28,6 +41,8 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [limit, setLimit] = useState(PAGE_SIZE)
+  const [loginHref, setLoginHref] = useState('/login')
 
   const fetchComments = useCallback(() => {
     fetch(`/api/comments?targetType=${targetType}&targetSlug=${targetSlug}`)
@@ -35,12 +50,20 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
       .then((data) => {
         if (data?.data?.comments) setComments(data.data.comments)
       })
+      .catch(() => {
+        /* Yorumlar ek içerik, sayfa onlarsız da çalışır */
+      })
       .finally(() => setLoading(false))
   }, [targetType, targetSlug])
 
   useEffect(() => {
     fetchComments()
   }, [fetchComments])
+
+  /* Giriş yapan bu sayfaya döner */
+  useEffect(() => {
+    setLoginHref(`/login?from=${encodeURIComponent(window.location.pathname)}`)
+  }, [])
 
   const handleSubmit = async () => {
     if (!content.trim() || submitting) return
@@ -56,7 +79,7 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
       const data = await res.json()
 
       if (!res.ok) {
-        setError(data.error || 'Bir hata oluştu')
+        setError(data.error || 'Yorum gönderilemedi, tekrar dene.')
         return
       }
 
@@ -66,145 +89,120 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
       }
       setContent('')
     } catch {
-      setError('Bağlantı hatası')
+      setError('Bağlantı kurulamadı, yorumun gönderilmedi.')
     } finally {
       setSubmitting(false)
     }
   }
 
   const handleDelete = async (commentId: string) => {
-    // Optimistic: hemen kaldır
-    const removed = comments.find((c) => c.id === commentId)
+    // Hemen kaldır; sunucu reddederse eski yerine geri koy
+    const before = comments
     setComments((prev) => prev.filter((c) => c.id !== commentId))
-
     try {
       const res = await fetch(`/api/comments?id=${commentId}`, { method: 'DELETE' })
-      if (!res.ok && removed) {
-        // Hata — geri ekle
-        setComments((prev) => [removed, ...prev])
-      }
+      if (!res.ok) throw new Error(String(res.status))
     } catch {
-      if (removed) setComments((prev) => [removed, ...prev])
+      setComments(before)
+      toast({ kind: 'error', title: 'Yorum silinemedi', message: 'Bağlantını kontrol edip tekrar dene.' })
     }
   }
 
   return (
-    <section className="mb-16" aria-label="Yorumlar">
-      <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-pirate-text">
-        <MessageCircle className="h-5 w-5 text-gold" />
+    <section className="mb-16" aria-labelledby="comments-title">
+      <h2 id="comments-title" className="mb-5 text-2xl font-extrabold text-pirate-text sm:text-3xl">
         Yorumlar
-        {comments.length > 0 && (
-          <span className="ml-1 rounded-full bg-gold/[0.06] px-2.5 py-0.5 text-[11px] font-semibold text-gold/70">
-            {comments.length}
-          </span>
-        )}
+        {comments.length > 0 && <span className="stat-number ml-2.5 text-pirate-muted">{comments.length}</span>}
       </h2>
 
-      {/* Comment form */}
       {user ? (
-        <div className="bento-card mb-5 p-4">
-          <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-gold/10 border border-gold/20">
-              <User className="h-4 w-4 text-gold" />
+        <div className="flex gap-3 sm:gap-4">
+          <Initial name={user.username} />
+          <div className="min-w-0 flex-1">
+            <textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Ne düşünüyorsun?"
+              aria-label="Yorum yaz"
+              maxLength={MAX_LENGTH}
+              rows={3}
+              className="w-full resize-none rounded-xl border border-pirate-dim/60 bg-ocean-surface px-4 py-3 text-base text-pirate-text placeholder:text-pirate-muted/80 focus:border-gold focus:outline-none"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSubmit()
+              }}
+            />
+            <div className="mt-2 flex items-center justify-between gap-4">
+              <span className="stat-number text-sm text-pirate-muted">
+                {content.length}/{MAX_LENGTH}
+              </span>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={!content.trim() || submitting}
+                aria-busy={submitting}
+                className="btn-gold min-h-11 disabled:cursor-default disabled:opacity-50"
+              >
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                Gönder
+              </button>
             </div>
-            <div className="flex-1">
-              <textarea
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="Düşüncelerini paylaş..."
-                aria-label="Yorum yaz"
-                maxLength={500}
-                rows={3}
-                className="w-full resize-none rounded-xl border border-pirate-border/20 bg-ocean-surface/50 px-4 py-3 text-sm text-pirate-text placeholder-pirate-muted/40 outline-none transition-all focus:border-gold/30 focus:ring-2 focus:ring-gold/10"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSubmit()
-                }}
-              />
-              <div className="mt-2 flex items-center justify-between">
-                <span className="font-mono text-[11px] text-pirate-muted/40" aria-live="polite">
-                  {content.length}/500
-                </span>
-                <button
-                  onClick={handleSubmit}
-                  disabled={!content.trim() || submitting}
-                  className="btn-gold text-xs disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  {submitting ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Send className="h-3.5 w-3.5" />
-                  )}
-                  Gönder
-                </button>
-              </div>
-              {error && (
-                <p className="mt-2 text-xs text-luffy" role="alert">{error}</p>
-              )}
-            </div>
+            {error && <p className="mt-2 text-sm font-semibold text-luffy" role="alert">{error}</p>}
           </div>
         </div>
       ) : (
-        <div className="bento-card mb-5 p-6 text-center">
-          <MessageCircle className="mx-auto mb-2 h-6 w-6 text-pirate-muted/30" />
-          <p className="text-sm text-pirate-muted/60">
-            Yorum yapabilmek için{' '}
-            <Link href="/login" className="text-gold transition-colors hover:text-gold-bright">
-              giriş yapın
-            </Link>
-          </p>
-        </div>
+        <p className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border border-pirate-border bg-ocean-surface p-5 text-base text-pirate-muted">
+          Yorum yazmak için hesabınla giriş yapman yeterli.
+          <Link href={loginHref} className="btn-ghost min-h-11">Giriş Yap</Link>
+        </p>
       )}
 
-      {/* Comment list */}
       {loading ? (
-        <div className="flex justify-center py-8" role="status">
-          <Loader2 className="h-5 w-5 animate-spin text-pirate-muted/30" />
+        <div className="mt-8 space-y-6" role="status">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex gap-4" aria-hidden>
+              <div className="h-10 w-10 flex-shrink-0 rounded-full bg-pirate-border/60" />
+              <div className="flex-1 space-y-2.5 pt-1">
+                <div className="h-3.5 w-32 rounded bg-pirate-border/60" />
+                <div className="h-3.5 w-3/4 rounded bg-pirate-border/60" />
+              </div>
+            </div>
+          ))}
           <span className="sr-only">Yorumlar yükleniyor</span>
         </div>
       ) : comments.length === 0 ? (
-        <div className="py-8 text-center">
-          <p className="text-sm text-pirate-muted/40">Henüz yorum yok. İlk yorumu sen yap!</p>
-        </div>
+        <p className="mt-6 text-base text-pirate-muted">Henüz yorum yok, ilk yazan sen ol.</p>
       ) : (
-        <AnimatePresence>
-          <div className="space-y-3">
-            {comments.map((comment) => (
-              <motion.div
-                key={comment.id}
-                variants={fadeUp}
-                initial="hidden"
-                animate="visible"
-                exit={{ opacity: 0, height: 0 }}
-                className="bento-card px-4 py-3"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sea/10">
-                    <User className="h-3.5 w-3.5 text-sea" />
-                  </div>
-                  <span className="text-xs font-semibold text-pirate-text">
-                    @{comment.username}
-                  </span>
-                  <span className="font-mono text-xs text-pirate-muted">
-                    {getTimeAgo(comment.createdAt)}
-                  </span>
-                  <div className="flex-1" />
-                  {user && user.id === comment.userId && (
-                    <button
-                      onClick={() => handleDelete(comment.id)}
-                      className="flex h-6 w-6 items-center justify-center rounded-lg text-pirate-muted/30 transition-colors hover:bg-luffy/10 hover:text-luffy"
-                      aria-label="Yorumu sil"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  )}
+        <>
+          <ul className="mt-6 divide-y divide-pirate-border border-t border-pirate-border">
+            {comments.slice(0, limit).map((comment) => (
+              <li key={comment.id} className="flex gap-3 py-5 sm:gap-4">
+                <Initial name={comment.username} />
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-baseline gap-x-2.5">
+                    <span className="text-base font-bold text-pirate-text">{comment.username}</span>
+                    <time dateTime={comment.createdAt} className="text-sm text-pirate-muted">{getTimeAgo(comment.createdAt)}</time>
+                  </p>
+                  <p className="mt-1 whitespace-pre-line break-words text-base text-pirate-text/90">{comment.content}</p>
                 </div>
-                <p className="text-sm text-pirate-muted/80 pl-9">
-                  {comment.content}
-                </p>
-              </motion.div>
+                {user && user.id === comment.userId && (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(comment.id)}
+                    className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-pirate-muted transition-colors hover:bg-luffy/10 hover:text-luffy"
+                    aria-label="Yorumu sil"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </li>
             ))}
-          </div>
-        </AnimatePresence>
+          </ul>
+          {comments.length > limit && (
+            <button type="button" onClick={() => setLimit((n) => n + PAGE_SIZE)} className="btn-ghost mt-2 min-h-11 w-full">
+              Daha Fazla Göster ({comments.length - limit} yorum)
+            </button>
+          )}
+        </>
       )}
     </section>
   )

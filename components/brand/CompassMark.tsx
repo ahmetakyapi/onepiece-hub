@@ -59,9 +59,9 @@ export function Wordmark({
   className?: string
 }) {
   const scale = {
-    sm: { name: 'text-[12px]', hub: 'text-[8px]', gap: 'gap-1' },
-    md: { name: 'text-[15px]', hub: 'text-[9px]', gap: 'gap-1.5' },
-    lg: { name: 'text-[22px]', hub: 'text-[11px]', gap: 'gap-2' },
+    sm: { name: 'text-xs', hub: 'text-xs', gap: 'gap-1' },
+    md: { name: 'text-[15px]', hub: 'text-xs', gap: 'gap-1.5' },
+    lg: { name: 'text-[22px]', hub: 'text-xs', gap: 'gap-2' },
   }[size]
 
   return (

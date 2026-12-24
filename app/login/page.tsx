@@ -1,312 +1,236 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useSearchParams } from 'next/navigation'
-import { useRouter } from '@/hooks/useRouter'
-import { motion } from 'framer-motion'
-import { User, Lock, ArrowRight, Loader2, Compass, Anchor } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import Link from '@/components/ui/Link'
-import { fadeUp, staggerContainer } from '@/lib/variants'
-import { BrandLockup } from '@/components/brand/CompassMark'
+import { ArrowRight, Check, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { useRouter } from '@/hooks/useRouter'
 import { useAuth } from '@/hooks/useAuth'
-import {
-  CREW_AFFILIATIONS,
-  setStoredAffiliation,
-  type CrewAffiliationId,
-} from '@/lib/crew-affiliation'
+import { cn } from '@/lib/utils'
+import { getCharacterImage, getCharacterThumb } from '@/lib/constants/images'
+import { CREW_AFFILIATIONS, setStoredAffiliation, type CrewAffiliationId } from '@/lib/crew-affiliation'
+
+const SCENE = ['ace', 'shanks', 'nami', 'law'] as const
+
+const CAPTAINS: Record<CrewAffiliationId, string> = {
+  'straw-hat': 'luffy',
+  'red-hair': 'shanks',
+  heart: 'law',
+  blackbeard: 'blackbeard',
+  whitebeard: 'whitebeard',
+  revolutionary: 'dragon',
+}
+
+const PERKS = [
+  'İzlediğin bölümler her cihazda aynı.',
+  'En iyi quiz skorların ve rozetlerin saklı.',
+  'Favorilerin ve yorumların profilinde.',
+]
+
+const INPUT =
+  'h-12 w-full rounded-xl border border-pirate-dim/60 bg-ocean-surface px-4 text-base text-pirate-text placeholder:text-pirate-muted/70 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25'
+
+/** Giriş sonrası dönülecek yol. Yalnız site içi adres kabul edilir. */
+function getReturnPath(): string {
+  const from = new URLSearchParams(window.location.search).get('from')
+  return from && /^\/(?![/\\])/.test(from) ? from : '/'
+}
 
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [name, setName] = useState('')
   const [crewPick, setCrewPick] = useState<CrewAffiliationId>('straw-hat')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const { user, loading: authLoading, login, register } = useAuth()
+  const { user, login, register } = useAuth()
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const from = searchParams.get('from') || '/'
 
-  // Zaten giriş yapmışsa yönlendir
+  /* Zaten girişliyse ya da giriş az önce olduysa geri dön */
   useEffect(() => {
-    if (!authLoading && user) {
-      router.replace(from)
-    }
-  }, [authLoading, user, router, from])
+    if (user) router.replace(getReturnPath())
+  }, [user, router])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setLoading(true)
-
-    const result = isRegister
-      ? await register(username, password, name || undefined)
-      : await login(username, password)
-
-    setLoading(false)
-
-    if (result.error) {
-      setError(result.error)
-    } else {
+    try {
+      const result = isRegister
+        ? await register(username, password, name || undefined)
+        : await login(username, password)
+      if (result.error) {
+        setError(result.error)
+        setLoading(false)
+        return
+      }
       if (isRegister) setStoredAffiliation(crewPick)
       window.dispatchEvent(new Event('route-loading:start'))
-      router.push(from)
+    } catch {
+      setError('Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.')
+      setLoading(false)
     }
   }
 
-  if (authLoading) return null
-  if (user) return null
+  const switchMode = (register: boolean) => {
+    setIsRegister(register)
+    setError('')
+  }
 
   return (
-      <main className="relative flex min-h-screen items-center justify-center px-4 sm:px-6">
-        {/* Background accents */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="ocean-glow ocean-glow-gold" style={{ width: 500, height: 500, top: -150, left: -200 }} />
-          <div className="ocean-glow ocean-glow-sea" style={{ width: 600, height: 600, bottom: -200, right: -200 }} />
-        </div>
-
-        <div className="relative flex w-full max-w-4xl overflow-hidden rounded-3xl border border-pirate-border/30 bg-ocean-surface/20 backdrop-blur-sm">
-          {/* Left side — illustration panel (hidden on mobile) */}
-          <div className="relative hidden w-1/2 overflow-hidden lg:block">
-            <div className="absolute inset-0 bg-gradient-to-br from-sea/10 via-ocean-deep/80 to-gold/5" />
-            <Image
-              src="/hero.webp"
-              alt="One Piece"
-              fill
-              className="object-cover opacity-40"
-              sizes="50vw"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-ocean-deep via-ocean-deep/60 to-transparent" />
-
-            {/* Animated wave layers — subtle motion */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 overflow-hidden">
-              <svg
-                className="absolute inset-x-0 bottom-0 w-[200%] animate-[ocean-drift_18s_linear_infinite]"
-                viewBox="0 0 1440 120"
-                preserveAspectRatio="none"
-                style={{ height: 120 }}
-              >
-                <path
-                  d="M0,60 C240,90 480,30 720,60 C960,90 1200,30 1440,60 L1440,120 L0,120 Z"
-                  fill="rgb(var(--sea) / 0.08)"
-                />
-              </svg>
-              <svg
-                className="absolute inset-x-0 bottom-0 w-[200%] animate-[ocean-drift_26s_linear_infinite_reverse]"
-                viewBox="0 0 1440 120"
-                preserveAspectRatio="none"
-                style={{ height: 80, opacity: 0.6 }}
-              >
-                <path
-                  d="M0,80 C360,50 720,100 1080,70 C1260,55 1380,85 1440,80 L1440,120 L0,120 Z"
-                  fill="rgb(var(--gold) / 0.05)"
-                />
-              </svg>
+    <main className="relative z-10 min-h-screen pb-20 pt-24 sm:pt-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="grid overflow-hidden rounded-3xl border border-pirate-border bg-ocean-surface shadow-card lg:min-h-[42rem] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          {/* Telefonda formun altında, masaüstünde solda */}
+          <section className="scene-dark relative order-2 flex min-h-[24rem] flex-col justify-end overflow-hidden bg-ocean-deep lg:order-1">
+            <div aria-hidden className="absolute inset-0 -mx-[6%] flex">
+              {SCENE.map((slug, i) => (
+                <div
+                  key={slug}
+                  className="hero-strip relative -ml-[5%] h-full flex-1 overflow-hidden bg-ocean-elevated"
+                  style={{ '--i': i } as React.CSSProperties}
+                >
+                  <Image
+                    src={getCharacterImage(slug)}
+                    alt=""
+                    fill
+                    className="object-cover object-[50%_10%]"
+                    sizes="(min-width: 1024px) 14rem, 30vw"
+                  />
+                </div>
+              ))}
             </div>
-
-            {/* Overlay content */}
-            <div className="relative flex h-full flex-col items-center justify-center p-10 text-center">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {/* Compass with dual rotating rings */}
-                <div className="relative mx-auto mb-6 h-20 w-20">
-                  <div className="absolute inset-0 rounded-full border border-gold/10 animate-[spin_16s_linear_infinite]" />
-                  <div className="absolute inset-1 rounded-full border border-dashed border-sea/15 animate-[spin_12s_linear_infinite_reverse]" />
-                  <div className="absolute inset-2 flex items-center justify-center rounded-2xl border border-gold/25 bg-gold/10 backdrop-blur-sm">
-                    <Compass className="h-8 w-8 text-gold animate-[spin_8s_linear_infinite]" />
-                  </div>
-                  {/* Outer glow ring */}
-                  <div className="absolute -inset-2 rounded-full bg-gold/[0.04] blur-xl animate-pulse" />
-                </div>
-                <h2 className="mb-3 text-2xl font-bold text-pirate-text">
-                  Grand Line&apos;a
-                  <br />
-                  <span className="text-gold-gradient">Hoş Geldin</span>
-                </h2>
-                <p className="mx-auto max-w-xs text-sm leading-relaxed text-pirate-muted/70">
-                  İzleme geçmişini kaydet, quiz&apos;lerde yarış, mürettebatına katıl.
-                </p>
-              </motion.div>
-
-              {/* Decorative anchors */}
-              <div className="pointer-events-none absolute bottom-8 left-8 opacity-10 animate-float-slow">
-                <Anchor className="h-20 w-20 text-sea" />
-              </div>
-              <div className="pointer-events-none absolute right-8 top-8 opacity-10 animate-float-delayed">
-                <Anchor className="h-12 w-12 rotate-45 text-gold" />
-              </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-ocean-deep from-20% via-ocean-deep/70 via-50% to-transparent" />
+            <div className="relative p-6 sm:p-10 lg:p-12">
+              <h2 className="max-w-md text-3xl font-extrabold text-pirate-text sm:text-4xl lg:text-5xl">Seyir defterin kaybolmasın</h2>
+              <ul className="mt-5 space-y-2.5">
+                {PERKS.map((perk) => (
+                  <li key={perk} className="flex items-start gap-3 text-base text-pirate-text/85">
+                    <Check className="mt-1 h-5 w-5 flex-shrink-0 text-gold" />
+                    {perk}
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          </section>
 
-          {/* Right side — form */}
-          <div className="flex w-full flex-col justify-center p-8 sm:p-10 lg:w-1/2">
-            <motion.div
-              variants={staggerContainer(0.1)}
-              initial="hidden"
-              animate="visible"
-            >
-              {/* Marka kilidi — pusula işareti + wordmark */}
-              <motion.div variants={fadeUp} className="mb-8 text-center lg:text-left">
-                <BrandLockup markSize={44} size="lg" className="mb-6" />
-                <h1 className="text-xl font-bold text-pirate-text sm:text-2xl">
-                  {isRegister ? 'Tayfaya Katıl' : 'Maceraya Devam'}
-                </h1>
-                <p className="mt-1.5 text-sm text-pirate-muted">
-                  {isRegister
-                    ? 'Hesap oluştur, izleme geçmişini kaydet'
-                    : 'Giriş yap, kaldığın yerden devam et'}
-                </p>
-              </motion.div>
+          <section className="order-1 flex flex-col justify-center p-5 sm:p-10 lg:order-2 lg:p-12">
+            <h1 className="text-3xl font-extrabold text-pirate-text sm:text-4xl">{isRegister ? 'Tayfaya Katıl' : 'Tekrar Hoş Geldin'}</h1>
+            <p className="mt-2 text-base text-pirate-muted">
+              {isRegister ? 'Bir kullanıcı adı ve şifre yeter, e‑posta istemiyoruz.' : 'Giriş yap, kaldığın bölümden devam et.'}
+            </p>
 
-              {/* Form */}
-              <motion.form variants={fadeUp} onSubmit={handleSubmit} className="space-y-4">
-                {isRegister && (
-                  <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-pirate-muted">
-                      Görünen İsim
-                    </label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pirate-muted/50" />
-                      <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Monkey D. Luffy"
-                        className="w-full rounded-xl border border-pirate-border bg-ocean-surface/50 py-3 pl-10 pr-4 text-sm text-pirate-text placeholder:text-pirate-muted/40 transition-all focus:border-gold/40 focus:outline-none focus:ring-1 focus:ring-gold/20"
-                      />
-                    </div>
-                  </div>
-                )}
-
+            <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+              {isRegister && (
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-pirate-muted">
-                    Kullanıcı Adı
+                  <label htmlFor="login-name" className="mb-1.5 block text-sm font-semibold text-pirate-text">
+                    Görünen isim <span className="font-normal text-pirate-muted">(isteğe bağlı)</span>
                   </label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pirate-muted/50" />
-                    <input
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      placeholder="korsanreis"
-                      required
-                      minLength={3}
-                      maxLength={20}
-                      className="w-full rounded-xl border border-pirate-border bg-ocean-surface/50 py-3 pl-10 pr-4 text-sm text-pirate-text placeholder:text-pirate-muted/40 transition-all focus:border-gold/40 focus:outline-none focus:ring-1 focus:ring-gold/20"
-                    />
-                  </div>
+                  <input id="login-name" type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={INPUT} />
                 </div>
+              )}
 
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-pirate-muted">
-                    Şifre
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pirate-muted/50" />
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      required
-                      minLength={6}
-                      className="w-full rounded-xl border border-pirate-border bg-ocean-surface/50 py-3 pl-10 pr-4 text-sm text-pirate-text placeholder:text-pirate-muted/40 transition-all focus:border-gold/40 focus:outline-none focus:ring-1 focus:ring-gold/20"
-                    />
-                  </div>
+              <div>
+                <label htmlFor="login-username" className="mb-1.5 block text-sm font-semibold text-pirate-text">Kullanıcı adı</label>
+                <input
+                  id="login-username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  minLength={3}
+                  maxLength={20}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  aria-describedby={error ? 'login-error' : undefined}
+                  className={INPUT}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="login-password" className="mb-1.5 block text-sm font-semibold text-pirate-text">Şifre</label>
+                <div className="relative">
+                  <input
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={6}
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
+                    aria-describedby={isRegister ? 'password-note' : undefined}
+                    className={cn(INPUT, 'pr-14')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-pressed={showPassword}
+                    aria-label="Şifreyi göster"
+                    className="absolute right-1 top-1 flex h-10 w-11 items-center justify-center rounded-lg text-pirate-muted transition-colors hover:text-pirate-text"
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
                 </div>
-
                 {isRegister && (
-                  <div>
-                    <label className="eyebrow mb-2 block text-pirate-muted">
-                      Mürettebatını Seç
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {CREW_AFFILIATIONS.map((c) => {
-                        const Icon = c.icon
-                        const active = crewPick === c.id
-                        return (
-                          <button
-                            type="button"
-                            key={c.id}
-                            onClick={() => setCrewPick(c.id)}
-                            className={`group relative flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-center transition-all duration-300 ${
-                              active
-                                ? `${c.border} ${c.bg} shadow-[0_0_24px_rgba(var(--crew-glow),0.12)]`
-                                : 'border-pirate-border/30 bg-ocean-surface/30 hover:border-pirate-border/60'
-                            }`}
-                            style={active ? ({ '--crew-glow': c.rgb } as React.CSSProperties) : undefined}
-                            aria-pressed={active}
-                            aria-label={`${c.name}: ${c.tagline}`}
-                          >
-                            <div
-                              className={`flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-300 ${
-                                active ? c.bg : 'bg-ocean-deep/60'
-                              }`}
-                            >
-                              <Icon className={`h-3.5 w-3.5 ${active ? c.text : 'text-pirate-muted/60'}`} />
-                            </div>
-                            <p className={`text-[11px] font-bold leading-tight ${active ? c.text : 'text-pirate-text/80'}`}>
-                              {c.name}
-                            </p>
-                            <p className="text-xs leading-tight text-pirate-muted line-clamp-1">
-                              {c.tagline}
-                            </p>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {error && (
-                  <p className="rounded-lg bg-luffy/10 px-3 py-2 text-xs font-medium text-luffy">
-                    {error}
+                  <p id="password-note" className="mt-2 text-sm text-pirate-muted">
+                    En az 6 karakter. Sıfırlama yok, unutmayacağın bir şey seç.
                   </p>
                 )}
+              </div>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="btn-gold w-full justify-center py-3 text-sm disabled:opacity-50"
-                >
-                  {loading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <>
-                      {isRegister ? 'Hesap Oluştur' : 'Giriş Yap'}
-                      <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
-                </button>
-              </motion.form>
+              {isRegister && (
+                <fieldset>
+                  <legend className="mb-2 text-sm font-semibold text-pirate-text">Mürettebatını seç</legend>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {CREW_AFFILIATIONS.map((c) => {
+                      const active = crewPick === c.id
+                      return (
+                        <label
+                          key={c.id}
+                          className={cn(
+                            'cursor-pointer rounded-xl border-2 p-1.5 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold',
+                            active ? 'border-gold bg-gold/10' : 'border-pirate-border hover:border-pirate-dim',
+                          )}
+                        >
+                          <input type="radio" name="crew" value={c.id} checked={active} onChange={() => setCrewPick(c.id)} className="sr-only" />
+                          <span className="relative block h-16 overflow-hidden rounded-lg sm:h-20">
+                            <Image src={getCharacterThumb(CAPTAINS[c.id])} alt="" fill className="object-cover object-[50%_8%]" sizes="9rem" />
+                          </span>
+                          <span className="mt-1.5 block text-xs font-semibold text-pirate-text sm:text-sm">{c.name}</span>
+                        </label>
+                      )
+                    })}
+                  </div>
+                </fieldset>
+              )}
 
-              {/* Toggle */}
-              <motion.div variants={fadeUp} className="mt-6 text-center lg:text-left">
-                <button
-                  type="button"
-                  onClick={() => { setIsRegister((v) => !v); setError('') }}
-                  className="group -my-2 py-2 text-sm text-pirate-muted transition-colors"
-                >
-                  {isRegister ? 'Zaten hesabın var mı?' : 'Hesabın yok mu?'}{' '}
-                  <span className="font-semibold text-gold underline-offset-4 group-hover:underline">
-                    {isRegister ? 'Giriş Yap' : 'Kayıt Ol'}
-                  </span>
-                </button>
-              </motion.div>
+              {error && (
+                <p id="login-error" role="alert" className="rounded-xl border border-luffy/40 bg-luffy/10 px-4 py-3 text-sm font-semibold text-pirate-text">
+                  {error}
+                </p>
+              )}
 
-              <motion.div variants={fadeUp} className="mt-4 text-center lg:text-left">
-                <Link href="/" className="-my-2 inline-block py-2 text-sm text-sea transition-colors hover:text-gold">
-                  Ana Sayfaya Dön
-                </Link>
-              </motion.div>
-            </motion.div>
-          </div>
+              <button type="submit" disabled={loading || !!user} aria-busy={loading} className="btn-gold min-h-[3.25rem] w-full text-base disabled:opacity-60">
+                {isRegister ? 'Hesap Oluştur' : 'Giriş Yap'}
+                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowRight className="h-5 w-5" />}
+              </button>
+            </form>
+
+            <p className="mt-5 flex flex-wrap items-center gap-x-2 text-base text-pirate-muted">
+              {isRegister ? 'Zaten hesabın var mı?' : 'Hesabın yok mu?'}
+              <button
+                type="button"
+                onClick={() => switchMode(!isRegister)}
+                className="min-h-11 font-bold text-pirate-text underline decoration-gold decoration-2 underline-offset-4 transition-colors hover:text-gold"
+              >
+                {isRegister ? 'Giriş Yap' : 'Kayıt Ol'}
+              </button>
+            </p>
+          </section>
         </div>
-      </main>
+      </div>
+    </main>
   )
 }

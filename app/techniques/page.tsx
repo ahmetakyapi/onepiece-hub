@@ -1,57 +1,44 @@
 import type { Metadata } from 'next'
+import HakiTechnique from '@/components/techniques/HakiTechnique'
+import { HAKI_TECHNIQUES, TECHNIQUES } from '@/components/techniques/technique-data'
+import TechniqueGrid from '@/components/techniques/TechniqueGrid'
+import PageHero from '@/components/wiki/PageHero'
 import { CHARACTERS } from '@/lib/constants/characters'
-import TechniqueGrid, { type TechniqueEntry } from '@/components/techniques/TechniqueGrid'
-import SplitText from '@/components/motion/SplitText'
 
 export const metadata: Metadata = {
-  title: 'Teknikler & Yetenekler',
-  description: 'Tüm karakterlerin kullandığı Haki, Şeytan Meyvesi, Kılıç ve özel savaş teknikleri.',
+  title: 'Teknikler ve Yetenekler',
+  description: 'Karakterlerin dövüşte kullandığı Haki, Şeytan Meyvesi, kılıç ve özel savaş teknikleri.',
 }
 
 export default function TechniquesPage() {
-  // Build-time aggregation — zero runtime cost
-  const techniques: TechniqueEntry[] = []
-
-  for (const char of CHARACTERS) {
-    for (const ability of char.abilities) {
-      techniques.push({
-        name: ability.name,
-        description: ability.description,
-        category: ability.category || 'Özel',
-        characterSlug: char.slug,
-        characterName: char.name,
-        characterImage: char.image,
-      })
-    }
-  }
-
-  // Sort alphabetically within category for consistency
-  techniques.sort((a, b) => a.name.localeCompare(b.name, 'tr'))
-
   return (
-    <main className="min-h-screen bg-ocean-deep">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-pirate-border/20 bg-gradient-to-b from-ocean-surface/60 via-ocean-deep to-ocean-deep px-6 py-20 sm:py-28">
-        <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-fruit-strong/[0.08] blur-[100px]" />
-        <div className="pointer-events-none absolute -left-32 -bottom-32 h-80 w-80 rounded-full bg-gold/[0.06] blur-[80px]" />
+    <main className="relative z-10 min-h-screen pb-20 pt-24 sm:pt-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <PageHero
+          title="Teknikler"
+          subtitle="Her yumruğun bir adı var"
+          description="Gear formlarından kılıç stillerine, karakterlerin dövüşte kullandığı bütün yetenekler."
+          cast={['sanji', 'marco', 'fujitora', 'usopp', 'franky']}
+          stats={[
+            { value: TECHNIQUES.length + HAKI_TECHNIQUES.length, label: 'Teknik' },
+            { value: CHARACTERS.length, label: 'Karakter' },
+          ]}
+        />
 
-        <div className="relative mx-auto max-w-4xl text-center">
-          {/* `text-white` + siyah drop-shadow light temada parşömen zeminde
-              okunmuyordu; başlık token metin renginde, gölge ocean-deep'e
-              bağlı — light'ta kendiliğinden sönüyor. */}
-          <SplitText as="h1" play delay={0.2} className="mb-4 text-4xl font-extrabold text-pirate-text drop-shadow-[0_4px_24px_rgb(var(--ocean-deep)/0.6)] sm:text-5xl md:text-6xl" text="Teknikler & Yetenekler" />
-          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-pirate-text/70 drop-shadow-[0_2px_8px_rgb(var(--ocean-deep)/0.4)] sm:text-base">
-            Haki&apos;den Şeytan Meyvesi güçlerine, kılıç ustalığından özel savaş tekniklerine kadar One Piece evrenindeki <span className="font-mono font-bold text-gold">{techniques.length}</span> yetenek.
-          </p>
-        </div>
-      </section>
+        <section aria-labelledby="shared-techniques">
+          <h2 id="shared-techniques" className="mb-6 text-3xl font-extrabold text-pirate-text sm:text-4xl">Herkesin Peşinde Olduğu Güç</h2>
+          <ul className="grid gap-4 lg:grid-cols-3 lg:gap-5">
+            {HAKI_TECHNIQUES.map((t) => (
+              <HakiTechnique key={t.id} technique={t} />
+            ))}
+          </ul>
+        </section>
 
-      {/* Grid Section */}
-      <section className="relative px-6 py-12 sm:py-16">
-        <div className="mx-auto max-w-6xl">
-          <TechniqueGrid techniques={techniques} />
-        </div>
-      </section>
+        <section aria-labelledby="signature-techniques" className="mt-16">
+          <h2 id="signature-techniques" className="mb-6 text-3xl font-extrabold text-pirate-text sm:text-4xl">İmza Teknikler</h2>
+          <TechniqueGrid techniques={TECHNIQUES} />
+        </section>
+      </div>
     </main>
   )
 }

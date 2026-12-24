@@ -1,103 +1,79 @@
-import { MapPin, Waves, Map, Shield, Anchor, Navigation } from 'lucide-react'
-
-/* ─── Map Position Data (viewBox: 0 0 1200 700) ───────────────────────── */
+/* Harita düzlemi: 1200 × 700 birim. Red Line ortada dikey, Grand Line
+   yatay. Komşu iğneler dokunulabilir kalsın diye zikzak dizilir. */
+export const MAP_WIDTH = 1200
+export const MAP_HEIGHT = 700
 
 export const MAP_POSITIONS: Record<string, { x: number; y: number }> = {
-  // East Blue (bottom-right quadrant)
-  foosha: { x: 770, y: 510 },
-  'shells-town': { x: 840, y: 480 },
-  baratie: { x: 710, y: 475 },
-  'arlong-park': { x: 900, y: 530 },
-  loguetown: { x: 640, y: 440 },
+  // East Blue
+  loguetown: { x: 650, y: 505 },
+  'arlong-park': { x: 755, y: 590 },
+  baratie: { x: 860, y: 520 },
+  'shells-town': { x: 965, y: 605 },
+  foosha: { x: 1075, y: 535 },
 
-  // Grand Line — Paradise (right of Red Line)
-  'reverse-mountain': { x: 565, y: 350 },
-  alabasta: { x: 650, y: 335 },
-  skypiea: { x: 720, y: 290 },
-  'water-7': { x: 780, y: 345 },
-  'enies-lobby': { x: 830, y: 360 },
-  'thriller-bark': { x: 880, y: 348 },
-  sabaody: { x: 940, y: 342 },
-  marineford: { x: 985, y: 365 },
+  // Grand Line, Paradise yarısı
+  'reverse-mountain': { x: 580, y: 350 },
+  alabasta: { x: 655, y: 385 },
+  skypiea: { x: 725, y: 305 },
+  'water-7': { x: 800, y: 380 },
+  'enies-lobby': { x: 875, y: 315 },
+  'thriller-bark': { x: 950, y: 382 },
+  sabaody: { x: 1035, y: 325 },
+  marineford: { x: 1115, y: 378 },
 
   // Calm Belt
-  'amazon-lily': { x: 895, y: 420 },
-  'impel-down': { x: 955, y: 410 },
+  'amazon-lily': { x: 880, y: 445 },
+  'impel-down': { x: 1020, y: 445 },
 
-  // New World (left of Red Line)
-  'fish-man-island': { x: 475, y: 365 },
-  'punk-hazard': { x: 415, y: 340 },
-  dressrosa: { x: 365, y: 355 },
-  zou: { x: 315, y: 335 },
-  'whole-cake-island': { x: 255, y: 350 },
-  wano: { x: 195, y: 338 },
-  egghead: { x: 140, y: 355 },
-  'laugh-tale': { x: 75, y: 350 },
+  // New World
+  'fish-man-island': { x: 460, y: 382 },
+  'punk-hazard': { x: 402, y: 312 },
+  dressrosa: { x: 345, y: 382 },
+  zou: { x: 288, y: 312 },
+  'whole-cake-island': { x: 230, y: 382 },
+  wano: { x: 172, y: 312 },
+  egghead: { x: 114, y: 382 },
+  'laugh-tale': { x: 58, y: 312 },
 
   // Red Line
-  'mary-geoise': { x: 515, y: 300 },
+  'mary-geoise': { x: 510, y: 225 },
 }
 
-/* ─── Sea Marker Colors ────────────────────────────────────────────────── */
+/** Kamera: bakılan nokta ve büyütme (telefon / sm ve üstü). */
+export type Camera = { x: number; y: number; mobile: number; desktop: number }
 
-export const SEA_MARKER_COLORS: Record<string, string> = {
-  'east-blue': '#60a5fa',
-  'west-blue': '#fb923c',
-  'north-blue': '#22d3ee',
-  'south-blue': '#4ade80',
-  'grand-line': '#f4a300',
-  'new-world': '#ef4444',
-  'calm-belt': '#94a3b8',
-  'red-line': '#ef4444',
+export const CAMERAS: Record<string, Camera> = {
+  '': { x: 600, y: 350, mobile: 0.56, desktop: 0.83 },
+  'east-blue': { x: 862, y: 550, mobile: 1.1, desktop: 1.7 },
+  'grand-line': { x: 848, y: 350, mobile: 1, desktop: 1.4 },
+  'calm-belt': { x: 950, y: 430, mobile: 1.9, desktop: 2.2 },
+  'new-world': { x: 259, y: 350, mobile: 1.25, desktop: 1.75 },
+  'red-line': { x: 510, y: 270, mobile: 1.6, desktop: 1.9 },
 }
 
-export const SEA_MARKER_GLOW: Record<string, string> = {
-  'east-blue': 'rgba(96,165,250,0.6)',
-  'west-blue': 'rgba(251,146,60,0.6)',
-  'north-blue': 'rgba(34,211,238,0.6)',
-  'south-blue': 'rgba(74,222,128,0.6)',
-  'grand-line': 'rgba(244,163,0,0.6)',
-  'new-world': 'rgba(239,68,68,0.6)',
-  'calm-belt': 'rgba(148,163,184,0.5)',
-  'red-line': 'rgba(239,68,68,0.6)',
+export type SeaTone = { text: string; border: string; bar: string }
+
+export const SEA_TONE: Record<string, SeaTone> = {
+  'east-blue': { text: 'text-sea', border: 'border-sea', bar: 'bg-sea' },
+  'west-blue': { text: 'text-accent-orange', border: 'border-accent-orange', bar: 'bg-accent-orange' },
+  'north-blue': { text: 'text-accent-cyan', border: 'border-accent-cyan', bar: 'bg-accent-cyan' },
+  'south-blue': { text: 'text-accent-lime', border: 'border-accent-lime', bar: 'bg-accent-lime' },
+  'grand-line': { text: 'text-gold', border: 'border-gold', bar: 'bg-gold' },
+  'new-world': { text: 'text-luffy', border: 'border-luffy', bar: 'bg-luffy' },
+  'calm-belt': { text: 'text-accent-silver', border: 'border-accent-silver', bar: 'bg-accent-silver' },
+  'red-line': { text: 'text-luffy', border: 'border-luffy', bar: 'bg-luffy' },
 }
 
-/* ─── Danger Level ─────────────────────────────────────────────────────── */
-
-/* Tehlike skalası — SIRALI ve token'lı. Metin rengi olarak da basılıyor
-   (DetailPanel, InteractiveWorldMap), bu yüzden ham hex kalamazdı:
-   light temada beyaz kart üstünde 1.4-1.6:1'e düşüp okunmuyordu.
-   Sıra korunuyor: güvenli → ölümcül. */
-export const DANGER_COLORS = [
-  '',
-  'rgb(var(--accent-lime))',
-  'rgb(var(--accent-amber))',
-  'rgb(var(--accent-orange))',
-  'rgb(var(--accent-rose))',
-  'rgb(var(--luffy))',
-] as const
-export const DANGER_LABELS = ['', 'Güvenli', 'Düşük', 'Orta', 'Yüksek', 'Ölümcül'] as const
-/* Çubuk degradeleri `DANGER_COLORS` ile aynı basamakları izler: her seviye
-   kendi tonundan bir sonrakine geçer, böylece skala okunurken renk sırası
-   metinle çubuk arasında tutarlı kalır. */
-export const DANGER_BAR_GRADIENTS = [
-  '',
-  'from-accent-lime to-accent-lime',
-  'from-accent-lime to-accent-amber',
-  'from-accent-amber to-accent-orange',
-  'from-accent-orange to-accent-rose',
-  'from-accent-rose to-luffy',
-] as const
-
-/* ─── Type Metadata ────────────────────────────────────────────────────── */
-
-export const TYPE_ICONS: Record<string, typeof MapPin> = {
-  island: MapPin,
-  sea: Waves,
-  city: Map,
-  fortress: Shield,
-  ship: Anchor,
-  other: Navigation,
+/** Denizi temsil eden, orada doğmuş ya da oraya hükmeden karakter */
+export const SEA_FACE: Record<string, string> = {
+  'east-blue': 'luffy',
+  'west-blue': 'robin',
+  'north-blue': 'law',
+  'south-blue': 'kid',
+  'grand-line': 'vivi',
+  'new-world': 'kaido',
+  'calm-belt': 'hancock',
+  'red-line': 'kuma',
 }
 
 export const TYPE_LABELS: Record<string, string> = {
@@ -106,10 +82,25 @@ export const TYPE_LABELS: Record<string, string> = {
   city: 'Şehir',
   fortress: 'Kale',
   ship: 'Gemi',
-  other: 'Diğer',
+  other: 'Bölge',
 }
 
-/* ─── Journey Route ────────────────────────────────────────────────────── */
+export const DANGER_LABELS = ['', 'Güvenli', 'Düşük', 'Orta', 'Yüksek', 'Ölümcül'] as const
+
+/** Sunucuda çözülmüş lokasyon: arc ve karakter verisi istemciye taşınmaz. */
+export type MapLocation = {
+  slug: string
+  name: string
+  sea: string
+  seaName: string
+  type: string
+  description: string
+  events: string[]
+  danger: number
+  image: string
+  arcs: { slug: string; name: string }[]
+  characters: { slug: string; name: string }[]
+}
 
 const JOURNEY_ORDER = [
   'foosha',
@@ -153,24 +144,3 @@ export function generateJourneyPath(): string {
 
   return d
 }
-
-/* ─── Sea Label Data ───────────────────────────────────────────────────── */
-
-export const SEA_LABELS = [
-  { text: 'EAST BLUE', x: 780, y: 570, color: 'rgb(var(--sea-light))', opacity: 0.2 },
-  { text: 'NORTH BLUE', x: 780, y: 180, color: 'rgb(var(--accent-cyan))', opacity: 0.15 },
-  { text: 'WEST BLUE', x: 280, y: 180, color: 'rgb(var(--accent-orange))', opacity: 0.15 },
-  { text: 'SOUTH BLUE', x: 280, y: 570, color: 'rgb(var(--accent-lime))', opacity: 0.15 },
-  { text: 'PARADISE', x: 760, y: 375, color: 'rgb(var(--gold))', opacity: 0.1 },
-  { text: 'NEW WORLD', x: 280, y: 375, color: 'rgb(var(--luffy))', opacity: 0.1 },
-]
-
-/* ─── Legend Items ─────────────────────────────────────────────────────── */
-
-export const LEGEND_ITEMS = [
-  { label: 'East Blue', color: 'rgb(var(--sea-light))' },
-  { label: 'Grand Line', color: 'rgb(var(--gold))' },
-  { label: 'New World', color: 'rgb(var(--luffy))' },
-  { label: 'Calm Belt', color: 'rgb(var(--accent-silver))' },
-  { label: 'Red Line', color: 'rgb(var(--luffy))' },
-]

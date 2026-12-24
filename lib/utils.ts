@@ -46,15 +46,13 @@ export function parseBounty(bounty?: string): number {
   return parseInt(bounty.replace(/,/g, ''), 10)
 }
 
-/** Bounty sayısını kısa formata çevir: 3000000000 → "3B" */
+const BOUNTY_SHORT = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 })
+
+/** Bounty sayısını kısa okunuşa çevir: 5564800000 → "5,6 milyar" */
 export function formatBounty(value: number): string {
-  if (value >= 1_000_000_000) {
-    const b = value / 1_000_000_000
-    return b % 1 === 0 ? `${b.toFixed(0)}B` : `${b.toFixed(1)}B`
-  }
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(0)}M`
-  if (value >= 1_000) return `${(value / 1_000).toFixed(0)}K`
-  return value.toLocaleString()
+  if (value >= 1_000_000_000) return `${BOUNTY_SHORT.format(value / 1_000_000_000)} milyar`
+  if (value >= 1_000_000) return `${BOUNTY_SHORT.format(value / 1_000_000)} milyon`
+  return value.toLocaleString('tr-TR')
 }
 
 /** Göreceli zaman: "3 dk önce", "2 saat önce" */

@@ -27,7 +27,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobil gezinme"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-pirate-border/25 bg-ocean-deep/85 backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-pirate-border/25 bg-ocean-deep md:hidden"
       style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.25rem)' }}
     >
       <div className="pointer-events-none absolute -top-px inset-x-0 h-px bg-gradient-to-r from-transparent via-gold/25 to-transparent" />
@@ -53,12 +53,12 @@ export default function MobileBottomNav() {
               )}
               <Icon
                 className={`h-5 w-5 transition-all ${
-                  active ? 'text-gold' : 'text-pirate-muted/60 group-active:scale-90'
+                  active ? 'text-gold' : 'text-pirate-muted group-active:scale-90'
                 }`}
               />
               <span
-                className={`text-[10.5px] font-semibold tracking-wide transition-colors ${
-                  active ? 'text-gold' : 'text-pirate-muted/60'
+                className={`text-xs font-semibold transition-colors ${
+                  active ? 'text-gold' : 'text-pirate-muted'
                 }`}
               >
                 {tab.label}
@@ -70,7 +70,7 @@ export default function MobileBottomNav() {
         <Link
           href={profileHref}
           aria-current={profileActive ? 'page' : undefined}
-          className={`group relative flex flex-1 flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 transition-colors ${
+          className={`group relative flex flex-1 flex-col items-center gap-0.5 rounded-xl px-3 py-2.5 transition-colors ${
             profileActive ? 'bg-gold/[0.06]' : ''
           }`}
         >
@@ -82,12 +82,12 @@ export default function MobileBottomNav() {
           )}
           <User
             className={`h-5 w-5 transition-all ${
-              profileActive ? 'text-gold' : 'text-pirate-muted/60 group-active:scale-90'
+              profileActive ? 'text-gold' : 'text-pirate-muted group-active:scale-90'
             }`}
           />
           <span
-            className={`text-[10.5px] font-semibold tracking-wide transition-colors ${
-              profileActive ? 'text-gold' : 'text-pirate-muted/60'
+            className={`text-xs font-semibold transition-colors ${
+              profileActive ? 'text-gold' : 'text-pirate-muted'
             }`}
           >
             {user ? 'Profil' : 'Giriş'}

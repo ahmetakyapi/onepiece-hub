@@ -1,6 +1,6 @@
 # One Piece Hub
 
-Türkçe One Piece fan platformu: arc bazlı filler'sız bölümler (OnePaceTR iframe),
+Türkçe One Piece fan platformu: arc bazlı filler'sız bölümler (OnePaceTR'ye yönlendirme),
 karakter/wiki ansiklopedisi, izleme takibi, quiz, yorumlar.
 
 ## Commit yazarı
@@ -39,10 +39,12 @@ Env: `DATABASE_URL`, `AUTH_SECRET` (`openssl rand -base64 32`),
   `lib/constants/*` TS dosyalarında; DB'ye yazılmaz. Arc'lar saga başına
   `lib/constants/arcs/<saga>.ts`, birleşim `arcs/index.ts`.
 - **Sayılar** `lib/constants/stats.ts` → `SITE_STATS` tek kaynak (+ `formatRuntime`,
-  `getArcRuntimeSeconds`). Arc/bölüm/karakter sayısı UI'da, metadata'da ya da
+  `getArcRuntimeSeconds`). Bölüm ve süre yalnız kaynakta yayında olanları sayar
+  (`PLAYER_SOURCE.lastEpisode`). Arc/bölüm/karakter sayısı UI'da, metadata'da ya da
   dokümanda **elle yazılmaz**.
 - **Seri durumu** `lib/constants/series-status.ts` elle güncellenir; `STATUS_AS_OF`
-  UI'da "son güncelleme" olarak görünür.
+  UI'da "son güncelleme" olarak görünür. OnePaceTR yeni bölüm ekleyince
+  birlikte güncellenir: `PLAYER_SOURCE.lastEpisode` + `WATCHABLE_THROUGH`.
 - **DB** (`lib/schema.ts`) yalnız kullanıcı etkileşimi: `users`, `watchProgress`,
   `quizScores`, `comments`, `favorites`. `users`'ta e-posta yok → şifre sıfırlama
   bilinçli olarak yok.
@@ -89,7 +91,6 @@ Dark "gece seferi" (varsayılan) + light "gündüz seferi" (parşömen zemin).
 ### Kasıtlı olarak tema DIŞI
 
 - Wanted poster sepyası (`app/bounties`, `WantedPosterCreator`) — iki temada koyu.
-- `VideoStage` çerçevesi — koyu; içindeki butonlar `.btn-ghost` değil sabit beyaz.
 - `app/api/og/route.tsx` — sunucuda temasız.
 - Scrim/modal karartması `bg-black/*`. `bg-ocean-deep/*` KULLANMA (light'ta açar).
 - `--map-ground-*` — harita zemini ayrı token (`ocean-deep`e bağlıyken light'ta
@@ -113,8 +114,7 @@ Toggle: `components/layout/ThemeToggle.tsx`.
   soluk etiket yazma (AA altı). Rozette slug basma (`EAST-BLUE`) — ad
   veriden: `getSagaName`, `getArcBySlug`, `getCharacterBySlug`.
 - **Başlık üstü kicker/eyebrow YOK (Ekim 2026, sahibinin isteği)** — okunmuyor,
-  kalabalık. Bölüm doğrudan başlıkla açılır. `MangaImpactDivider` `subtitle`'ı
-  bu yüzden opsiyonel, varsayılan boş.
+  kalabalık. Bölüm doğrudan başlıkla açılır.
 - **Cinzel / serif display KULLANILMIYOR** — denendi, beğenilmedi;
   `font-display` kaldırıldı. Wordmark'ta da yok (Manrope bold + Space Mono "HUB").
 - **İki fontta `subsets: ['latin', 'latin-ext']` ŞART** — `latin` `ğ ş İ`
@@ -128,14 +128,37 @@ Toggle: `components/layout/ThemeToggle.tsx`.
 + `background-clip: text` yalnız `@supports` içinde. Koşulsuz yazılınca
 desteksiz tarayıcıda metin tamamen görünmez oluyordu. Yeni utility aynı desende.
 
+### Sahne ve sayfa başı (Aralık 2026)
+
+- **`.scene-dark`**: içindeki bütün token'ları koyu palete çevirir. Görsel
+  üstüne metin binen her kart, hero ve afiş bunu taşır; light temada da koyu
+  kalır, ham `text-white` / `black` yazmaya gerek kalmaz.
+- **`components/wiki/PageHero.tsx`** her liste sayfasının ve arc/saga detayının
+  başı: solda metin + sayılar, sağda eğik kesilmiş gerçek görsel şeritleri
+  (`cast` karakter slug'ları, `arcs` arc slug'ları). Yeni sayfa bunu kullanır.
+- **Yazı ölçeği** `tailwind.config.ts`: `xs` 13px, `sm` 15px, `base` 17px.
+  13px'in altına inilmez.
+- **Kaydırınca beliren içerik** CSS ile: `.reveal`, `.reveal-scale`, `.grow-x`
+  (`animation-timeline: view()`; desteklenmeyen tarayıcıda içerik düz görünür).
+  Sırf giriş için Framer `whileInView` ekleme. Tam sayfa ekran görüntüsünde
+  bu öğeler boş çıkar, çekimden önce animasyonu kapat.
+- **Kart ızgarası** boş hücre bırakmaz: adet değişkense `flex-wrap` +
+  `flex-[1_1_15rem]` (arc'lar, saga detayı).
+
+### Ana sayfa (`app/page.tsx`, server component)
+
+`HomeHero` (her temada koyu, header da üstündeyken koyu) → `PaceSection` →
+`SagaVoyage` → `CrewWall` → `WantedWall` → `WikiBento` → `HomeQuiz` →
+`SeriesStatus`. İstemciye yalnız hero, saga rotası, quiz ve seri durumu gider;
+diğerleri `HomeSections.tsx`'te JavaScript'siz.
+
 ### Utility sınıfları (`globals.css`)
 
-`.glass` `.glass-elevated` `.surface` `.bento-card` `.wanted-poster` ·
-`.btn-gold` `.btn-luffy` `.btn-ghost` · `.text-{gold,sea,fire}-gradient`
-`.stat-number` `.text-outline` · `.chip` `.tag` · `.glass-lift` `.shine-hover`
-`.divider-glow` `.orb` `.scrollbar-thin` · `.roll-text` `.page-enter`
-`.scroll-cue-drop` `.footer-giant`. (`.link-glow` tanımlı ama kullanılmıyor,
-`@layer components` purge ediyor.)
+`.surface` `.bento-card` `.glass` (kart başına cam YOK, yalnız yüzen çubuk) ·
+`.scene-dark` · `.btn-gold` (tek birincil düğme) `.btn-ghost` · `.text-gold-gradient`
+`.stat-number` · `.chip` `.tag` · `.hero-cut` `.hero-strip` · `.poster-paper`
+`.poster-tilt` · `.reveal` `.reveal-scale` `.grow-x` · `.orb` `.scrollbar-thin` ·
+`.roll-text` `.page-enter` `.footer-giant`. Kullanılmayan sınıf silinir.
 
 ### Marka ve ikonlar
 
@@ -183,11 +206,14 @@ tanımlama. Hepsi `prefers-reduced-motion`'da kapalı.
   linklerin kendi onClick'i (spoiler kilidi) bozulmaz. Bölümden bölüme, aynı
   rota, `replace` → perde yok. Aktifken `<html data-curtain>`; `useViewTransition`
   o zaman View Transition'ı atlar.
-- **Sayfa girişi `app/template.tsx` YALNIZ opacity** — VideoStage'in atası
-  (§ 2).
+- **Sayfa girişi `app/template.tsx` YALNIZ opacity** — `transform` sayfadaki
+  `position: fixed` öğeleri hapseder.
 - **Lenis — `SmoothScroll.tsx`**: yalnız fare/trackpad; dialog/`.fixed`/iframe
   üstünde çekilir, `body.style.overflow='hidden'` olunca durur. Gerçek window
   scroll'u sürer → sticky/useScroll/IO çalışır.
+- **Spoiler kalkanı ve arama** header'da, telefonda menünün içinde açılır
+  (`open-spoiler-gate`, `open-command-palette` olayları); içerik üstünde yüzen
+  düğme yok.
 - **Header** aşağı kaydırınca gizlenir (`.header-shell[data-hidden]`), menü
   açıkken gizlenmez.
 - **View Transitions**: `hooks/useViewTransition.ts` (kartlar, spotlight, meyve
@@ -207,30 +233,23 @@ Tuzaklar:
 
 ### 1. Global bölüm numarası ARCS sırasına bağlı
 `getGlobalEpisodeNumber` (`lib/constants/arcs/index.ts`) `ARCS` sırasına göre
-kümülatif sayar. Arc eklerken/sıra değiştirirken dikkat — yanlış sıra tüm video
-embed'lerini kaydırır.
+kümülatif sayar. Arc eklerken/sıra değiştirirken dikkat — yanlış sıra tüm bölüm
+linklerini kaydırır.
 
-### 2. Video oynatıcı — kırpma + tek iframe
-OnePaceTR sayfası iframe'e gömülüp **video alanına kırpılır** (SPA, API token
-korumalı → video elementine erişim yok).
-- Geometri ve oran `lib/player-config.ts` (`DEFAULT_GEOMETRY`,
-  `STAGE_ASPECT_RATIO`). **Oranı değiştirmek kadrajı bozar** (iframe'in layout
-  viewport'u kutu oranına bağlı) → değiştirirsen geometriyi yeniden kalibre et.
-  Inline/sinema/mini aynı oranı kullanır.
-- Kullanıcı `PlayerSettings`'ten kalibre edebilir ve `full` embed moduna düşebilir.
-- **Cross-origin iframe'de `onError` tetiklenmez** → hata `onLoad` +
-  `PLAYER_TIMINGS.loadTimeoutMs`. `ended`/`currentTime` da okunamaz:
-  `hooks/useEpisodeTimer.ts` duvar saati sayar (sekme gizliyken durur), bu yüzden
-  otomatik geçiş varsayılan kapalı (`usePlayerPrefs.autoAdvance`).
-- **⚠️ Tek iframe**: `VideoStage` asla remount edilmez (oynatma sıfırlanır);
-  mod geçişi yalnız saran div'in `className`'i. Sahnenin **hiçbir atasında
-  `transform`/`filter`/`contain` olmaz** (`position: fixed` için containing block)
-  — WatchPage'de oynatıcı kolonu Framer ile sarılmaz.
+### 2. Bölüm sahnesi — gömme yok, kaynakta açılır
+OnePaceTR `X-Frame-Options: DENY` + `frame-ancestors 'none'` gönderiyor: iframe
+hiçbir tarayıcıda açılmaz. Bu kaynağın tercihidir, **proxy'yle aşılmaz**.
+- `components/watch/LaunchStage.tsx` bölümü yeni sekmede açar; üç durumu var:
+  hazır, açıldı (sıradaki bölüm önerilir), kaynakta henüz yok ("Yakında").
+- İzlendi ve "kaldığın yer" kaydı sayfa açılınca değil **bölüm açılınca** yazılır.
+- `lib/player-config.ts`: `PLAYER_SOURCE.lastEpisode` kaynaktaki son bölüm,
+  `episodeUrl()`, `isEpisodeAvailable()`. Bölüm adresi global numarayla kurulur
+  (§ 1): arc bölüm sayısı kaynakla aynı olmalı, yoksa sonraki bütün linkler kayar.
 - Kısayollar tek kaynak `PLAYER_SHORTCUTS` (handler + yardım paneli).
 
 ### 3. `dynamic(..., { ssr: false })`
 Yalnız window/canvas/Web Audio/localStorage'a render'da dokunan bileşenler
-(ana sayfa sahneleri, `ClientLayout`'taki overlay'ler, `RelationshipGraph` …).
+(`Embers`, `ClientLayout`'taki overlay'ler, `RelationshipGraph` …).
 SVG statik render edilebilir. **İstisna: `Preloader` SSR ZORUNLU.**
 
 ### 4. KULLANMA
@@ -262,14 +281,14 @@ Supernova, altı Çaylak) — constant'a taşınmadı. Veri `lib/constants/bount
 
 ### 11. Tarayıcıda kalan kullanıcı verisi
 DB'ye yazılmaz, cihaza özel: `onepiece-watched` (anonim izleme),
-`onepiece-player-prefs`, `onepiece-last-watched`, `onepiece-theme`,
+`onepiece-last-watched`, `onepiece-theme`,
 `onepiece-crew-affiliation` (kayıtta seçilir, profil aurası), `onepiece-sound-enabled`
 (quiz sesi opt-in, `lib/audio.ts`), `onepiece-spoiler-gate`, sessionStorage
 `onepiece-intro-seen`. Yeni anahtar `onepiece-` önekli, modülde sabit
 (`PLAYER_STORAGE_KEYS` deseni).
 
 ### 16. Performans
-- Ağır kaydırma efektleri (parallax, sabit yatay galeri, hız şeridi)
+- Ağır kaydırma efektleri (parallax, sabit yatay galeri)
   `hooks/useMotionGate.ts` arkasında: yalnız md+ ve hareket azaltma kapalıyken.
 - Liste/grid kartları `memo`, filtre/sıralama `useMemo`.
 - Statik slug sayfaları server component + `generateStaticParams`.
@@ -292,12 +311,12 @@ kaldırma). Hiç yazılmazsa `:root` dark verir, JS kapalıyken de doğru.
   ya da negatif `-inset-*` kutular belgeyi genişletir; `body{overflow-x:hidden}`
   her zaman kurtarmaz. Kapsayıcıya `overflow-hidden` + yatayda `inset-x-0`.
 - **Tam ödül rakamı mobil karta sığmaz** → mobilde `formatBounty()` kısa biçim
-  (`5.6B`), `sm:` ve üstünde tam rakam.
+  (`3 milyar`), `sm:` ve üstünde tam rakam.
 - **Dokunma hedefi**: küçük metin linklerinde `-my-2 py-2` (alan büyür, aralık
   bozulmaz). Kasıtlı istisna: 30–32px ikincil chrome ve wanted poster'ın
   dekoratif mikro metni.
 - `RelationshipGraph` mobilde (`max-width: 767px`) dairesel SVG yerine avatar
-  rayı + liste; `EraShowcase` sticky sekansı yalnız md+ (mobilde scroll jail).
+  rayı + liste. Kaydırmayı sabitleyen sahneler yalnız md+ (mobilde scroll jail).
 
 ## Proje `.claude/`
 

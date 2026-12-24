@@ -1,162 +1,152 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Compass } from 'lucide-react'
-import { LOCATIONS } from '@/lib/constants/locations'
-import { EASE } from '@/lib/variants'
-import { MAP_POSITIONS, generateJourneyPath, LEGEND_ITEMS } from './map-data'
-import {
-  MapDefs,
-  OceanLayer,
-  GridLayer,
-  SeaBands,
-  RedLine,
-  SeaLabels,
-  Decorations,
-  JourneyRoute,
-} from './MapSVGLayers'
-import CompassRose from './CompassRose'
-import LocationMarker from './LocationMarker'
-import DetailPanel from './DetailPanel'
+import { useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
+import { FilterTabs } from '@/components/lore/ListControls'
+import { cn } from '@/lib/utils'
+import LocationPanel from './LocationPanel'
+import MapCanvas from './MapSVGLayers'
+import { CAMERAS, MAP_HEIGHT, MAP_POSITIONS, MAP_WIDTH, SEA_TONE, type MapLocation } from './map-data'
 
-export default function WorldMap() {
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
-  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null)
+const MOVE = 'transition-transform duration-1000 ease-expo-out'
 
-  const selectedLocation = useMemo(
-    () => LOCATIONS.find((l) => l.slug === selectedSlug) ?? null,
-    [selectedSlug]
+function Pin({
+  location,
+  overview,
+  dimmed,
+  selected,
+  onSelect,
+}: {
+  location: MapLocation
+  overview: boolean
+  dimmed: boolean
+  selected: boolean
+  onSelect: () => void
+}) {
+  const pos = MAP_POSITIONS[location.slug]
+  if (!pos) return null
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-label={location.name}
+      aria-pressed={selected}
+      className={cn(
+        'group/pin absolute -ml-[22px] -mt-[22px] flex h-11 w-11 items-center justify-center hover:z-20 focus-visible:z-20',
+        '[transform:scale(calc(1/var(--s)))]',
+        MOVE,
+        selected && 'z-10',
+        dimmed && 'opacity-40',
+      )}
+      style={{ left: `${(pos.x / MAP_WIDTH) * 100}%`, top: `${(pos.y / MAP_HEIGHT) * 100}%` }}
+    >
+      <span
+        className={cn(
+          'relative overflow-hidden rounded-full border-2 bg-ocean-deep transition-transform duration-300 group-hover/pin:scale-110',
+          SEA_TONE[location.sea].border,
+          overview ? 'h-4 w-4 sm:h-9 sm:w-9' : 'h-10 w-10 lg:h-12 lg:w-12',
+          selected && 'scale-125 border-pirate-text group-hover/pin:scale-125',
+        )}
+      >
+        <Image src={location.image} alt="" fill sizes="48px" className="object-cover object-[50%_35%]" />
+      </span>
+      <span
+        className={cn(
+          'pointer-events-none absolute top-full mt-1 whitespace-nowrap rounded-md bg-ocean-deep px-2 py-0.5 text-xs font-bold text-pirate-text transition-opacity group-hover/pin:opacity-100',
+          pos.x > 1000 ? 'right-0' : pos.x < 150 ? 'left-0' : 'left-1/2 -translate-x-1/2',
+          selected ? 'mt-2.5 opacity-100' : overview || dimmed ? 'opacity-0' : 'opacity-0 lg:opacity-100',
+        )}
+      >
+        {location.name}
+      </span>
+    </button>
+  )
+}
+
+export default function WorldMap({ locations, seas }: { locations: MapLocation[]; seas: { slug: string; name: string }[] }) {
+  const [sea, setSea] = useState('')
+  const [slug, setSlug] = useState('marineford')
+  const stage = useRef<HTMLDivElement>(null)
+
+  const camera = CAMERAS[sea] ?? CAMERAS['']
+  const selected = locations.find((l) => l.slug === slug) ?? locations[0]
+  const visible = useMemo(() => (sea ? locations.filter((l) => l.sea === sea) : locations), [locations, sea])
+
+  const options = useMemo(
+    () => [
+      { value: '', label: 'Bütün Dünya', count: locations.length },
+      ...seas.map((s) => ({ value: s.slug, label: s.name, count: locations.filter((l) => l.sea === s.slug).length })).filter((o) => o.count > 0),
+    ],
+    [locations, seas],
   )
 
-  const journeyPath = useMemo(() => generateJourneyPath(), [])
+  const pickSea = (value: string) => {
+    setSea(value)
+    const first = locations.find((l) => l.sea === value)
+    if (first) setSlug(first.slug)
+  }
 
-  const handleSelect = useCallback(
-    (slug: string) => {
-      setSelectedSlug((prev) => (prev === slug ? null : slug))
-    },
-    []
-  )
-
-  const handleMapClick = useCallback((e: React.MouseEvent<SVGSVGElement>) => {
-    const tag = (e.target as SVGElement).tagName.toLowerCase()
-    if (tag === 'svg' || tag === 'rect' || tag === 'line' || tag === 'path' || tag === 'pattern') {
-      setSelectedSlug(null)
-    }
-  }, [])
+  const pickLocation = (location: MapLocation) => {
+    setSlug(location.slug)
+    setSea(location.sea)
+  }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6, ease: EASE }}
-      className="mb-14"
-    >
-      {/* Section header */}
-      <div className="mb-5 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/30 bg-gold/10">
-          <Compass className="h-5 w-5 text-gold" />
-        </div>
-        <div>
-          <h2 className="text-xl font-bold text-pirate-text">İnteraktif Harita</h2>
-          <p className="text-xs text-pirate-muted">
-            Lokasyonlara tıklayarak detaylı bilgi alın
-          </p>
-        </div>
-      </div>
+    <section aria-label="Dünya haritası" ref={stage} className="scroll-mt-20">
+      <FilterTabs options={options} value={sea} onChange={pickSea} label="Deniz" className="mb-4" />
 
-      {/* Map container */}
-      <div className="relative overflow-hidden rounded-2xl border border-pirate-border/30 bg-ocean-deep">
-        {/* Top decoration bar */}
-        <div className="flex items-center gap-2 border-b border-pirate-border/20 bg-ocean-surface/30 px-4 py-2">
-          <div className="flex gap-1.5">
-            <div className="h-2 w-2 rounded-full bg-luffy/60" />
-            <div className="h-2 w-2 rounded-full bg-gold/60" />
-            <div className="h-2 w-2 rounded-full bg-sea/60" />
-          </div>
-          <span className="eyebrow text-pirate-muted">
-            One Piece Dünya Haritası
-          </span>
-        </div>
-
-        {/* Scrollable map area */}
-        <div className="relative overflow-x-auto">
-          <div className="relative min-w-[800px]">
-            <svg
-              viewBox="0 0 1200 700"
-              className="h-auto w-full"
-              onClick={handleMapClick}
-              style={{ minHeight: '400px' }}
-            >
-              <MapDefs />
-              <OceanLayer />
-              <GridLayer />
-              <SeaBands />
-              <RedLine />
-              <SeaLabels />
-              <Decorations />
-              <JourneyRoute path={journeyPath} />
-              <CompassRose x={1130} y={640} />
-
-              {LOCATIONS.map((loc) => {
-                const pos = MAP_POSITIONS[loc.slug]
-                if (!pos) return null
-
-                return (
-                  <LocationMarker
-                    key={loc.slug}
-                    location={loc}
-                    position={pos}
-                    isSelected={selectedSlug === loc.slug}
-                    isHovered={hoveredSlug === loc.slug}
-                    onSelect={() => handleSelect(loc.slug)}
-                    onHover={() => setHoveredSlug(loc.slug)}
-                    onLeave={() => setHoveredSlug(null)}
-                  />
-                )
-              })}
-            </svg>
-
-            <AnimatePresence mode="wait">
-              {selectedLocation && (
-                <DetailPanel
-                  key={selectedLocation.slug}
-                  location={selectedLocation}
-                  onClose={() => setSelectedSlug(null)}
-                />
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {/* Bottom legend */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-pirate-border/20 bg-ocean-surface/20 px-5 py-3">
-          <span className="eyebrow text-pirate-muted">
-            Bölgeler
-          </span>
-          {LEGEND_ITEMS.map((item) => (
-            <div key={item.label} className="flex items-center gap-1.5">
-              <div
-                className="h-2 w-2 rounded-full"
-                style={{ background: item.color }}
+      <div className="overflow-hidden rounded-3xl bg-ocean-surface shadow-card xl:grid xl:grid-cols-[1fr_22rem]">
+        <div className="relative isolate h-80 overflow-hidden sm:h-[30rem] lg:h-[40rem]">
+          <div
+            className={cn('absolute left-1/2 top-1/2 h-full [--s:var(--s-mobile)] sm:[--s:var(--s-desktop)]', MOVE)}
+            style={
+              {
+                aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}`,
+                '--s-mobile': camera.mobile,
+                '--s-desktop': camera.desktop,
+                transform: `scale(var(--s)) translate(${(-camera.x / MAP_WIDTH) * 100}%, ${(-camera.y / MAP_HEIGHT) * 100}%)`,
+                transformOrigin: '0 0',
+              } as React.CSSProperties
+            }
+          >
+            <MapCanvas />
+            {locations.map((l) => (
+              <Pin
+                key={l.slug}
+                location={l}
+                overview={sea === ''}
+                dimmed={sea !== '' && l.sea !== sea}
+                selected={l.slug === selected.slug}
+                onSelect={() => pickLocation(l)}
               />
-              <span className="text-xs font-medium text-pirate-muted">
-                {item.label}
-              </span>
-            </div>
-          ))}
-          <div className="flex items-center gap-1.5">
-            <div className="h-px w-4 border-t border-dashed border-gold/40" />
-            <span className="text-xs font-medium text-pirate-muted">
-              Hasır Şapka Rotası
-            </span>
-          </div>
-          <div className="ml-auto hidden text-xs text-pirate-muted sm:block">
-            Lokasyona tıkla → Detay
+            ))}
           </div>
         </div>
+        <div className="scrollbar-thin xl:h-[40rem] xl:overflow-y-auto" data-lenis-prevent>
+          <LocationPanel key={selected.slug} location={selected} />
+        </div>
       </div>
-    </motion.div>
+
+      {visible.length > 1 && <ul className="-mx-4 mt-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0 lg:grid-cols-8">
+        {visible.map((l) => (
+          <li key={l.slug} className="w-32 shrink-0 snap-start sm:w-auto">
+            <button
+              type="button"
+              aria-pressed={l.slug === selected.slug}
+              onClick={() => {
+                pickLocation(l)
+                stage.current?.scrollIntoView({ block: 'start' })
+              }}
+              className="group block w-full text-left"
+            >
+              <span className={cn('relative block aspect-square overflow-hidden rounded-xl border-2 bg-ocean-elevated', l.slug === selected.slug ? SEA_TONE[l.sea].border : 'border-transparent')}>
+                <Image src={l.image} alt="" fill sizes="(min-width: 1024px) 150px, 128px" className="object-cover object-[50%_25%] transition-transform duration-700 ease-expo-out group-hover:scale-105" />
+              </span>
+              <span className="mt-2 block text-sm font-bold leading-snug text-pirate-text">{l.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>}
+    </section>
   )
 }

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Profil',
-  description: 'İzleme geçmişiniz, quiz skorlarınız ve tamamlanan arc istatistikleriniz.',
+  description: 'İzleme geçmişin, quiz skorların, favorilerin ve rozetlerin.',
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {

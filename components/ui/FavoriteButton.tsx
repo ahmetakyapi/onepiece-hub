@@ -94,7 +94,7 @@ export default function FavoriteButton({ targetType, targetSlug, className = '' 
       className={`relative flex h-9 w-9 items-center justify-center rounded-xl border transition-all duration-300 ${
         favorited
           ? 'border-luffy/30 bg-luffy/10 text-luffy'
-          : 'border-pirate-border/30 bg-ocean-surface/30 text-pirate-muted/50 hover:border-luffy/20 hover:text-luffy/70'
+          : 'border-pirate-border/30 bg-ocean-surface/30 text-pirate-muted hover:border-luffy/20 hover:text-luffy/70'
       } ${className}`}
       title={favorited ? 'Favorilerden kaldır' : 'Favorilere ekle'}
       aria-pressed={favorited}

@@ -1,407 +1,238 @@
 'use client'
 
-import { motion, useScroll, useTransform } from 'framer-motion'
-import { useRef, useMemo } from 'react'
-import { useMotionGate } from '@/hooks/useMotionGate'
 import Image from 'next/image'
+import { ArrowLeft, ArrowRight, BrainCircuit, Check, Clock, Play } from 'lucide-react'
 import Link from '@/components/ui/Link'
-import {
-  ArrowLeft, Play, Compass, Film, Clock,
-  ChevronRight, BrainCircuit, MessageCircle,
-  MapPin, Skull, Sparkles, BookOpen, Users, ArrowRight, Swords
-} from 'lucide-react'
-import { getArcImage } from '@/lib/constants/images'
-import { getCharacterImage } from '@/lib/constants/images'
-import { getGlobalEpisodeNumber, ARCS } from '@/lib/constants/arcs'
-import { BATTLES } from '@/lib/constants/battles'
-import { getCharacterBySlug } from '@/lib/constants/characters'
-import { getSagaName } from '@/lib/constants/sagas'
-import { formatRuntime, getArcRuntimeSeconds } from '@/lib/constants/stats'
-import type { Arc } from '@/types'
+import PageHero from '@/components/wiki/PageHero'
 import CommentSection from '@/components/ui/CommentSection'
 import FavoriteButton from '@/components/ui/FavoriteButton'
-import SplitText from '@/components/motion/SplitText'
+import { ARCS, getGlobalEpisodeNumber } from '@/lib/constants/arcs'
+import { BATTLES } from '@/lib/constants/battles'
+import { getCharacterBySlug } from '@/lib/constants/characters'
+import { getArcImage, getCharacterImage, getCharacterThumb } from '@/lib/constants/images'
+import { QUIZZES } from '@/lib/constants/quizzes'
+import { getSagaName } from '@/lib/constants/sagas'
+import { formatRuntime, getArcRuntimeSeconds } from '@/lib/constants/stats'
+import { isEpisodeAvailable } from '@/lib/player-config'
+import { useWatchedEpisodes } from '@/hooks/useWatchedEpisodes'
+import type { Arc } from '@/types'
 
-const EASE = [0.16, 1, 0.3, 1] as const
+function Neighbor({ arc, dir }: { arc: Arc; dir: 'prev' | 'next' }) {
+  const next = dir === 'next'
+  return (
+    <Link href={`/arcs/${arc.slug}`} className="scene-dark group relative flex h-40 flex-1 overflow-hidden rounded-2xl bg-ocean-elevated sm:h-52">
+      <Image src={getArcImage(arc.slug)} alt="" fill sizes="(min-width: 640px) 50vw, 50vw" className="object-cover object-[50%_25%] transition-transform duration-1000 ease-expo-out group-hover:scale-105" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ocean-deep via-ocean-deep/70 via-40% to-ocean-deep/10" />
+      <div className={`relative mt-auto w-full p-4 sm:p-6 ${next ? 'text-right' : ''}`}>
+        <p className={`flex items-center gap-1.5 text-sm text-pirate-text/80 ${next ? 'justify-end' : ''}`}>
+          {!next && <ArrowLeft className="h-4 w-4" />}
+          {next ? 'Sonraki' : 'Önceki'}
+          {next && <ArrowRight className="h-4 w-4" />}
+        </p>
+        <p className="mt-1 text-lg font-extrabold leading-tight text-pirate-text group-hover:text-gold sm:text-3xl">{arc.name}</p>
+      </div>
+    </Link>
+  )
+}
 
 export default function ArcDetailClient({ arc }: { arc: Arc }) {
-  /* Kaydırmaya bağlı parallax yalnız md+ ve hareket azaltma kapalıyken (§ 16) */
-  const parallaxEnabled = useMotionGate()
+  const { isWatched, watchedCount } = useWatchedEpisodes()
 
-  /* Gerçek bölüm sürelerinden — sabit 24 dk tahmini yerine */
-  const arcRuntime = useMemo(() => formatRuntime(getArcRuntimeSeconds(arc.slug)), [arc.slug])
-
-  const coverRef = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: coverRef,
-    offset: ['start start', 'end start'],
-  })
-  const coverScale = useTransform(scrollYProgress, [0, 1], [1.05, 1.2])
-  const coverOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0.2])
-  const coverY = useTransform(scrollYProgress, [0, 1], ['0%', '15%'])
+  const firstGlobal = getGlobalEpisodeNumber(arc.slug, 1)
+  const available = isEpisodeAvailable(firstGlobal)
+  const seconds = getArcRuntimeSeconds(arc.slug)
+  const watched = watchedCount(arc.episodes.map((e) => e.slug))
+  const nextUp = arc.episodes.find((e) => !isWatched(e.slug) && isEpisodeAvailable(getGlobalEpisodeNumber(arc.slug, e.number))) ?? arc.episodes[0]
+  const cast = arc.characters.flatMap((slug) => getCharacterBySlug(slug) ?? [])
+  const battles = BATTLES.filter((b) => b.arcSlug === arc.slug)
+  const hasQuiz = QUIZZES.some((q) => q.arcSlug === arc.slug)
+  const index = ARCS.findIndex((a) => a.slug === arc.slug)
+  const prev = ARCS[index - 1]
+  const next = ARCS[index + 1]
 
   return (
-      <main className="relative min-h-screen">
-        {/* ─── Cinematic Hero ────────────────────────────────── */}
-        <section
-          ref={coverRef}
-          className="relative h-[64vh] min-h-[380px] overflow-hidden sm:h-[70vh] sm:min-h-[420px] md:h-[72vh] md:min-h-[460px]"
+    <main className="relative min-h-screen pb-20 pt-24 sm:pt-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <nav aria-label="Konum" className="mb-4 flex items-center gap-2 text-sm text-pirate-muted">
+          <Link href="/arcs" className="py-2 transition-colors hover:text-gold">Arc&apos;lar</Link>
+          <span aria-hidden>/</span>
+          <Link href={`/sagas/${arc.saga}`} className="py-2 transition-colors hover:text-gold">{getSagaName(arc.saga)} Saga</Link>
+        </nav>
+
+        <PageHero
+          title={arc.name}
+          description={arc.summary}
+          arcs={[arc.slug]}
+          transitionName={`arc-image-${arc.slug}`}
+          stats={[
+            { value: arc.episodeCount, label: 'Bölüm' },
+            ...(available && seconds > 0 ? [{ value: formatRuntime(seconds), label: 'Süre' }] : []),
+            { value: `${firstGlobal}-${firstGlobal + arc.episodeCount - 1}`, label: 'One Pace no' },
+          ]}
         >
-          {getArcImage(arc.slug) ? (
-            <motion.div
-              className="absolute inset-0"
-              style={parallaxEnabled ? { scale: coverScale, opacity: coverOpacity, y: coverY, viewTransitionName: `arc-image-${arc.slug}` } : { viewTransitionName: `arc-image-${arc.slug}` }}
-            >
-              <Image
-                src={getArcImage(arc.slug)}
-                alt={arc.name}
-                fill
-                className="object-cover"
-                sizes="100vw"
-                priority
-              />
-            </motion.div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-ocean-surface to-ocean-deep">
-              <Compass className="h-24 w-24 text-sea/15 animate-float" />
-            </div>
-          )}
-
-          <div className="absolute inset-0 bg-gradient-to-b from-ocean-deep/50 via-ocean-deep/20 to-ocean-deep" />
-          <div className="absolute inset-0 bg-gradient-to-r from-ocean-deep/60 via-transparent to-ocean-deep/50" />
-          <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-ocean-deep via-ocean-deep/80 to-transparent" />
-
-          <motion.div
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4, ease: EASE }}
-            className="absolute left-0 right-0 top-0 z-10 px-6 pt-24 sm:pt-28"
-          >
-            <div className="mx-auto max-w-5xl">
-              <Link
-                href="/arcs"
-                className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-ocean-deep/50 px-4 py-2 text-[13px] text-pirate-text/70 backdrop-blur-md transition-all duration-300 hover:border-gold/30 hover:text-gold group"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
-                Tüm Arc&apos;lar
+          <div className="flex flex-wrap items-center gap-3">
+            {available ? (
+              <Link href={`/arcs/${arc.slug}/${nextUp.slug}`} className="btn-gold !px-6 !py-3.5 !text-base">
+                <Play className="h-5 w-5 fill-current" />
+                {watched > 0 && watched < arc.episodeCount ? `Bölüm ${nextUp.number} ile devam et` : 'İzlemeye Başla'}
               </Link>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: EASE, delay: 0.15 }}
-            className="absolute inset-x-0 bottom-0 z-10 px-6 pb-10 sm:pb-14"
-          >
-            <div className="mx-auto max-w-5xl">
-              {arc.saga && (
-                <span className="mb-3 inline-block tag border-gold/25 bg-gold/[0.1] text-gold backdrop-blur-md">
-                  {getSagaName(arc.saga)} Saga
-                </span>
-              )}
-              <div className="mb-3 flex flex-wrap items-center gap-3">
-                <SplitText as="h1" play delay={0.2} className="text-4xl font-extrabold text-pirate-text drop-shadow-[0_4px_24px_rgb(var(--ocean-deep)/0.7)] sm:text-5xl md:text-6xl" text={arc.name} />
-                <FavoriteButton targetType="arc" targetSlug={arc.slug} />
-              </div>
-              <div className="flex flex-wrap items-center gap-4 text-sm text-pirate-text/80 drop-shadow-[0_2px_8px_rgb(var(--ocean-deep)/0.6)]">
-                <span className="flex items-center gap-1.5 font-mono">
-                  <Film className="h-4 w-4 text-sea-light" />
-                  {arc.episodeCount} Bölüm
-                </span>
-                <span className="flex items-center gap-1.5 font-mono">
-                  <Clock className="h-4 w-4 text-gold" />
-                  {arcRuntime}
-                </span>
-                {arc.location && (
-                  <span className="flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-sea" />
-                    {arc.location}
-                  </span>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        </section>
-
-        <div className="mx-auto max-w-5xl px-6 pt-10">
-
-          {/* Meta cards */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: EASE, delay: 0.15 }}
-            className="mb-8 flex flex-wrap items-center gap-3"
-          >
-            {arc.location && (
-              <div className="bento-card flex items-center gap-3 px-4 py-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sea/[0.08]">
-                  <MapPin className="h-4 w-4 text-sea" />
-                </div>
-                <div>
-                  <p className="eyebrow text-pirate-muted">Konum</p>
-                  <p className="text-sm font-semibold text-pirate-text">{arc.location}</p>
-                </div>
-              </div>
+            ) : (
+              <span className="inline-flex items-center gap-2 rounded-xl border border-gold/30 bg-gold/10 px-5 py-3.5 text-base font-semibold text-gold">
+                <Clock className="h-5 w-5" />
+                Türkçe altyazı bekleniyor
+              </span>
             )}
-            {arc.villain && (
-              <div className="bento-card flex items-center gap-3 px-4 py-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-luffy/[0.08]">
-                  <Skull className="h-4 w-4 text-luffy" />
-                </div>
-                <div>
-                  <p className="eyebrow text-pirate-muted">Ana Düşman</p>
-                  <p className="text-sm font-semibold text-pirate-text">{arc.villain}</p>
-                </div>
-              </div>
-            )}
-            {arc.characters && arc.characters.length > 0 && (
-              <div className="bento-card flex items-center gap-3 px-4 py-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sea/[0.08]">
-                  <Users className="h-4 w-4 text-sea" />
-                </div>
-                <div>
-                  <p className="eyebrow text-pirate-muted">Öne Çıkan Karakterler</p>
-                  <div className="mt-1 flex flex-wrap gap-1.5">
-                    {arc.characters.map((slug) => (
-                      <Link
-                        key={slug}
-                        href={`/characters/${slug}`}
-                        className="tag transition-colors hover:bg-sea/[0.12] hover:text-sea"
-                      >
-                        {getCharacterBySlug(slug)?.name ?? slug}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-            <div className="flex-1" />
-            <Link href={`/quiz/${arc.slug}`} className="btn-ghost text-sm">
-              <BrainCircuit className="h-4 w-4" />
-              Arc Quiz
-            </Link>
-          </motion.div>
-
-          {/* Summary */}
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: EASE, delay: 0.2 }}
-            className="mb-6 text-base leading-relaxed text-pirate-muted"
-          >
-            {arc.summary}
-          </motion.p>
-
-          {/* Detailed Summary */}
-          {arc.detailedSummary && (
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: EASE, delay: 0.25 }}
-              className="bento-card mb-8 p-6"
-            >
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-pirate-text">
-                <BookOpen className="h-4 w-4 text-gold" />
-                Detaylı Özet
-              </h3>
-              <p className="text-sm leading-relaxed text-pirate-muted/80">
-                {arc.detailedSummary}
-              </p>
-            </motion.div>
-          )}
-
-          {/* ─── Episode List ──────────────────────────────────────── */}
-          <section className="mb-10">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-pirate-text">
-                <Film className="h-5 w-5 text-sea" />
-                Bölümler
-                <span className="ml-1 rounded-full bg-sea/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-sea/70">
-                  {arc.episodeCount}
-                </span>
-              </h2>
-              <Link
-                href={`/arcs/${arc.slug}/${arc.episodes[0]?.slug}`}
-                className="btn-gold text-xs sm:text-sm"
-              >
-                <Play className="h-4 w-4" />
-                İzlemeye Başla
+            {hasQuiz && (
+              <Link href={`/quiz/${arc.slug}`} className="btn-ghost !px-5 !py-3.5 !text-base">
+                <BrainCircuit className="h-5 w-5" />
+                Quiz Çöz
               </Link>
-            </div>
+            )}
+            <FavoriteButton targetType="arc" targetSlug={arc.slug} className="!h-12 !w-12" />
+          </div>
+        </PageHero>
 
-            <div className="space-y-2">
+        <div className="grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-14">
+          {/* ── Bölümler ── */}
+          <section aria-labelledby="bolumler" className="min-w-0">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 id="bolumler" className="text-3xl font-extrabold text-pirate-text sm:text-4xl">Bölümler</h2>
+              {watched > 0 && <p className="text-base text-pirate-muted">{watched}/{arc.episodeCount} izlendi</p>}
+            </div>
+            {watched > 0 && (
+              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-ink/[0.07]">
+                <div className="h-full origin-left rounded-full bg-gold transition-transform duration-700" style={{ transform: `scaleX(${watched / arc.episodeCount})` }} />
+              </div>
+            )}
+            <ol className="mt-5 divide-y divide-pirate-border/25">
               {arc.episodes.map((ep) => {
-                const globalEp = getGlobalEpisodeNumber(arc.slug, ep.number)
+                const seen = isWatched(ep.slug)
                 return (
-                  <Link
-                    key={ep.slug}
-                    href={`/arcs/${arc.slug}/${ep.slug}`}
-                    className="bento-card group flex items-center gap-4 px-4 py-3.5"
-                  >
-                    {/* Episode number */}
-                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-ocean-surface/80 border border-pirate-border/20 font-mono text-sm font-bold text-sea transition-all duration-300 group-hover:border-gold/20 group-hover:text-gold">
-                      {globalEp}
-                    </div>
-
-                    {/* Title + summary */}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-pirate-text transition-colors duration-300 group-hover:text-gold">
-                        {ep.title}
-                      </p>
-                      {ep.summary && (
-                        <p className="mt-0.5 line-clamp-1 text-[11px] text-pirate-muted/50">
-                          {ep.summary}
-                        </p>
-                      )}
-                      <p className="mt-0.5 font-mono text-[11px] text-pirate-muted/40">{ep.duration}</p>
-                    </div>
-
-                    {/* Play icon */}
-                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full transition-all duration-300 group-hover:bg-gold/[0.08]">
-                      <Play className="h-3.5 w-3.5 text-pirate-muted/30 transition-colors duration-300 group-hover:text-gold" />
-                    </div>
-                  </Link>
-              )})}
-            </div>
+                  <li key={ep.slug} className="[content-visibility:auto] [contain-intrinsic-size:auto_6rem]">
+                    <Link href={`/arcs/${arc.slug}/${ep.slug}`} className="group flex items-start gap-4 rounded-xl px-2 py-4 transition-colors hover:bg-ink/[0.04] sm:gap-6 sm:px-4 sm:py-5">
+                      <span className={`stat-number w-9 flex-shrink-0 pt-0.5 text-2xl font-extrabold leading-none transition-colors group-hover:text-gold sm:w-12 sm:text-3xl ${seen ? 'text-gold' : 'text-pirate-dim'}`}>
+                        {ep.number}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-base font-bold text-pirate-text transition-colors group-hover:text-gold sm:text-lg">{ep.title}</span>
+                        {ep.summary && <span className="mt-1 line-clamp-2 text-sm text-pirate-muted sm:text-base">{ep.summary}</span>}
+                      </span>
+                      <span className="flex flex-shrink-0 items-center gap-3 pt-1 text-sm text-pirate-muted">
+                        {!available ? 'Yakında' : <span className="hidden tabular-nums sm:inline">{ep.duration}</span>}
+                        {seen
+                          ? <Check className="h-5 w-5 text-gold" aria-label="İzlendi" />
+                          : <Play className="h-5 w-5 transition-colors group-hover:text-gold" aria-hidden />}
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ol>
           </section>
 
-          {/* ─── Key Events & Themes ──────────────────────────────── */}
-          <div className="mb-10">
-            {arc.keyEvents && arc.keyEvents.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, ease: EASE }}
-                className="bento-card mb-6 p-6"
-              >
-                <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-pirate-text">
-                  <Sparkles className="h-4 w-4 text-gold" />
-                  Önemli Olaylar
-                </h3>
-                <ul className="space-y-3">
-                  {arc.keyEvents.map((event) => (
-                    <li key={event} className="flex items-start gap-3 text-sm text-pirate-muted/80">
-                      <ChevronRight className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-gold/50" />
-                      {event}
+          {/* ── Yan bilgi ── */}
+          <aside className="space-y-10">
+            {(arc.location || arc.villain) && (
+              <dl className="grid grid-cols-2 gap-6 lg:grid-cols-1">
+                {arc.location && (
+                  <div>
+                    <dt className="text-sm text-pirate-muted">Nerede</dt>
+                    <dd className="mt-1 text-lg font-bold text-pirate-text">{arc.location}</dd>
+                  </div>
+                )}
+                {arc.villain && (
+                  <div>
+                    <dt className="text-sm text-pirate-muted">Kime karşı</dt>
+                    <dd className="mt-1 text-lg font-bold text-pirate-text">{arc.villain}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+
+            {cast.length > 0 && (
+              <section>
+                <h2 className="text-2xl font-extrabold text-pirate-text">Sahnede</h2>
+                <ul className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-6 lg:grid-cols-4">
+                  {cast.map((c) => (
+                    <li key={c.slug}>
+                      <Link href={`/characters/${c.slug}`} className="group block text-center">
+                        <Image
+                          src={getCharacterThumb(c.slug)}
+                          alt=""
+                          width={80}
+                          height={80}
+                          className="aspect-square w-full rounded-2xl object-cover object-top ring-gold transition-shadow group-hover:ring-2"
+                        />
+                        <span className="mt-1.5 line-clamp-2 text-xs font-semibold leading-tight text-pirate-text group-hover:text-gold">{c.name}</span>
+                      </Link>
                     </li>
                   ))}
                 </ul>
-              </motion.div>
-            )}
-
-            {arc.themes && arc.themes.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, ease: EASE }}
-                className="mb-6 flex flex-wrap gap-2"
-              >
-                {arc.themes.map((theme) => (
-                  <span key={theme} className="chip">
-                    {theme}
-                  </span>
-                ))}
-              </motion.div>
-            )}
-          </div>
-
-          {/* ─── Related Battles ─────────────────────────────────── */}
-          {(() => {
-            const arcBattles = BATTLES.filter((b) => b.arcSlug === arc.slug)
-            if (arcBattles.length === 0) return null
-            return (
-              <section className="mb-10">
-                <motion.div
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, ease: EASE }}
-                >
-                  <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-pirate-text">
-                    <Swords className="h-5 w-5 text-luffy" />
-                    Bu Arc&apos;taki Savaşlar
-                    <span className="ml-1 rounded-full bg-luffy/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-luffy/70">
-                      {arcBattles.length}
-                    </span>
-                  </h2>
-                  <div className="space-y-3">
-                    {arcBattles.map((battle) => (
-                      <Link
-                        key={battle.slug}
-                        href="/battles"
-                        className="bento-card group flex items-center gap-4 px-5 py-4"
-                      >
-                        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-luffy/[0.06] border border-luffy/10">
-                          <Swords className="h-4 w-4 text-luffy" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-pirate-text group-hover:text-gold transition-colors">
-                            {battle.name}
-                          </p>
-                          <p className="text-[11px] text-pirate-muted/60 line-clamp-1 mt-0.5">
-                            {battle.significance}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-xs text-pirate-muted/50">
-                          {battle.episodes && <span className="font-mono">{battle.episodes}</span>}
-                          <ChevronRight className="h-3.5 w-3.5 group-hover:text-gold group-hover:translate-x-1 transition-all" />
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </motion.div>
               </section>
-            )
-          })()}
+            )}
 
-          {/* ─── Prev/Next Arc Navigation ─────────────────────────── */}
-          {(() => {
-            const arcIndex = ARCS.findIndex((a) => a.slug === arc.slug)
-            const prevArc = arcIndex > 0 ? ARCS[arcIndex - 1] : null
-            const nextArc = arcIndex < ARCS.length - 1 ? ARCS[arcIndex + 1] : null
-            if (!prevArc && !nextArc) return null
-            return (
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, ease: EASE }}
-                className="mb-10 grid grid-cols-2 gap-3"
-              >
-                {prevArc ? (
-                  <Link
-                    href={`/arcs/${prevArc.slug}`}
-                    className="bento-card group flex items-center gap-3 px-4 py-3"
-                  >
-                    <ArrowLeft className="h-4 w-4 text-pirate-muted group-hover:text-gold group-hover:-translate-x-1 transition-all" />
-                    <div className="min-w-0">
-                      <p className="eyebrow text-pirate-muted">Önceki Arc</p>
-                      <p className="text-xs font-semibold text-pirate-text group-hover:text-gold transition-colors truncate">{prevArc.name}</p>
-                    </div>
-                  </Link>
-                ) : <div />}
-                {nextArc ? (
-                  <Link
-                    href={`/arcs/${nextArc.slug}`}
-                    className="bento-card group flex items-center justify-end gap-3 px-4 py-3 text-right"
-                  >
-                    <div className="min-w-0">
-                      <p className="eyebrow text-pirate-muted">Sonraki Arc</p>
-                      <p className="text-xs font-semibold text-pirate-text group-hover:text-gold transition-colors truncate">{nextArc.name}</p>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-pirate-muted group-hover:text-gold group-hover:translate-x-1 transition-all" />
-                  </Link>
-                ) : <div />}
-              </motion.div>
-            )
-          })()}
-
-          {/* Comments */}
-          <CommentSection targetType="arc" targetSlug={arc.slug} />
+            {arc.keyEvents.length > 0 && (
+              <section>
+                <h2 className="text-2xl font-extrabold text-pirate-text">Dönüm noktaları</h2>
+                <ol className="mt-4 space-y-4 border-l-2 border-gold/30 pl-5">
+                  {arc.keyEvents.map((event) => (
+                    <li key={event} className="relative text-base text-pirate-muted before:absolute before:-left-[1.62rem] before:top-[0.55em] before:h-2 before:w-2 before:rounded-full before:bg-gold">
+                      {event}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+          </aside>
         </div>
-      </main>
+
+        {arc.detailedSummary && (
+          <section className="mt-16 max-w-3xl sm:mt-24">
+            <h2 className="text-3xl font-extrabold text-pirate-text sm:text-4xl">Hikâye</h2>
+            <p className="mt-5 whitespace-pre-line text-base leading-relaxed text-pirate-muted sm:text-lg sm:leading-relaxed">{arc.detailedSummary}</p>
+            {arc.themes.length > 0 && (
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {arc.themes.map((t) => <li key={t} className="chip !cursor-default">{t}</li>)}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {battles.length > 0 && (
+          <section className="mt-16 sm:mt-24">
+            <h2 className="text-3xl font-extrabold text-pirate-text sm:text-4xl">Dövüşler</h2>
+            <div className="mt-6 flex flex-wrap gap-4">
+              {battles.map((b) => {
+                const pair = [b.participantSlugs?.side1?.[0], b.participantSlugs?.side2?.[0]].flatMap((s) => (s ? getCharacterImage(s) || [] : []))
+                return (
+                  <Link key={b.slug} href="/battles" className="scene-dark group relative h-64 min-w-0 flex-[1_1_100%] overflow-hidden rounded-2xl bg-ocean-elevated sm:flex-[1_1_22rem]">
+                    <div aria-hidden className="absolute inset-0 flex">
+                      {pair.map((src, i) => (
+                        <div key={src} className={`relative h-full flex-1 overflow-hidden ${pair.length === 1 ? '' : i === 0 ? '-mr-[6%] [clip-path:polygon(0_0,100%_0,84%_100%,0_100%)]' : '-ml-[6%] [clip-path:polygon(16%_0,100%_0,100%_100%,0_100%)]'}`}>
+                          <Image src={src} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover object-top transition-transform duration-1000 ease-expo-out group-hover:scale-105" />
+                        </div>
+                      ))}
+                      {pair.length === 1 && <div className="flex-1" />}
+                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-ocean-deep via-ocean-deep/60 via-40% to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-5">
+                      <h3 className="text-xl font-extrabold text-pirate-text group-hover:text-gold">{b.name}</h3>
+                      <p className="mt-1 line-clamp-2 text-sm text-pirate-text/80">{b.significance}</p>
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        <nav aria-label="Komşu arc'lar" className="my-16 flex gap-3 sm:my-24 sm:gap-4">
+          {prev && <Neighbor arc={prev} dir="prev" />}
+          {next && <Neighbor arc={next} dir="next" />}
+        </nav>
+
+        <CommentSection targetType="arc" targetSlug={arc.slug} />
+      </div>
+    </main>
   )
 }

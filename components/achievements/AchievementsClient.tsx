@@ -2,13 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from '@/components/ui/Link'
-import { motion } from 'framer-motion'
-import { LogIn, Sparkles } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useWatchedEpisodes } from '@/hooks/useWatchedEpisodes'
 import { ARCS } from '@/lib/constants/arcs'
-import { fadeUp, EASE } from '@/lib/variants'
 import AchievementShowcase from './AchievementShowcase'
+import { getBadges, getClosest } from './progress'
 
 type RemoteStats = {
   quizScores: Array<{ score: number; totalQ: number }>
@@ -83,48 +81,38 @@ export default function AchievementsClient() {
     }
   }, [watched, remote])
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-gold/30 border-t-gold" />
-      </div>
-    )
-  }
+  const badges = useMemo(() => getBadges(stats), [stats])
+  const open = badges.filter((b) => b.unlocked).length
+  const [next] = getClosest(badges, 1)
 
   return (
-    <div className="space-y-6">
-      {/* Login hint for anonymous users */}
-      {!user && (
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          transition={{ duration: 0.5, ease: EASE }}
-          className="relative overflow-hidden rounded-2xl border border-gold/20 bg-gradient-to-br from-gold/[0.06] via-ocean-surface/40 to-ocean-deep p-5 sm:p-6"
-        >
-          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gold/[0.1] blur-[60px]" />
-
-          <div className="relative flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-gold/30 bg-gold/10">
-              <Sparkles className="h-5 w-5 text-gold" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="mb-1 text-sm font-bold text-pirate-text sm:text-base">
-                Giriş Yap, Başarımların Senkronlansın
-              </p>
-              <p className="text-xs text-pirate-muted sm:text-sm">
-                Şu an yerel olarak takip ediyorsun. Giriş yaparsan cihazlar arası senkronizasyon aktif olur.
-              </p>
-            </div>
-            <Link href="/login" className="btn-gold !py-2 text-xs flex-shrink-0">
-              <LogIn className="h-3.5 w-3.5" />
-              Giriş Yap
-            </Link>
+    <>
+      <section
+        aria-label="Rozet durumun"
+        className="mb-14 flex flex-col gap-6 rounded-2xl border border-pirate-border bg-ocean-surface p-5 sm:mb-20 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12"
+      >
+        <p className="flex flex-shrink-0 items-baseline gap-3">
+          <span className="stat-number text-5xl font-extrabold leading-none text-pirate-text sm:text-6xl">
+            {open}
+            <span className="text-pirate-muted">/{badges.length}</span>
+          </span>
+          <span className="text-base font-semibold text-pirate-muted">rozet açık</span>
+        </p>
+        {next && (
+          <p className="text-base text-pirate-muted lg:flex-1">
+            Sıradaki rozetin <span className="font-bold text-pirate-text">{next.achievement.name}</span>.{' '}
+            {next.achievement.description}, şu an {next.current}/{next.target}.
+          </p>
+        )}
+        {!loading && !user && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:max-w-[26rem]">
+            <p className="text-sm text-pirate-muted">Quiz, favori ve yorum rozetleri için hesabın olmalı.</p>
+            <Link href="/login?from=/achievements" className="btn-gold min-h-12 flex-shrink-0">Giriş Yap</Link>
           </div>
-        </motion.div>
-      )}
+        )}
+      </section>
 
-      <AchievementShowcase stats={stats} />
-    </div>
+      <AchievementShowcase badges={badges} />
+    </>
   )
 }

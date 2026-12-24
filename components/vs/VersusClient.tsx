@@ -1,384 +1,210 @@
 'use client'
 
-import { memo, useMemo, useState } from 'react'
+import { useRef, useState } from 'react'
+import Image from 'next/image'
+import { ArrowLeftRight, Shuffle } from 'lucide-react'
 import Link from '@/components/ui/Link'
-import { motion, AnimatePresence } from 'framer-motion'
-import {
-  Swords, Shuffle, Trophy, ArrowRight, Zap, Skull,
-  Flame, Shield, Sparkles,
-} from 'lucide-react'
-import { CHARACTERS } from '@/lib/constants/characters'
-import { POWER_LEVELS, STAT_LABELS } from '@/lib/constants/power-levels'
-import { EASE } from '@/lib/variants'
-import type { Character } from '@/types'
 import CharacterPicker from '@/components/vs/CharacterPicker'
+import { ROSTER, STAT_KEYS, getFighter, statLabel } from '@/components/power/roster'
+import { bountyLabel, bountyValue, tidy } from '@/components/related/format'
+import { CHARACTERS, getCharacterBySlug } from '@/lib/constants/characters'
+import { getCharacterImage, getCharacterThumb } from '@/lib/constants/images'
+import { cn } from '@/lib/utils'
+import type { Character } from '@/types'
 
-function parseBounty(b?: string): number {
-  if (!b) return 0
-  const digits = b.replace(/[^0-9]/g, '')
-  return digits ? parseInt(digits, 10) : 0
+type Side = 'left' | 'right'
+type Winner = Side | 'tie'
+type Row = { label: string; left: number; right: number; leftText: string; rightText: string; max: number }
+
+const MATCHUPS: readonly (readonly [string, string])[] = [
+  ['luffy', 'kaido'],
+  ['zoro', 'mihawk'],
+  ['akainu', 'aokiji'],
+  ['whitebeard', 'garp'],
+  ['shanks', 'blackbeard'],
+  ['law', 'doflamingo'],
+]
+
+const find = (slug: string): Character => getCharacterBySlug(slug) ?? CHARACTERS[0]
+const shortName = (c: Character) => c.name.replace(/\s*\(.*\)/, '')
+const compare = (l: number, r: number): Winner => (l > r ? 'left' : r > l ? 'right' : 'tie')
+
+/** İki tarafın ölçülebilen bütün satırları. Güç verisi yoksa o satırlar gelmez. */
+function buildRows(left: Character, right: Character): Row[] {
+  const l = getFighter(left.slug)?.power
+  const r = getFighter(right.slug)?.power
+  const stats: Row[] = l && r
+    ? STAT_KEYS.map((key) => ({
+        label: statLabel(key), left: l.stats[key], right: r.stats[key],
+        leftText: String(l.stats[key] || 'Yok'), rightText: String(r.stats[key] || 'Yok'), max: 100,
+      }))
+    : []
+  const lb = bountyValue(left.bounty)
+  const rb = bountyValue(right.bounty)
+  const bounty: Row[] = lb || rb
+    ? [{ label: 'Ödül', left: lb, right: rb, leftText: bountyLabel(left.bounty) || 'Yok', rightText: bountyLabel(right.bounty) || 'Yok', max: Math.max(lb, rb) }]
+    : []
+  const abilities: Row = {
+    label: 'Bilinen teknik', left: left.abilities.length, right: right.abilities.length,
+    leftText: String(left.abilities.length), rightText: String(right.abilities.length), max: Math.max(left.abilities.length, right.abilities.length),
+  }
+  return [...stats, ...bounty, abilities]
 }
 
-function formatBerry(n: number): string {
-  if (n === 0) return '-'
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(0)}M`
-  return n.toLocaleString('tr-TR')
-}
-
-type ComparisonRow = {
-  label: string
-  icon: typeof Swords
-  leftValue: number | string
-  rightValue: number | string
-  leftDisplay: string
-  rightDisplay: string
-  winner: 'left' | 'right' | 'tie'
-}
-
-function VersusClient() {
-  const [left, setLeft] = useState<Character | null>(null)
-  const [right, setRight] = useState<Character | null>(null)
-
-  const leftPower = useMemo(() => left ? POWER_LEVELS.find(p => p.slug === left.slug) : null, [left])
-  const rightPower = useMemo(() => right ? POWER_LEVELS.find(p => p.slug === right.slug) : null, [right])
-
-  const bothSelected = left && right
-
-  const rows: ComparisonRow[] = useMemo(() => {
-    if (!left || !right) return []
-
-    const lBounty = parseBounty(left.bounty)
-    const rBounty = parseBounty(right.bounty)
-
-    const lAbilities = left.abilities.length
-    const rAbilities = right.abilities.length
-
-    const lApp = left.appearances?.length || 0
-    const rApp = right.appearances?.length || 0
-
-    const r: ComparisonRow[] = [
-      {
-        label: 'Genel Güç',
-        icon: Trophy,
-        leftValue: leftPower?.overall ?? 0,
-        rightValue: rightPower?.overall ?? 0,
-        leftDisplay: leftPower ? `${leftPower.overall}/100` : 'Veri yok',
-        rightDisplay: rightPower ? `${rightPower.overall}/100` : 'Veri yok',
-        winner: !leftPower || !rightPower ? 'tie'
-          : leftPower.overall > rightPower.overall ? 'left'
-          : leftPower.overall < rightPower.overall ? 'right' : 'tie',
-      },
-      {
-        label: 'Ödül',
-        icon: Skull,
-        leftValue: lBounty,
-        rightValue: rBounty,
-        leftDisplay: left.bounty ? `${formatBerry(lBounty)} Berry` : 'Yok',
-        rightDisplay: right.bounty ? `${formatBerry(rBounty)} Berry` : 'Yok',
-        winner: lBounty > rBounty ? 'left' : lBounty < rBounty ? 'right' : 'tie',
-      },
-      {
-        label: 'Yetenek Sayısı',
-        icon: Sparkles,
-        leftValue: lAbilities,
-        rightValue: rAbilities,
-        leftDisplay: `${lAbilities} yetenek`,
-        rightDisplay: `${rAbilities} yetenek`,
-        winner: lAbilities > rAbilities ? 'left' : lAbilities < rAbilities ? 'right' : 'tie',
-      },
-      {
-        label: 'Arc Göründü',
-        icon: Flame,
-        leftValue: lApp,
-        rightValue: rApp,
-        leftDisplay: `${lApp} arc`,
-        rightDisplay: `${rApp} arc`,
-        winner: lApp > rApp ? 'left' : lApp < rApp ? 'right' : 'tie',
-      },
-    ]
-    return r
-  }, [left, right, leftPower, rightPower])
-
-  const leftWins = rows.filter(r => r.winner === 'left').length
-  const rightWins = rows.filter(r => r.winner === 'right').length
-  const overallWinner: 'left' | 'right' | 'tie' =
-    leftWins > rightWins ? 'left' : rightWins > leftWins ? 'right' : 'tie'
-
-  const swap = () => {
-    const temp = left
-    setLeft(right)
-    setRight(temp)
-  }
-
-  const reset = () => {
-    setLeft(null)
-    setRight(null)
-  }
-
-  const randomPick = () => {
-    const shuffled = [...CHARACTERS].sort(() => Math.random() - 0.5)
-    const l = shuffled[0]
-    const r = shuffled.find(c => c.slug !== l.slug) ?? shuffled[1]
-    setLeft(l)
-    setRight(r)
-  }
-
+function Corner({ character, side, winner, score, onChange }: { character: Character; side: Side; winner: Winner; score?: number; onChange: () => void }) {
+  const isLeft = side === 'left'
   return (
-    <div className="space-y-8">
-      {/* Action bar */}
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <button
-          onClick={randomPick}
-          className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-4 py-2 text-xs font-semibold text-gold transition-all hover:bg-gold/20 hover:border-gold/50"
-        >
-          <Shuffle className="h-3.5 w-3.5" />
-          Rastgele Seç
+    <>
+      <div
+        className={cn(
+          'absolute inset-y-0 overflow-hidden',
+          isLeft ? 'left-0 right-[42%] [clip-path:polygon(0_0,100%_0,72.4%_100%,0_100%)]' : 'left-[42%] right-0 [clip-path:polygon(27.6%_0,100%_0,100%_100%,0_100%)]',
+        )}
+      >
+        <Image
+          key={character.slug}
+          src={getCharacterImage(character.slug)}
+          alt={character.name}
+          fill
+          priority
+          sizes="(min-width: 1280px) 720px, 58vw"
+          className={cn('animate-fade-in object-cover object-top transition-opacity duration-500', winner !== 'tie' && winner !== side && 'saturate-[0.55]')}
+        />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ocean-deep via-ocean-deep/20 to-transparent" />
+      </div>
+      <div className={cn('absolute bottom-0 z-10 flex flex-col p-4 sm:p-8', isLeft ? 'left-0 w-[42%] items-start pr-0 sm:pr-0' : 'right-0 w-1/2 items-end text-right')}>
+        {winner === side && <span className="mb-2 rounded-md bg-gold px-2.5 py-1 text-sm font-extrabold text-ocean-deep">Kazanan</span>}
+        {score !== undefined && <span className="stat-number text-5xl font-extrabold leading-none text-pirate-text sm:text-7xl">{score}</span>}
+        <h2 className="mt-2 text-xl font-extrabold leading-tight text-pirate-text sm:text-4xl">
+          <Link href={`/characters/${character.slug}`} className="hover:underline">{shortName(character)}</Link>
+        </h2>
+        {character.epithet && <p className="mt-0.5 hidden text-base text-pirate-text/85 sm:block">{tidy(character.epithet)}</p>}
+        <button type="button" onClick={onChange} aria-label={`${shortName(character)} yerine başka karakter seç`} className="mt-3 h-11 rounded-full border border-ink/35 bg-ocean-deep/80 px-5 text-sm font-bold text-pirate-text transition-colors hover:border-gold hover:text-gold">
+          Değiştir
         </button>
-        {bothSelected && (
-          <>
-            <button
-              onClick={swap}
-              className="inline-flex items-center gap-1.5 rounded-full border border-pirate-border/40 bg-ocean-surface/40 px-4 py-2 text-xs font-semibold text-pirate-text transition-all hover:border-gold/40"
-            >
-              <ArrowRight className="h-3.5 w-3.5" />
-              Yer Değiştir
-            </button>
-            <button
-              onClick={reset}
-              className="inline-flex items-center gap-1.5 rounded-full border border-luffy/30 bg-luffy/10 px-4 py-2 text-xs font-semibold text-luffy transition-all hover:bg-luffy/20"
-            >
-              Sıfırla
-            </button>
-          </>
-        )}
       </div>
-
-      {/* Picker grid */}
-      <div className="relative grid gap-4 sm:grid-cols-2 sm:gap-6">
-        <CharacterPicker
-          value={left}
-          onSelect={setLeft}
-          accent="luffy"
-          disabledSlug={right?.slug}
-          label="◂ Sol Köşe"
-        />
-        <CharacterPicker
-          value={right}
-          onSelect={setRight}
-          accent="sea"
-          disabledSlug={left?.slug}
-          label="Sağ Köşe ▸"
-        />
-
-        {/* VS badge (desktop only) */}
-        <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 items-center justify-center sm:flex">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold/50 bg-ocean-deep shadow-[0_0_30px_rgb(var(--gold)/0.3)]">
-            <Swords className="h-6 w-6 text-gold" />
-          </div>
-        </div>
-      </div>
-
-      {/* Comparison Result */}
-      <AnimatePresence mode="wait">
-        {bothSelected && (
-          <motion.div
-            key="comparison"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={{ duration: 0.5, ease: EASE }}
-            className="space-y-6"
-          >
-            {/* Winner announcement */}
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
-              className="relative overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-br from-gold/[0.08] via-ocean-surface/40 to-ocean-deep p-6 text-center sm:p-8"
-            >
-              <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-gold/[0.12] blur-[60px]" />
-
-              <Trophy className="mx-auto mb-3 h-8 w-8 text-gold" />
-              <p className="eyebrow mb-2 text-gold/70">
-                Sonuç
-              </p>
-              {overallWinner === 'tie' ? (
-                <p className="text-2xl font-extrabold text-pirate-text sm:text-3xl">
-                  Berabere! Yakın Dövüş
-                </p>
-              ) : (
-                <>
-                  <p className="text-3xl font-extrabold sm:text-4xl">
-                    <span className={overallWinner === 'left' ? 'text-luffy' : 'text-sea'}>
-                      {overallWinner === 'left' ? left.name : right.name}
-                    </span>
-                  </p>
-                  <p className="mt-2 text-sm text-pirate-muted sm:text-base">
-                    <span className="font-mono font-bold text-gold">{Math.max(leftWins, rightWins)}</span> / {rows.length} kategoride galip geldi
-                  </p>
-                </>
-              )}
-            </motion.div>
-
-            {/* Stats Table */}
-            <div className="bento-card overflow-hidden rounded-2xl">
-              {rows.map((row, i) => {
-                const Icon = row.icon
-                return (
-                  <motion.div
-                    key={row.label}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.4, ease: EASE, delay: 0.15 + i * 0.05 }}
-                    className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-4 sm:gap-4 sm:px-6 ${
-                      i !== rows.length - 1 ? 'border-b border-pirate-border/10' : ''
-                    }`}
-                  >
-                    {/* Left value */}
-                    <div className={`text-right ${
-                      row.winner === 'left' ? 'text-luffy' : 'text-pirate-muted'
-                    }`}>
-                      <p className={`font-mono text-xs font-bold sm:text-base ${
-                        row.winner === 'left' ? 'drop-shadow-[0_0_8px_rgb(var(--luffy)/0.5)]' : ''
-                      }`}>
-                        {row.leftDisplay}
-                      </p>
-                    </div>
-
-                    {/* Center label */}
-                    <div className="flex min-w-[90px] flex-col items-center gap-1 px-1 text-center sm:min-w-[160px] sm:px-2">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gold/10 border border-gold/20">
-                        <Icon className="h-3.5 w-3.5 text-gold" />
-                      </div>
-                      <p className="eyebrow text-pirate-muted/80">
-                        {row.label}
-                      </p>
-                    </div>
-
-                    {/* Right value */}
-                    <div className={`text-left ${
-                      row.winner === 'right' ? 'text-sea' : 'text-pirate-muted'
-                    }`}>
-                      <p className={`font-mono text-xs font-bold sm:text-base ${
-                        row.winner === 'right' ? 'drop-shadow-[0_0_8px_rgb(var(--sea)/0.5)]' : ''
-                      }`}>
-                        {row.rightDisplay}
-                      </p>
-                    </div>
-                  </motion.div>
-                )
-              })}
-            </div>
-
-            {/* Stat Bars Side by Side */}
-            {leftPower && rightPower && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: EASE, delay: 0.3 }}
-                className="rounded-2xl border border-pirate-border/20 bg-ocean-surface/30 p-5 sm:p-6"
-              >
-                <div className="mb-5 flex items-center justify-center gap-2 sm:justify-between">
-                  <p className="eyebrow max-w-[30%] truncate text-luffy">
-                    {left.name}
-                  </p>
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <Zap className="h-4 w-4 text-gold" />
-                    <p className="eyebrow-lg hidden text-gold sm:inline">Stat Karşılaştırması</p>
-                    <p className="eyebrow-lg text-gold sm:hidden">vs</p>
-                  </div>
-                  <p className="eyebrow max-w-[30%] truncate text-right text-sea">
-                    {right.name}
-                  </p>
-                </div>
-
-                <div className="space-y-4">
-                  {Object.entries(STAT_LABELS).map(([key, meta]) => {
-                    const lVal = leftPower.stats[key as keyof typeof leftPower.stats]
-                    const rVal = rightPower.stats[key as keyof typeof rightPower.stats]
-                    const leftWin = lVal > rVal
-                    const rightWin = rVal > lVal
-
-                    return (
-                      <div key={key} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className={`font-mono tabular-nums font-bold ${leftWin ? 'text-luffy' : 'text-pirate-muted/70'}`}>
-                            {lVal}
-                          </span>
-                          <span className="eyebrow text-pirate-muted">
-                            {meta.label}
-                          </span>
-                          <span className={`font-mono tabular-nums font-bold ${rightWin ? 'text-sea' : 'text-pirate-muted/70'}`}>
-                            {rVal}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          {/* Left bar (reversed) */}
-                          <div className="h-2 flex-1 rounded-full bg-ocean-deep/50 overflow-hidden">
-                            <div
-                              className={`ml-auto h-full rounded-full transition-all ${leftWin ? 'bg-luffy' : 'bg-luffy/30'}`}
-                              style={{ width: `${lVal}%` }}
-                            />
-                          </div>
-                          <div className="h-2 w-2 rounded-full bg-pirate-border/30" />
-                          {/* Right bar */}
-                          <div className="h-2 flex-1 rounded-full bg-ocean-deep/50 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all ${rightWin ? 'bg-sea' : 'bg-sea/30'}`}
-                              style={{ width: `${rVal}%` }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </motion.div>
-            )}
-
-            {/* Profile CTAs */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Link
-                href={`/characters/${left.slug}`}
-                className="group flex items-center justify-between rounded-xl border border-luffy/30 bg-luffy/[0.05] p-4 transition-all hover:bg-luffy/[0.1]"
-              >
-                <span className="text-sm font-bold text-luffy">{left.name} Profili</span>
-                <ArrowRight className="h-4 w-4 text-luffy transition-transform group-hover:translate-x-1" />
-              </Link>
-              <Link
-                href={`/characters/${right.slug}`}
-                className="group flex items-center justify-between rounded-xl border border-sea/30 bg-sea/[0.05] p-4 transition-all hover:bg-sea/[0.1]"
-              >
-                <span className="text-sm font-bold text-sea">{right.name} Profili</span>
-                <ArrowRight className="h-4 w-4 text-sea transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Empty state hint */}
-      {!bothSelected && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-pirate-border/30 bg-ocean-surface/20 py-12 text-center"
-        >
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/10 border border-gold/20">
-            <Shield className="h-5 w-5 text-gold/70" />
-          </div>
-          <p className="mb-1 text-base font-bold text-pirate-text">
-            {!left && !right ? 'İki Karakter Seç' : 'Bir Karakter Daha Seç'}
-          </p>
-          <p className="text-xs text-pirate-muted sm:text-sm">
-            Yan yana karşılaştırmak için yukarıdan seç ya da <button type="button" onClick={randomPick} className="font-semibold text-gold hover:underline">rastgele seç</button>
-          </p>
-        </motion.div>
-      )}
-    </div>
+    </>
   )
 }
 
-export default memo(VersusClient)
+export default function VersusClient() {
+  const [left, setLeft] = useState<Character>(() => find('luffy'))
+  const [right, setRight] = useState<Character>(() => find('kaido'))
+  const arenaRef = useRef<HTMLElement>(null)
+  const [picking, setPicking] = useState<Side | null>(null)
+
+  const rows = buildRows(left, right)
+  const l = getFighter(left.slug)?.power
+  const r = getFighter(right.slug)?.power
+  const leftWins = rows.filter((row) => row.left > row.right).length
+  const rightWins = rows.filter((row) => row.right > row.left).length
+  /* Genel güç varsa o belirler; yoksa satırların çoğunluğu */
+  const winner = l && r ? compare(l.overall, r.overall) : compare(leftWins, rightWins)
+  const winnerName = winner === 'left' ? shortName(left) : shortName(right)
+
+  const setPair = (a: string, b: string) => { setLeft(find(a)); setRight(find(b)) }
+  const swap = () => { setLeft(right); setRight(left) }
+  const shuffle = () => {
+    const pool = ROSTER.map((f) => f.character.slug)
+    const first = Math.floor(Math.random() * pool.length)
+    const second = (first + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length
+    setPair(pool[first], pool[second])
+  }
+
+  const verdict = winner === 'tie'
+    ? 'Bu eşleşmeden kazanan çıkmıyor'
+    : l && r
+      ? `${winnerName} ${Math.abs(l.overall - r.overall)} puan önde`
+      : `${winnerName} daha çok başlıkta önde`
+
+  return (
+    <>
+      {/* ─── Ring ─── */}
+      <section ref={arenaRef} aria-label="Karşılaşma" className="scene-dark relative h-[30rem] overflow-hidden rounded-2xl bg-ocean-deep shadow-card sm:h-[40rem]">
+        <Corner character={left} side="left" winner={winner} score={l?.overall} onChange={() => setPicking('left')} />
+        <Corner character={right} side="right" winner={winner} score={r?.overall} onChange={() => setPicking('right')} />
+        <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          <polygon points="57.4,0 58.6,0 42.6,100 41.4,100" fill="rgb(var(--gold))" />
+        </svg>
+        <p aria-hidden className="absolute left-1/2 top-[42%] z-10 -translate-x-1/2 -translate-y-1/2 -skew-x-[8deg] bg-gold px-3 py-1 text-4xl font-extrabold leading-none tracking-tighter text-ocean-deep sm:px-5 sm:py-2 sm:text-7xl">VS</p>
+      </section>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+        <p role="status" className="text-xl font-extrabold text-pirate-text sm:text-2xl">{verdict}</p>
+        <div className="flex gap-2">
+          <button type="button" onClick={swap} className="btn-ghost gap-2"><ArrowLeftRight aria-hidden className="h-4 w-4" />Yer değiştir</button>
+          <button type="button" onClick={shuffle} className="btn-gold gap-2"><Shuffle aria-hidden className="h-4 w-4" />Rastgele</button>
+        </div>
+      </div>
+
+      {/* ─── Ortadan iki yana çubuklar ─── */}
+      <section aria-label="Özellik karşılaştırması" className="mt-10">
+        <div className="mb-2 flex justify-between gap-4 text-base font-extrabold sm:text-lg">
+          <p className="text-luffy">{shortName(left)}</p>
+          <p className="text-right text-sea">{shortName(right)}</p>
+        </div>
+        <ul>
+          {rows.map((row) => {
+            const w = compare(row.left, row.right)
+            const bar = 'block h-full transition-transform duration-700 ease-out motion-reduce:transition-none'
+            return (
+              <li key={row.label} className="border-t border-pirate-border py-4">
+                <p className="grid grid-cols-[1fr_auto_1fr] items-baseline gap-2">
+                  <span className={cn('font-mono text-sm tabular-nums sm:text-lg', w === 'left' ? 'font-bold text-luffy' : 'text-pirate-muted')}>{row.leftText}</span>
+                  <span className="text-sm font-semibold text-pirate-text sm:text-base">{row.label}</span>
+                  <span className={cn('text-right font-mono text-sm tabular-nums sm:text-lg', w === 'right' ? 'font-bold text-sea' : 'text-pirate-muted')}>{row.rightText}</span>
+                </p>
+                <span aria-hidden className="mt-2 grid h-3 grid-cols-2 gap-1">
+                  <span className="overflow-hidden rounded-l-full bg-ink/10">
+                    <span className={cn(bar, 'origin-right rounded-l-full bg-luffy', w === 'right' && 'opacity-45')} style={{ transform: `scaleX(${row.max ? row.left / row.max : 0})` }} />
+                  </span>
+                  <span className="overflow-hidden rounded-r-full bg-ink/10">
+                    <span className={cn(bar, 'origin-left rounded-r-full bg-sea', w === 'left' && 'opacity-45')} style={{ transform: `scaleX(${row.max ? row.right / row.max : 0})` }} />
+                  </span>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+        {!(l && r) && <p className="border-t border-pirate-border pt-4 text-sm text-pirate-muted">Bu ikiliden en az birinin güç puanı henüz yok, bu yüzden yalnız ödül ve teknik sayısı karşılaştırıldı.</p>}
+      </section>
+
+      {/* ─── Hazır eşleşmeler ─── */}
+      <section className="mt-14 sm:mt-20">
+        <h2 className="mb-5 text-2xl font-extrabold text-pirate-text sm:text-3xl">Merak Edilen Eşleşmeler</h2>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          {MATCHUPS.map(([a, b]) => {
+            const active = left.slug === a && right.slug === b
+            return (
+              <button
+                key={`${a}-${b}`}
+                type="button"
+                aria-pressed={active}
+                onClick={() => { setPair(a, b); arenaRef.current?.scrollIntoView({ block: 'center' }) }}
+                className="scene-dark group relative h-32 overflow-hidden rounded-xl bg-ocean-deep text-left shadow-card sm:h-40"
+              >
+                <span aria-hidden className="absolute inset-y-0 left-0 right-[42%] [clip-path:polygon(0_0,100%_0,72.4%_100%,0_100%)]"><Image src={getCharacterThumb(a)} alt="" fill sizes="192px" className="object-cover object-top" /></span>
+                <span aria-hidden className="absolute inset-y-0 left-[42%] right-0 [clip-path:polygon(27.6%_0,100%_0,100%_100%,0_100%)]"><Image src={getCharacterThumb(b)} alt="" fill sizes="192px" className="object-cover object-top" /></span>
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-ocean-deep via-ocean-deep/30 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 flex justify-between gap-2 p-3 text-sm font-extrabold leading-tight text-pirate-text sm:p-4 sm:text-base">
+                  <span>{shortName(find(a)).split(' ').pop()}</span>
+                  <span className="text-right">{shortName(find(b)).split(' ').pop()}</span>
+                </span>
+                <span aria-hidden className={cn('absolute inset-0 rounded-[inherit] ring-inset', active ? 'ring-[3px] ring-gold' : 'ring-1 ring-ink/10 group-hover:ring-2 group-hover:ring-gold/70')} />
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      {picking && (
+        <CharacterPicker
+          title={picking === 'left' ? 'Sol köşeyi seç' : 'Sağ köşeyi seç'}
+          disabledSlug={picking === 'left' ? right.slug : left.slug}
+          onSelect={(c) => { if (picking === 'left') setLeft(c); else setRight(c); setPicking(null) }}
+          onClose={() => setPicking(null)}
+        />
+      )}
+    </>
+  )
+}
