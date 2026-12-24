@@ -1,5 +1,5 @@
 ---
-description: BOUNTIES listesine yeni karakter ekle + tier doğrula
+description: BOUNTIES listesine yeni karakter ekle + sıra doğrula
 argument-hint: <slug> <amount>
 ---
 
@@ -11,11 +11,7 @@ Bounty eklenecek. Slug: `$1`, Miktar: `$2`.
 
 2. **Miktar formatla**: `$2` sayı veya string olabilir. Virgüllü string formatına çevir (ör: `3000000000` → `'3,000,000,000'`).
 
-3. **Tier hesapla** (`app/bounties/page.tsx` TIERS):
-   - ≥ 3,000,000,000 → **Emperor** (İmparator Seviyesi)
-   - ≥ 1,000,000,000 → **Commander** (Komutan Seviyesi)
-   - ≥ 300,000,000 → **Supernova**
-   - < 300,000,000 → **Rookie**
+3. **Sıra**: liste ödüle göre azalan, kademe yok.
 
 4. **Entry ekle** (`lib/constants/bounties.ts` → `BOUNTIES`):
    - Doğru sıra önemli: bounty'ye göre azalan (descending) sıralama. Eklediğin entry listede uygun yere gitmeli.
@@ -34,7 +30,7 @@ Bounty eklenecek. Slug: `$1`, Miktar: `$2`.
 
 6. **Doğrulama**:
    - `npm run typecheck`
-   - `/bounties` sayfasını açıp entry'nin doğru tier'a düştüğünü gör (podium için top 3, sonrası tier'larda listeleniyor)
+   - `/bounties` sayfasını açıp entry'nin doğru sırada durduğunu gör
 
 ## Örnek
 
@@ -42,11 +38,9 @@ Bounty eklenecek. Slug: `$1`, Miktar: `$2`.
 /add-bounty luffy 3000000000
 ```
 → `{ name: 'Monkey D. Luffy', bounty: '3,000,000,000', crew: 'Hasır Şapka', slug: 'luffy', epithet: 'Hasır Şapka' }`
-→ Emperor tier'a düşer.
 
 ## Önemli Notlar
 
-- BOUNTIES listesi azalan sıralı olmalı. Sıralama bozulursa `/bounties` podium ve tier listeleri yanlış sıralanır.
+- BOUNTIES listesi azalan sıralı olmalı. Sıralama bozulursa `/bounties` listesi yanlış sıralanır.
 - `crew` label'ı okunabilir Türkçe olmalı. Bu alan sadece UI'da gösterilir, filter değişkeni değil.
-- Podium (top 3) `isFiltered === false` iken görünür.
-- Tier eşikleri `app/bounties/page.tsx` → `TIERS` (`minBounty`); ayrı bir ek bounty listesi yok, tek kaynak BOUNTIES.
+- Tek kaynak BOUNTIES.

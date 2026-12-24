@@ -15,9 +15,6 @@ import {
   Clock,
   Anchor,
   BookOpen,
-  CornerDownLeft,
-  ArrowUp,
-  ArrowDown,
   Swords,
   Zap,
   Award,
@@ -26,7 +23,7 @@ import {
 import { CHARACTERS } from '@/lib/constants/characters'
 import { ARCS } from '@/lib/constants/arcs'
 import { DEVIL_FRUITS } from '@/lib/constants/devil-fruits'
-import { getArcImage, getCharacterThumb } from '@/lib/constants/images'
+import { getArcThumb, getCharacterThumb } from '@/lib/constants/images'
 import { getSagaName } from '@/lib/constants/sagas'
 import { SITE_STATS } from '@/lib/constants/stats'
 import { normalizeSearch } from '@/lib/utils'
@@ -70,13 +67,6 @@ const KIND_LABELS: Record<ResultKind, string> = {
   page: 'Sayfa',
 }
 
-const KIND_COLORS: Record<ResultKind, string> = {
-  character: 'text-sea-light',
-  arc: 'text-gold',
-  fruit: 'text-fruit',
-  page: 'text-pirate-muted',
-}
-
 /* Grup başlıklarının sabit sırası — sonuçlar hangi sırada gelirse gelsin
    paletin dikey düzeni değişmez, göz kas hafızası korunur. */
 const KIND_ORDER: readonly ResultKind[] = ['page', 'character', 'arc', 'fruit'] as const
@@ -102,7 +92,7 @@ const ALL_RESULTS: Result[] = [
     label: a.name,
     sublabel: `${a.episodeCount} bölüm, ${getSagaName(a.saga)} Saga`,
     href: `/arcs/${a.slug}`,
-    image: getArcImage(a.slug),
+    image: getArcThumb(a.slug),
     icon: Compass,
   })),
   ...DEVIL_FRUITS.map((f) => ({
@@ -270,10 +260,10 @@ export default function CommandPalette() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="border border-pirate-border/40 bg-ocean-elevated shadow-2xl pointer-events-auto flex max-h-[85vh] w-full flex-col overflow-hidden rounded-2xl sm:max-w-2xl"
+            className="bg-ocean-surface shadow-float pointer-events-auto flex max-h-[85vh] w-full flex-col overflow-hidden rounded-3xl sm:max-w-xl"
           >
-            <div className="flex items-center gap-3 border-b border-pirate-border/20 px-4 py-3.5 sm:px-5 sm:py-4">
-              <Search className="h-4 w-4 flex-shrink-0 text-gold/70 sm:h-5 sm:w-5" />
+            <div className="flex items-center gap-3 border-b border-ink/10 px-4 py-3.5 sm:px-5 sm:py-4">
+              <Search className="h-4 w-4 flex-shrink-0 text-pirate-muted sm:h-5 sm:w-5" />
               <input
                 ref={inputRef}
                 type="text"
@@ -294,17 +284,16 @@ export default function CommandPalette() {
                   <path d="M18 6L6 18M6 6l12 12" />
                 </svg>
               </button>
-              <kbd className="hidden items-center gap-1 rounded border border-pirate-border/40 bg-ocean-surface/60 px-2 py-0.5 font-mono text-xs font-bold text-pirate-muted sm:inline-flex">
-                ESC
+              <kbd className="hidden rounded-md bg-ink/10 px-2 py-0.5 text-xs font-medium text-pirate-muted sm:block">
+                Esc
               </kbd>
             </div>
 
             <div ref={listRef} className="flex-1 overflow-y-auto scrollbar-thin">
               {results.length === 0 ? (
                 <div className="px-5 py-10 text-center">
-                  <Search className="mx-auto mb-3 h-10 w-10 text-pirate-muted" />
                   <p className="text-sm text-pirate-muted">
-                    &ldquo;<span className="text-gold">{query}</span>&rdquo; için sonuç yok
+                    &ldquo;{query}&rdquo; için sonuç yok
                   </p>
                   <p className="mt-1 text-xs text-pirate-muted">
                     Farklı bir terim dene
@@ -314,10 +303,7 @@ export default function CommandPalette() {
                 <div className="p-2">
                   {groups.map((group) => (
                     <div key={group.kind} className="mb-1 last:mb-0">
-                      <p className="eyebrow px-3 pb-1.5 pt-2 text-pirate-muted">
-                        {KIND_LABELS[group.kind]}
-                        <span className="ml-2 text-pirate-muted">{group.items.length}</span>
-                      </p>
+                      <p className="px-3 pb-1 pt-3 text-sm text-pirate-muted">{KIND_LABELS[group.kind]}</p>
                       {group.items.map(({ result: r, index: i }) => {
                         const Icon = r.icon
                         const isActive = i === active
@@ -328,24 +314,22 @@ export default function CommandPalette() {
                             onMouseEnter={() => setActive(i)}
                             onClick={() => go(r.href)}
                             className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
-                              isActive
-                                ? 'bg-gold/[0.1]'
-                                : ''
+                              isActive ? 'bg-ink/[0.08]' : ''
                             }`}
                           >
                             <div
                               className={`relative flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl ${
-                                isActive ? 'bg-gold/10' : 'bg-ocean-surface/60'
+                                r.image ? '' : 'bg-ink/[0.06]'
                               }`}
                             >
                               {r.image
                                 ? <Image src={r.image} alt="" fill sizes="44px" className="object-cover object-top" />
-                                : <Icon className={`h-5 w-5 ${isActive ? 'text-gold' : KIND_COLORS[r.kind]}`} />}
+                                : <Icon className={`h-5 w-5 text-pirate-muted`} />}
                             </div>
                             <div className="min-w-0 flex-1">
                               <p
                                 className={`truncate text-base font-semibold ${
-                                  isActive ? 'text-gold' : 'text-pirate-text'
+                                  'text-pirate-text'
                                 }`}
                               >
                                 {r.label}
@@ -356,17 +340,6 @@ export default function CommandPalette() {
                                 </p>
                               )}
                             </div>
-                            {/* Seçili satırın sağındaki ↵ göstergesi — Enter'ın nereye gideceğini söyler */}
-                            <span
-                              aria-hidden
-                              className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md border transition-opacity ${
-                                isActive
-                                  ? 'border-gold/25 bg-gold/10 text-gold opacity-100'
-                                  : 'border-transparent opacity-0'
-                              }`}
-                            >
-                              <CornerDownLeft className="h-3 w-3" />
-                            </span>
                           </button>
                         )
                       })}
@@ -376,24 +349,6 @@ export default function CommandPalette() {
               )}
             </div>
 
-            <div className="hidden items-center justify-between border-t border-pirate-border/20 px-5 sm:flex py-2.5 text-xs text-pirate-muted">
-              <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1">
-                  <kbd className="rounded border border-pirate-border/40 bg-ocean-surface/60 px-1.5 py-0.5 font-mono font-semibold">
-                    <ArrowUp className="inline h-2.5 w-2.5" />
-                    <ArrowDown className="inline h-2.5 w-2.5" />
-                  </kbd>
-                  Gezin
-                </span>
-                <span className="flex items-center gap-1">
-                  <kbd className="rounded border border-pirate-border/40 bg-ocean-surface/60 px-1.5 py-0.5 font-mono font-semibold">
-                    <CornerDownLeft className="inline h-2.5 w-2.5" />
-                  </kbd>
-                  Git
-                </span>
-              </div>
-              <span>{results.length} sonuç</span>
-            </div>
           </motion.div>
           </div>
         </>

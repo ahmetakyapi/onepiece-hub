@@ -41,7 +41,6 @@ export default async function WatchPage({ params }: Props) {
   const prevEpisode = episodeIndex > 0 ? arc.episodes[episodeIndex - 1] : null
   const nextEpisode = episodeIndex < arc.episodes.length - 1 ? arc.episodes[episodeIndex + 1] : null
 
-  const prevArc = arcIndex > 0 ? ARCS[arcIndex - 1] : null
   const nextArc = arcIndex < ARCS.length - 1 ? ARCS[arcIndex + 1] : null
 
   return (
@@ -50,7 +49,6 @@ export default async function WatchPage({ params }: Props) {
       episode={episode}
       prevEpisode={prevEpisode}
       nextEpisode={nextEpisode}
-      prevArc={prevArc ? { name: prevArc.name, slug: prevArc.slug } : null}
       nextArc={nextArc ? { name: nextArc.name, slug: nextArc.slug, firstEpisodeSlug: nextArc.episodes[0]?.slug } : null}
     />
   )

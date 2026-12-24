@@ -15,15 +15,12 @@ export const EASE_CURTAIN = [0.76, 0, 0.24, 1] as const
 export const EASE_REVEAL = [0.16, 1, 0.3, 1] as const
 
 /* ── Olay adları ─────────────────────────────────────────────────────── */
-export const INTRO_DONE_EVENT = 'onepiece:intro-done'
 /** `window.dispatchEvent(new CustomEvent(CURTAIN_NAVIGATE_EVENT, { detail: href }))`
  *  — programatik gezinmeyi (router.push yerine) perdeyle yapmak için. */
 export const CURTAIN_NAVIGATE_EVENT = 'onepiece:curtain-navigate'
 
 /* ── Açılış sekansı durumu ───────────────────────────────────────────────
-   Hero animasyonları preloader'ın ARKASINDA oynayıp bitmesin diye,
-   bekleyen bileşenler `useIntroReady()` (hooks/useIntroReady.ts) ile buraya
-   abone olur. */
+   Yumuşak kaydırma açılış bitmeden kurulmaz (`SmoothScroll`). */
 let introDone: boolean | null = null
 const listeners = new Set<() => void>()
 
@@ -40,7 +37,6 @@ export function markIntroDone() {
   if (introDone === true) return
   introDone = true
   listeners.forEach((fn) => fn())
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event(INTRO_DONE_EVENT))
 }
 
 export function subscribeIntro(fn: () => void) {
@@ -61,7 +57,7 @@ const STATIC_LABELS: Record<string, string> = {
   '/achievements': 'Başarımlar',
   '/about': 'Hakkında',
   '/wanted-poster': 'Wanted Poster',
-  '/power-ranking': 'Güç Sıralaması',
+  '/power-ranking': 'Güç Analizi',
   ...Object.fromEntries(MAIN_LINKS.map((l) => [l.href, l.label])),
   ...Object.fromEntries(WIKI_LINKS.map((l) => [l.href, l.label])),
 }

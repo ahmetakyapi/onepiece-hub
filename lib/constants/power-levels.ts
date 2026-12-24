@@ -16,13 +16,13 @@ export interface PowerStats {
   }
 }
 
-export const STAT_LABELS: Record<string, { label: string; color: string }> = {
-  strength: { label: 'Güç', color: 'rgb(var(--luffy))' },
-  speed: { label: 'Hız', color: 'rgb(var(--sea))' },
-  haki: { label: 'Haki', color: 'rgb(var(--fruit-strong))' },
-  devilFruit: { label: 'Şeytan Meyvesi', color: 'rgb(var(--gold))' },
-  intelligence: { label: 'Zeka', color: 'rgb(var(--haki))' },
-  endurance: { label: 'Dayanıklılık', color: 'rgb(var(--stat-endurance))' },
+export const STAT_LABELS: Record<string, { label: string }> = {
+  strength: { label: 'Güç' },
+  speed: { label: 'Hız' },
+  haki: { label: 'Haki' },
+  devilFruit: { label: 'Şeytan Meyvesi' },
+  intelligence: { label: 'Zeka' },
+  endurance: { label: 'Dayanıklılık' },
 }
 
 export const POWER_LEVELS: PowerStats[] = [

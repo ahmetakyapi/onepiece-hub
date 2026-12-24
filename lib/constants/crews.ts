@@ -41,8 +41,6 @@ export const CREWS: Crew[] = [
       'Hasır Şapka Büyük Filosu\'nun kurulması (5.640+ üye)',
     ],
     jollyRoger: 'Hasır şapka takan kafatası',
-    color: 'text-gold',
-    bg: 'bg-gold/10',
   },
   {
     name: 'Kızıl Saçlı Korsanları',
@@ -66,8 +64,6 @@ export const CREWS: Crew[] = [
       'En dengeli Yonko mürettebatı olma',
     ],
     jollyRoger: 'İki kılıçlı kafatası',
-    color: 'text-luffy',
-    bg: 'bg-luffy/10',
   },
   {
     name: 'Beyaz Sakal Korsanları',
@@ -96,8 +92,6 @@ export const CREWS: Crew[] = [
       'Marineford\'u yerle bir etme (son savaş)',
     ],
     jollyRoger: 'Hilal bıyıklı kafatası üzerinde haç işareti',
-    color: 'text-pirate-text',
-    bg: 'bg-pirate-text/10',
   },
   {
     name: 'Blackbeard Korsanları',
@@ -125,8 +119,6 @@ export const CREWS: Crew[] = [
       'Impel Down Level 6 mahkumlarını serbest bırakma',
     ],
     jollyRoger: 'Üç kafataslı korsan bayrağı',
-    color: 'text-fruit',
-    bg: 'bg-fruit-strong/10',
   },
   {
     name: 'Big Mom Korsanları',
@@ -153,8 +145,6 @@ export const CREWS: Crew[] = [
       'Road Poneglyph\'lerden birine sahip olma',
     ],
     jollyRoger: 'Şapkalı kafatası, çapraz kemikler yerine lolipop',
-    color: 'text-accent-pink',
-    bg: 'bg-accent-pink/10',
   },
   {
     name: 'Beast Korsanları',
@@ -180,8 +170,6 @@ export const CREWS: Crew[] = [
       'Dünyanın en büyük savaş gücünü oluşturma',
     ],
     jollyRoger: 'Boynuzlu kafatası, çapraz kemikler',
-    color: 'text-accent-emerald',
-    bg: 'bg-accent-emerald/10',
   },
   {
     name: 'Roger Korsanları',
@@ -208,8 +196,6 @@ export const CREWS: Crew[] = [
       'Büyük Korsan Çağı\'nı başlatma (Roger\'ın idamı)',
     ],
     jollyRoger: 'Bıyıklı kafatası',
-    color: 'text-gold-bright',
-    bg: 'bg-gold-bright/10',
   },
   {
     name: 'Deniz Kuvvetleri',
@@ -234,8 +220,6 @@ export const CREWS: Crew[] = [
       'Büyük Korsan Çağı boyunca düzeni koruma girişimi',
       'SSG (Özel Bilim Grubu) ile Shichibukai\'yi değiştirme',
     ],
-    color: 'text-sea',
-    bg: 'bg-sea/10',
   },
   {
     name: 'Devrimci Ordu',
@@ -258,8 +242,6 @@ export const CREWS: Crew[] = [
       'Reverie\'de Celestial Dragon\'lara operasyon',
       'Kuma\'nın kurtarılması',
     ],
-    color: 'text-accent-lime',
-    bg: 'bg-accent-lime/10',
   },
   {
     name: 'Shichibukai (Yedi Savaş Lordu)',
@@ -285,8 +267,6 @@ export const CREWS: Crew[] = [
       'Dünya dengesinin üç sütunundan biri olma',
       'Marineford Savaşı\'nda kritik rol',
     ],
-    color: 'text-accent-amber',
-    bg: 'bg-accent-amber/10',
   },
   {
     name: 'Cross Guild',
@@ -307,8 +287,6 @@ export const CREWS: Crew[] = [
       'Deniz Kuvvetleri\'ne ödül koyan ilk organizasyon',
       'Buggy\'nin Yonko ilan edilmesine yol açma',
     ],
-    color: 'text-gold',
-    bg: 'bg-gold/10',
   },
   {
     name: 'CP0 / CP9',
@@ -329,8 +307,6 @@ export const CREWS: Crew[] = [
       'Rokushiki savaş tekniklerinin ustası',
       'Dünya Hükümeti\'nin en gizli operasyonları',
     ],
-    color: 'text-accent-silver',
-    bg: 'bg-accent-silver/10',
   },
 ]
 

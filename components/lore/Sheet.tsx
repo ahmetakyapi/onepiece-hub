@@ -41,7 +41,7 @@ export default function Sheet({
         const target = e.target as HTMLElement
         if (target === e.currentTarget || target.closest('a')) onClose()
       }}
-      className="m-auto max-h-[90dvh] w-[min(56rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-3xl bg-ocean-surface p-0 text-pirate-text shadow-card backdrop:bg-black/75"
+      className="m-auto max-h-[90dvh] w-[min(48rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-2xl bg-ocean-surface p-0 text-pirate-text backdrop:bg-black/70"
     >
       <div className="relative">
         <div className="pointer-events-none sticky top-0 z-20 flex h-0 justify-end">
@@ -49,7 +49,7 @@ export default function Sheet({
             type="button"
             onClick={onClose}
             aria-label="Kapat"
-            className="scene-dark pointer-events-auto mr-3 mt-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ocean-deep transition-colors hover:bg-ocean-elevated"
+            className="pointer-events-auto mr-3 mt-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ocean-surface text-pirate-muted transition-colors duration-150 hover:bg-ocean-elevated hover:text-pirate-text"
           >
             <X className="h-5 w-5" />
           </button>

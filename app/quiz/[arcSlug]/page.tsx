@@ -8,7 +8,7 @@ type Props = {
   params: Promise<{ arcSlug: string }>
 }
 
-/** 32 quiz de statik veri — hepsi build-time'da üretilir */
+/** 32 quiz de statik veri, hepsi build-time'da üretilir */
 export function generateStaticParams() {
   return QUIZZES.map((quiz) => ({ arcSlug: quiz.arcSlug }))
 }

@@ -1,3 +1,5 @@
+import { ChevronDown } from 'lucide-react'
+import Section from '@/components/related/Section'
 import PageHero from '@/components/wiki/PageHero'
 import { PLAYER_SOURCE } from '@/lib/player-config'
 import { SITE_STATS } from '@/lib/constants/stats'
@@ -49,49 +51,40 @@ const QUESTIONS = [
 
 export default function GuidePage() {
   return (
-    <main className="relative z-10 min-h-screen pb-20 pt-24 sm:pt-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+    <main className="page">
         <PageHero
           title="İzleme Rehberi"
-          subtitle="Nereden başlasam?"
-          description="Nerede kaldığını söyle, sana sırasıyla ne izleyeceğini gösterelim. Uzatma yok, hikâyenin kendisi var."
-          arcs={['skypiea', 'enies-lobby', 'dressrosa', 'fish-man-island', 'egghead']}
+          description="Nerede kaldığını seç, sıradakini gösterelim."
         />
 
         <RoutePlanner />
 
-        <section className="mt-16 sm:mt-24" aria-labelledby="after-title">
-          <h2 id="after-title" className="text-2xl font-extrabold text-pirate-text sm:text-4xl">Bitirince Nereden Devam?</h2>
-          <p className="mt-2 text-sm text-pirate-muted sm:text-base">Son güncelleme: {formatDate(STATUS_AS_OF)}.</p>
-          <ol className="mt-6 grid overflow-hidden rounded-2xl border border-pirate-border bg-ocean-surface sm:mt-8 md:grid-cols-3">
-            {AFTER.map((step, i) => (
-              <li
-                key={step.title}
-                className="border-pirate-border p-5 sm:p-7 [&:not(:first-child)]:border-t md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:border-t-0"
-              >
-                <h3 className="flex items-baseline gap-3 text-xl font-extrabold text-pirate-text sm:text-2xl">
-                  <span className="stat-number text-gold">{i + 1}</span>
-                  {step.title}
-                </h3>
-                <p className="mt-3 text-base font-semibold text-pirate-text">{step.where}</p>
-                <p className="mt-1.5 text-sm text-pirate-muted">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="mt-16 sm:mt-24" aria-labelledby="faq-title">
-          <h2 id="faq-title" className="mb-6 text-2xl font-extrabold text-pirate-text sm:mb-8 sm:text-4xl">Sık Sorulanlar</h2>
-          <dl className="grid gap-x-14 gap-y-8 md:grid-cols-2">
-            {QUESTIONS.map((item) => (
-              <div key={item.q}>
-                <dt className="text-lg font-bold text-pirate-text">{item.q}</dt>
-                <dd className="mt-2 text-sm text-pirate-muted sm:text-base">{item.a}</dd>
+        <Section title="Bitirince Nereden Devam?" note={`Son güncelleme: ${formatDate(STATUS_AS_OF)}.`}>
+          <dl>
+            {AFTER.map((step) => (
+              <div key={step.title} className="grid gap-1 border-t border-ink/10 py-6 lg:grid-cols-[12rem_1fr] lg:gap-12">
+                <dt className="text-lg font-semibold text-pirate-text">{step.title}</dt>
+                <dd className="max-w-2xl text-base text-pirate-muted">
+                  <span className="text-pirate-text">{step.where}.</span> {step.text}
+                </dd>
               </div>
             ))}
           </dl>
-        </section>
-      </div>
+        </Section>
+
+        <Section title="Sık Sorulanlar">
+          <div className="max-w-3xl">
+            {QUESTIONS.map((item) => (
+              <details key={item.q} className="group border-t border-ink/10">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold text-pirate-text [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <ChevronDown aria-hidden className="h-5 w-5 flex-shrink-0 text-pirate-muted transition-transform duration-200 group-open:rotate-180" />
+                </summary>
+                <p className="pb-6 text-base text-pirate-muted">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </Section>
     </main>
   )
 }

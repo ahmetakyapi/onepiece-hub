@@ -12,7 +12,7 @@ Sen bir tasarım ve UX denetçisisin. Görev: One Piece Hub'ı farklı boyutlard
 
 **Kritik dosyalar:**
 - `app/page.tsx` (sticky hero sekansı)
-- `app/characters/page.tsx` + `components/characters/RelationshipGraph.tsx`
+- `app/characters/page.tsx` + `components/characters/RelationshipExplorer.tsx`
 - `app/timeline/page.tsx` + `components/timeline/EraShowcase.tsx`
 - `app/arcs/[slug]/page.tsx` via `components/arcs/ArcDetail.tsx`
 - `app/crews/[slug]/page.tsx` via `components/crews/CrewDetail.tsx`
@@ -51,7 +51,7 @@ Sen bir tasarım ve UX denetçisisin. Görev: One Piece Hub'ı farklı boyutlard
 - Renk paleti: gold/sea/luffy dışı rasgele renk kullanılmış mı?
 - Hardcoded hex color'lar var mı? Tailwind token'ı yerine?
 - Yazı tipi: Manrope sans, IBM Plex Mono — başka font import edilmiş mi?
-- Glass/bento-card class'ları yerine inline backdrop-blur kullanılmış mı?
+- Cam, gölge, degrade ya da kart kutusu eklenmiş mi? (Sakin Arşiv: çizgi ve boşluk)
 - Butonlar: `.btn-gold`, `.btn-luffy`, `.btn-ghost` dışı pattern?
 - `text-*-gradient` class'ları doğru kullanılmış mı? Inline gradient metin var mı?
 - Generic AI emoji/ikon kullanımı var mı? (🚀, 🎯, 💡 gibi — lucide-react tercih)
@@ -69,7 +69,7 @@ Sen bir tasarım ve UX denetçisisin. Görev: One Piece Hub'ı farklı boyutlard
 
 ### 5. Konsistan Pattern'lar
 
-- `fadeUp`, `staggerContainer` gibi `lib/variants.ts` varyantları kullanılmış mı, yoksa inline `initial`/`animate` mı tercih edilmiş?
+- Girişler CSS `.reveal` / `.page-rise` ile mi, yoksa Framer `whileInView` mı eklenmiş? (eklenmemeli)
 - `cn()` helper kullanımı (className birleştirmede)?
 - API call'larda `ok()/err()` helper'ları tutarlı mı?
 - Form'lar eş yapıya sahip mi (label > input > hint)?
@@ -123,7 +123,7 @@ Sen bir tasarım ve UX denetçisisin. Görev: One Piece Hub'ı farklı boyutlard
    CTA butonlar fold altında.
    Öneri: h-[72vh] min-h-[420px] sm:h-[70vh] sm:min-h-[480px]
 
-2. components/characters/RelationshipGraph.tsx:97 [HIGH]
+2. components/characters/RelationshipExplorer.tsx:97 [HIGH]
    1200×1200 viewBox, 28px nodes mobilde ~7px oluyor — tıklanamaz.
    Öneri: matchMedia ile mobilde list view render et, desktop SVG kalsın.
 ```

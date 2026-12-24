@@ -1,16 +1,13 @@
 'use client'
 
 import { useState, useRef, useCallback } from 'react'
-import { Camera, Download, Loader2, RotateCcw, Skull } from 'lucide-react'
+import { Download, Loader2 } from 'lucide-react'
 import Image from 'next/image'
+import PageHero from '@/components/wiki/PageHero'
 import { toast } from '@/lib/toast'
 import { cn, normalizeSearch, parseBounty } from '@/lib/utils'
 import { BOUNTIES } from '@/lib/constants/bounties'
 import { getCharacterImage, getCharacterThumb } from '@/lib/constants/images'
-
-const EPITHET_SUGGESTIONS = [
-  'Denizlerin Korkusu', 'Gölge Kaptan', 'Altın Yumruk', 'Kara Kılıç', 'Demir İrade', 'Ateş Gözlü',
-]
 
 /* Hazır yüzler: fotoğraf yüklemeden de afiş dolu açılır. Ad, lakap ve ödül
    ödül sıralamasının verisinden gelir. */
@@ -26,37 +23,22 @@ const DEFAULT = CAST[0]
    biraz yukarıda kırpılır. Önizleme ve PNG aynı değeri okur. */
 const FOCUS = { character: 0.05, upload: 0.3 } as const
 
-/* Afiş paleti — KASITLI olarak sabit renk (CLAUDE.md → "Kasıtlı olarak
-   tema DIŞI"): afiş iki temada da aynı sepya. Hem önizleme hem PNG
-   çıktısı buradan okur; ikisi aynı afişi çizer.
-
-   Eskiden metin `#1a0a04` (neredeyse siyah) idi, zemin de koyu kahve,
-   "DEAD OR ALIVE", isim ve ödül zeminde kayboluyordu. Ödül
-   sıralamasındaki afişlerin dili (altın başlık, kırmızı uyarı, krem isim)
-   buraya da taşındı. */
+/* Afiş paleti KASITLI olarak sabit renk (CLAUDE.md → "Kasıtlı olarak tema
+   DIŞI"): iki temada da aynı düz kâğıt, koyu mürekkep. Önizleme ve PNG
+   buradan okur; ikisi aynı afişi çizer. */
 const POSTER = {
-  bgTop: '#2d1810',
-  bgMid: '#3d2214',
-  bgBottom: '#1a0f0a',
-  frame: '#8b6914',
-  title: '#f4b73a',
-  alert: '#ef6a52',
-  name: '#f6ead0',
-  epithet: '#e9c983',
-  bounty: '#f4b73a',
-  muted: '#c9a978',
-  photoBg: '#d4b896',
+  paper: '#e4cf9f',
+  ink: '#3a2412',
+  photoBg: '#cbb27f',
 } as const
 
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024
 
 /* Ödül kaydırıcısı LOGARİTMİK: 1M → 10B arası dört basamak. Doğrusal
-   kaydırıcıda 1B'nin altı çubuğun ilk %10'una sıkışıyor, altındaki
-   işaretler de yanlış yerde duruyordu. Değer iki anlamlı
+   kaydırıcıda 1B'nin altı çubuğun ilk %10'una sıkışıyordu. Değer iki anlamlı
    basamağa yuvarlanır (320.000.000, 1.500.000.000 gibi gerçek ödüller). */
 const LOG_MIN = 6
 const LOG_MAX = 10
-const TICKS = ['1 milyon', '100 milyon', '10 milyar']
 
 function bountyFromLog(v: number): number {
   const raw = 10 ** v
@@ -72,7 +54,7 @@ function posterFileName(name: string): string {
   return `wanted-${slug || 'poster'}.png`
 }
 
-/** Metni tuvalde `maxWidth`e sığan satırlara böler — önizlemede iki satıra
+/** Metni tuvalde `maxWidth`e sığan satırlara böler: önizlemede iki satıra
  *  inen uzun isim PNG'de tek satır olup afişin dışına taşıyordu. */
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const lines: string[] = []
@@ -112,6 +94,7 @@ export default function WantedPosterCreator() {
   const photoRef = useRef<HTMLDivElement>(null)
 
   const imageUrl = photo ?? getCharacterImage(character)
+  const berry = bounty.toLocaleString('tr-TR')
   const focus = photo ? FOCUS.upload : FOCUS.character
 
   const handleImageUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -163,33 +146,10 @@ export default function WantedPosterCreator() {
       if (!ctx) throw new Error('canvas')
       ctx.scale(scale, scale)
 
-      // Zemin + çerçeve
-      const gradient = ctx.createLinearGradient(0, 0, 0, box.height)
-      gradient.addColorStop(0, POSTER.bgTop)
-      gradient.addColorStop(0.5, POSTER.bgMid)
-      gradient.addColorStop(1, POSTER.bgBottom)
-      ctx.fillStyle = gradient
+      ctx.fillStyle = POSTER.paper
       ctx.fillRect(0, 0, box.width, box.height)
-      ctx.strokeStyle = POSTER.frame
-      ctx.lineWidth = 4
-      ctx.strokeRect(2, 2, box.width - 4, box.height - 4)
 
-      // Köşe süsleri (önizlemedeki 16px'lik L'ler)
-      ctx.strokeStyle = `${POSTER.frame}66`
-      ctx.lineWidth = 2
-      const c = 16
-      const o = 9
-      for (const [x, y, dx, dy] of [
-        [o, o, 1, 1], [box.width - o, o, -1, 1], [o, box.height - o, 1, -1], [box.width - o, box.height - o, -1, -1],
-      ]) {
-        ctx.beginPath()
-        ctx.moveTo(x, y + dy * c)
-        ctx.lineTo(x, y)
-        ctx.lineTo(x + dx * c, y)
-        ctx.stroke()
-      }
-
-      // Fotoğraf — önizlemedeki gibi `object-cover`
+      // Fotoğraf: önizlemedeki gibi `object-cover`
       const photoEl = photoRef.current
       if (photoEl) {
         const r = photoEl.getBoundingClientRect()
@@ -204,12 +164,9 @@ export default function WantedPosterCreator() {
         const sx = (img.naturalWidth - sw) / 2
         const sy = (img.naturalHeight - sh) * focus
         ctx.drawImage(img, sx, sy, sw, sh, x, y, r.width, r.height)
-        ctx.strokeStyle = 'rgba(26, 10, 4, 0.35)'
-        ctx.lineWidth = 2
-        ctx.strokeRect(x + 1, y + 1, r.width - 2, r.height - 2)
       }
 
-      // Metinler — `data-poster-text` taşıyan her öğe kendi yerine
+      // Metinler: `data-poster-text` taşıyan her öğe kendi yerine
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       poster.querySelectorAll<HTMLElement>('[data-poster-text]').forEach((el) => {
@@ -248,23 +205,6 @@ export default function WantedPosterCreator() {
         lines.forEach((line, i) => ctx.fillText(line, cx, top + i * lineHeight))
       })
 
-      // Ayırıcı çizgiler
-      poster.querySelectorAll<HTMLElement>('[data-poster-rule]').forEach((el) => {
-        const r = el.getBoundingClientRect()
-        ctx.fillStyle = getComputedStyle(el).backgroundColor
-        ctx.fillRect(r.left - box.left, r.top - box.top, r.width, Math.max(1, r.height))
-      })
-
-      // İkonlar (kurukafa)
-      for (const svg of Array.from(poster.querySelectorAll<SVGSVGElement>('svg[data-poster-icon]'))) {
-        const r = svg.getBoundingClientRect()
-        const markup = new XMLSerializer()
-          .serializeToString(svg)
-          .replace(/currentColor/g, getComputedStyle(svg).color)
-        const icon = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`)
-        ctx.drawImage(icon, r.left - box.left, r.top - box.top, r.width, r.height)
-      }
-
       const link = document.createElement('a')
       link.download = posterFileName(name)
       link.href = canvas.toDataURL('image/png')
@@ -287,228 +227,96 @@ export default function WantedPosterCreator() {
   }
 
   const input =
-    'h-12 w-full rounded-xl border border-pirate-dim/60 bg-ocean-surface px-4 text-base text-pirate-text placeholder:text-pirate-muted/70 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25'
+    'mt-2 h-12 w-full rounded-full bg-ocean-surface px-5 text-base text-pirate-text placeholder:text-pirate-muted focus:outline-none focus:ring-2 focus:ring-gold/60'
 
   return (
-    <main className="relative z-10 min-h-screen pb-20 pt-24 sm:pt-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
-          {/* Önizleme: telefonda da ilk sırada, masaüstünde solda sabit */}
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <div className="scene-dark relative flex justify-center overflow-hidden rounded-3xl bg-ocean-elevated px-4 py-6 sm:py-10">
-              <div
-                ref={posterRef}
-                role="img"
-                aria-label={`Aranıyor afişi: ${name || 'isimsiz'}${epithet ? `, "${epithet}"` : ''}, ${bounty.toLocaleString('tr-TR')} Berry`}
-                className="relative w-full max-w-[16.5rem] overflow-hidden rounded-lg border-4 p-4 sm:max-w-[25rem] sm:p-6"
-                style={{
-                  borderColor: POSTER.frame,
-                  background: `linear-gradient(180deg, ${POSTER.bgTop} 0%, ${POSTER.bgMid} 50%, ${POSTER.bgBottom} 100%)`,
-                  boxShadow: '0 24px 60px rgba(0,0,0,0.55)',
-                }}
-              >
-                {['left-2 top-2 border-l-2 border-t-2', 'right-2 top-2 border-r-2 border-t-2', 'bottom-2 left-2 border-b-2 border-l-2', 'bottom-2 right-2 border-b-2 border-r-2'].map((pos) => (
-                  <div key={pos} className={`absolute h-4 w-4 ${pos}`} style={{ borderColor: `${POSTER.frame}66` }} />
-                ))}
+    <main className="page">
+      <PageHero title="Ödül Afişini Hazırla" description="Bir yüz seç ya da fotoğrafını koy, ödülü sen belirle." />
 
-                <h2
-                  data-poster-text
-                  className="mb-3 text-center text-4xl font-extrabold leading-none tracking-[0.12em] sm:mb-4 sm:text-6xl"
-                  style={{ color: POSTER.title, fontFamily: 'Georgia, serif' }}
-                >
-                  WANTED
-                </h2>
-
-                <div
-                  ref={photoRef}
-                  className="relative mx-auto mb-3 aspect-square w-full overflow-hidden rounded border-2 sm:mb-4 sm:aspect-[9/10]"
-                  style={{ background: POSTER.photoBg, borderColor: 'rgba(26, 10, 4, 0.35)' }}
-                >
-                  <Image
-                    src={imageUrl}
-                    alt=""
-                    fill
-                    priority
-                    unoptimized
-                    className="object-cover"
-                    style={{ objectPosition: `50% ${focus * 100}%` }}
-                    sizes="22rem"
-                  />
-                </div>
-
-                <p data-poster-text className="mb-1.5 text-center text-sm font-bold tracking-[0.2em] sm:text-base" style={{ color: POSTER.alert }}>
-                  DEAD OR ALIVE
-                </p>
-
-                {/* Ad yazıldığı gibi: büyük harfe çevirmek yabancı adlarda
-                    Türkçe kuralla "NİCO ROBİN" üretiyordu. */}
-                <h3
-                  data-poster-text
-                  className="mb-1 text-center text-2xl font-extrabold tracking-wide sm:text-3xl"
-                  style={{ color: name ? POSTER.name : `${POSTER.name}99`, fontFamily: 'Georgia, serif' }}
-                >
-                  {name || 'İsmini Yaz'}
-                </h3>
-
-                {epithet && (
-                  <p data-poster-text className="mb-2 text-center text-sm italic sm:text-base" style={{ color: POSTER.epithet }}>
-                    &quot;{epithet}&quot;
-                  </p>
-                )}
-
-                <div data-poster-rule className="mx-auto mb-2.5 mt-1 h-px w-1/2" style={{ background: `${POSTER.title}40` }} />
-
-                <div className="flex items-center justify-center gap-2">
-                  <Skull data-poster-icon className="h-5 w-5 flex-shrink-0" style={{ color: POSTER.bounty }} aria-hidden />
-                  <p
-                    data-poster-text
-                    className="text-center text-xl font-extrabold tracking-wide sm:text-3xl"
-                    style={{ color: POSTER.bounty, fontFamily: 'Georgia, serif' }}
-                  >
-                    {bounty.toLocaleString('tr-TR')}
-                  </p>
-                </div>
-                <div className="mt-2 flex items-center justify-between">
-                  <p data-poster-text className="text-xs font-semibold tracking-[0.15em] sm:text-sm" style={{ color: POSTER.muted }}>
-                    BERRY
-                  </p>
-                  <p data-poster-text className="text-xs font-semibold tracking-[0.15em] sm:text-sm" style={{ color: POSTER.muted }}>
-                    MARINE
-                  </p>
-                </div>
-              </div>
+      <div className="grid gap-10 md:grid-cols-2 md:gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
+        {/* Önizleme: telefonda da ilk sırada */}
+        <div className="mx-auto w-full max-w-[18rem] md:sticky md:top-24 md:mx-0 md:max-w-[27rem] md:self-start">
+          <div
+            ref={posterRef}
+            role="img"
+            aria-label={`Aranıyor afişi: ${name || 'isimsiz'}${epithet ? `, "${epithet}"` : ''}, ${berry} Berry`}
+            className="rounded-sm p-5 text-center sm:p-7"
+            style={{ background: POSTER.paper, color: POSTER.ink }}
+          >
+            <h2 data-poster-text className="text-[2.75rem] font-extrabold leading-none tracking-[0.06em] md:text-6xl md:leading-none">WANTED</h2>
+            <div ref={photoRef} className="relative mt-4 aspect-square overflow-hidden" style={{ background: POSTER.photoBg }}>
+              <Image src={imageUrl} alt="" fill priority unoptimized className="object-cover" style={{ objectPosition: `50% ${focus * 100}%` }} sizes="25rem" />
             </div>
+            <p data-poster-text className="mt-4 text-sm font-bold tracking-[0.16em] md:text-lg">DEAD OR ALIVE</p>
+            {/* Ad yazıldığı gibi: büyük harfe çevirmek yabancı adlarda Türkçe
+                kuralla "NİCO ROBİN" üretiyordu. */}
+            <h3 data-poster-text className="mt-2 text-2xl font-bold md:text-[2rem] md:leading-tight">{name || 'İsmini Yaz'}</h3>
+            {epithet && <p data-poster-text className="text-sm font-medium md:text-base">{epithet}</p>}
+            <p data-poster-text className="mt-3 text-xl font-bold tabular-nums md:text-[1.75rem]">{berry} Berry</p>
           </div>
+        </div>
 
-          <div className="min-w-0 space-y-6 sm:space-y-7">
-            <header>
-              <h1 className="text-3xl font-extrabold text-pirate-text sm:text-5xl">Kendi Ödül Afişin</h1>
-              <p className="mt-2.5 text-base text-pirate-muted">Bir yüz seç ya da kendi fotoğrafını koy, ödülü sen belirle.</p>
-            </header>
-
-            <div>
-              <div className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0" role="group" aria-label="Hazır karakterler">
-                {CAST.map((c) => {
-                  const active = !photo && character === c.slug
-                  return (
-                    <button
-                      key={c.slug}
-                      type="button"
-                      onClick={() => pickCharacter(c)}
-                      aria-pressed={active}
-                      aria-label={c.name}
-                      className={cn(
-                        'relative h-20 w-16 flex-shrink-0 overflow-hidden rounded-xl bg-ocean-elevated transition-opacity sm:h-24 sm:w-auto',
-                        !active && 'opacity-75 hover:opacity-100',
-                      )}
-                    >
-                      <Image src={getCharacterThumb(c.slug)} alt="" fill loading="eager" className="object-cover object-[50%_5%]" sizes="96px" />
-                      {active && <span className="absolute inset-0 rounded-xl ring-[3px] ring-inset ring-gold" />}
-                    </button>
-                  )
-                })}
-              </div>
-              <button type="button" onClick={() => fileInputRef.current?.click()} className="btn-ghost mt-3 min-h-12 w-full">
-                <Camera className="h-5 w-5" />
-                {photo ? 'Başka Fotoğraf Seç' : 'Kendi Fotoğrafını Yükle'}
-              </button>
-              <p className="mt-2 text-sm text-pirate-muted">Fotoğrafın tarayıcından çıkmaz. En fazla 8 MB.</p>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="hidden"
-                aria-label="Afiş fotoğrafı seç"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <div>
-                <label htmlFor="poster-name" className="mb-1.5 block text-sm font-semibold text-pirate-text">İsim</label>
-                <input
-                  id="poster-name"
-                  ref={nameInputRef}
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Adın"
-                  maxLength={30}
-                  autoComplete="off"
-                  className={input}
-                />
-              </div>
-              <div>
-                <label htmlFor="poster-epithet" className="mb-1.5 block text-sm font-semibold text-pirate-text">Lakap</label>
-                <input
-                  id="poster-epithet"
-                  type="text"
-                  value={epithet}
-                  onChange={(e) => setEpithet(e.target.value)}
-                  placeholder="Hasır Şapka"
-                  maxLength={30}
-                  autoComplete="off"
-                  className={input}
-                />
-              </div>
-              <div
-                className="col-span-2 -mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-                role="group"
-                aria-label="Lakap önerileri"
-              >
-                {EPITHET_SUGGESTIONS.map((s) => (
+        <div className="min-w-0 space-y-8">
+          <div>
+            <div role="group" aria-label="Hazır karakterler" className="grid grid-cols-5 gap-2 sm:gap-3">
+              {CAST.map((c) => {
+                const active = !photo && character === c.slug
+                return (
                   <button
-                    key={s}
+                    key={c.slug}
                     type="button"
-                    onClick={() => setEpithet(s)}
-                    aria-pressed={epithet === s}
-                    className={cn(
-                      'min-h-10 flex-shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors',
-                      epithet === s
-                        ? 'border-pirate-text bg-pirate-text text-ocean-deep'
-                        : 'border-pirate-border bg-ocean-surface text-pirate-muted hover:border-pirate-muted hover:text-pirate-text',
-                    )}
+                    onClick={() => pickCharacter(c)}
+                    aria-pressed={active}
+                    aria-label={c.name}
+                    className={cn('rounded-[1.25rem]', active && 'ring-2 ring-pirate-text')}
                   >
-                    {s}
+                    <span className="still block aspect-square">
+                      <Image src={getCharacterThumb(c.slug)} alt="" fill className="object-top" sizes="120px" />
+                    </span>
                   </button>
-                ))}
-              </div>
+                )
+              })}
             </div>
-
-            <div>
-              <label htmlFor="poster-bounty" className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm font-semibold text-pirate-text">
-                Ödül
-                <span className="stat-number text-xl font-extrabold sm:text-2xl">{bounty.toLocaleString('tr-TR')} Berry</span>
-              </label>
-              <input
-                id="poster-bounty"
-                type="range"
-                min={LOG_MIN}
-                max={LOG_MAX}
-                step={0.01}
-                value={Math.log10(bounty)}
-                onChange={(e) => setBounty(bountyFromLog(Number(e.target.value)))}
-                aria-valuetext={`${bounty.toLocaleString('tr-TR')} Berry`}
-                className="wanted-range mt-4 w-full"
-              />
-              <div className="mt-2 flex justify-between text-sm text-pirate-muted" aria-hidden>
-                {TICKS.map((t) => (
-                  <span key={t}>{t}</span>
-                ))}
-              </div>
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <button type="button" onClick={() => fileInputRef.current?.click()} className="btn-ghost">{photo ? 'Başka Fotoğraf Seç' : 'Fotoğraf Yükle'}</button>
+              <p className="text-sm text-pirate-muted">Fotoğrafın cihazından çıkmaz.</p>
             </div>
-
-            <div className="flex gap-3">
-              <button type="button" onClick={handleDownload} disabled={exporting} aria-busy={exporting} className="btn-gold min-h-[3.25rem] flex-1 text-base disabled:opacity-70">
-                {exporting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />}
-                Afişi İndir
-              </button>
-              <button type="button" onClick={() => pickCharacter(DEFAULT)} aria-label="Sıfırla" className="btn-ghost min-h-[3.25rem] !px-4 sm:!px-6">
-                <RotateCcw className="h-5 w-5" />
-                <span className="hidden sm:inline">Sıfırla</span>
-              </button>
-            </div>
+            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} className="hidden" aria-label="Afiş fotoğrafı seç" />
           </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <label className="block text-sm font-semibold text-pirate-text">
+              İsim
+              <input ref={nameInputRef} type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Adın" maxLength={30} autoComplete="off" className={input} />
+            </label>
+            <label className="block text-sm font-semibold text-pirate-text">
+              Lakap
+              <input type="text" value={epithet} onChange={(e) => setEpithet(e.target.value)} placeholder="Hasır Şapka" maxLength={30} autoComplete="off" className={input} />
+            </label>
+          </div>
+
+          <label className="block text-sm font-semibold text-pirate-text">
+            <span className="flex justify-between gap-4">
+              Ödül
+              {/* Telefonda afiş ekranın dışında kalıyor */}
+              <span className="tabular-nums md:hidden">{berry} Berry</span>
+            </span>
+            <input
+              type="range"
+              min={LOG_MIN}
+              max={LOG_MAX}
+              step={0.01}
+              value={Math.log10(bounty)}
+              onChange={(e) => setBounty(bountyFromLog(Number(e.target.value)))}
+              aria-valuetext={`${berry} Berry`}
+              className="mt-1 h-11 w-full cursor-pointer accent-pirate-text"
+            />
+          </label>
+
+          <button type="button" onClick={handleDownload} disabled={exporting} aria-busy={exporting} className="btn-gold w-full disabled:opacity-70 sm:w-auto">
+            {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            Afişi İndir
+          </button>
         </div>
       </div>
     </main>

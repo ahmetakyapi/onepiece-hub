@@ -26,12 +26,10 @@ export function ThemeToggle({ variant = 'bar', className }: Props) {
       <button
         type="button"
         onClick={toggleTheme}
-        className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 transition-colors hover:bg-ink/[0.04] ${className ?? ''}`}
+        className={`flex min-h-12 w-full items-center justify-between text-base font-medium text-pirate-text ${className ?? ''}`}
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold/[0.08]">
-          {isLight ? <Moon className="h-4 w-4 text-gold" /> : <Sun className="h-4 w-4 text-gold" />}
-        </span>
-        <span className="text-sm font-semibold text-pirate-text">{label}</span>
+        {label}
+        {isLight ? <Moon className="h-5 w-5 text-pirate-muted" /> : <Sun className="h-5 w-5 text-pirate-muted" />}
       </button>
     )
   }
@@ -42,9 +40,9 @@ export function ThemeToggle({ variant = 'bar', className }: Props) {
       onClick={toggleTheme}
       title={label}
       aria-label={label}
-      className={`flex h-9 w-9 items-center justify-center rounded-xl border border-pirate-border/40 bg-ocean-surface/40 text-pirate-muted transition-all duration-200 hover:border-gold/30 hover:bg-gold/[0.08] hover:text-gold ${className ?? ''}`}
+      className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-150 hover:bg-ink/[0.07] hover:text-pirate-text ${className ?? ''}`}
     >
-      {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+      {isLight ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
     </button>
   )
 }

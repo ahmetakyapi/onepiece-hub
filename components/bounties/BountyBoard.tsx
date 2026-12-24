@@ -1,104 +1,65 @@
 'use client'
 
 import { useDeferredValue, useMemo, useState } from 'react'
-import { FilterTabs, NoResults, SearchField, ShowMore } from '@/components/lore/ListControls'
+import { ArrowRight } from 'lucide-react'
+import { FilterSelect } from '@/components/related/FilterChip'
+import NoResults from '@/components/related/NoResults'
+import SearchField from '@/components/related/SearchField'
+import Link from '@/components/ui/Link'
 import { CREW_FILTERS } from '@/lib/constants/bounties'
-import { cn, matchesSearch } from '@/lib/utils'
+import { matchesSearch } from '@/lib/utils'
 import BountyRow from './BountyRow'
 import WantedPoster from './WantedPoster'
-import type { BountyTier, RankedBounty } from './types'
+import { RANKED } from './bounty-data'
 
 const PAGE_SIZE = 24
+const CREWS = CREW_FILTERS.map(({ value, label }) => ({ value, label: value ? label : 'Bütün Mürettebatlar' }))
+const CHOPPER = RANKED.find((e) => e.slug === 'chopper')
 
-/* Masaüstünde ikinci, birinci, üçüncü sırası; telefonda birinci tam satır. */
-const PODIUM = [
-  { place: 'order-1 col-span-2 mx-auto w-full max-w-[24rem] lg:order-2 lg:col-span-1', tilt: '' },
-  { place: 'order-2 lg:order-1 lg:px-6', tilt: '-rotate-1' },
-  { place: 'order-3 lg:px-6', tilt: 'rotate-1' },
-]
-
-export default function BountyBoard({ entries, tiers }: { entries: RankedBounty[]; tiers: BountyTier[] }) {
+export default function BountyBoard() {
   const [crew, setCrew] = useState('')
   const [query, setQuery] = useState('')
-  const [limit, setLimit] = useState(PAGE_SIZE)
+  const [all, setAll] = useState(false)
   const search = useDeferredValue(query)
-  const filtering = crew !== '' || search.trim() !== ''
-
-  const crewOptions = useMemo(
-    () =>
-      CREW_FILTERS.map((c) => ({
-        value: c.value,
-        label: c.label,
-        count: c.value ? entries.filter((e) => e.crew.includes(c.value)).length : entries.length,
-      })),
-    [entries],
-  )
 
   const list = useMemo(
-    () =>
-      entries.filter(
-        (e) => (filtering || e.rank > 3) && (!crew || e.crew.includes(crew)) && matchesSearch(search, e.name, e.epithet, e.crew),
-      ),
-    [entries, crew, search, filtering],
+    () => RANKED.filter((e) => (!crew || e.crew.includes(crew)) && matchesSearch(search, e.name, e.epithet, e.crew)),
+    [crew, search],
   )
-
-  const visible = list.slice(0, limit)
-  const groups = tiers
-    .map((tier, i) => ({
-      tier,
-      rows: visible.filter((e) => e.amount >= tier.min && (i === 0 || e.amount < tiers[i - 1].min)),
-    }))
-    .filter((g) => g.rows.length > 0)
-
-  const reset = () => {
-    setCrew('')
-    setQuery('')
-  }
+  const visible = all ? list : list.slice(0, PAGE_SIZE)
 
   return (
-    <>
-      <section aria-labelledby="top-bounties">
-        <h2 id="top-bounties" className="mb-8 text-3xl font-extrabold text-pirate-text sm:text-4xl">En Pahalı Üç Baş</h2>
-        <ol className="grid grid-cols-2 items-start gap-x-4 gap-y-8 lg:grid-cols-3 lg:items-end">
-          {entries.slice(0, 3).map((e, i) => (
-            <WantedPoster key={e.name} entry={e} priority={i === 0} className={PODIUM[i].place} tilt={PODIUM[i].tilt} />
-          ))}
-        </ol>
-      </section>
-
-      <section aria-labelledby="all-bounties" className="mt-16">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <h2 id="all-bounties" className="text-3xl font-extrabold text-pirate-text sm:text-4xl">Ödül Sıralaması</h2>
-          <p aria-live="polite" className="text-sm tabular-nums text-pirate-muted">
-            {filtering ? `${list.length} korsan bulundu` : 'Ödüller berry cinsinden'}
-          </p>
+    <div className="grid gap-20 lg:grid-cols-[1fr_17rem] lg:gap-24">
+      <div className="min-w-0">
+        <div className="mb-8 flex flex-col gap-3 sm:mb-10 sm:flex-row">
+          <SearchField value={query} onChange={setQuery} label="Karakter ya da lakap ara" className="flex-none sm:flex-1" />
+          <FilterSelect label="Mürettebat" value={crew} onChange={setCrew} options={CREWS} />
         </div>
-        <div className="mb-8 space-y-3">
-          <SearchField value={query} onChange={setQuery} label="Karakter, lakap ya da mürettebat ara" />
-          <FilterTabs options={crewOptions} value={crew} onChange={setCrew} label="Mürettebat" />
-        </div>
+        <p role="status" className="sr-only">{list.length} korsan</p>
 
         {list.length === 0 ? (
-          <NoResults title="Bu İsimde Aranan Yok" onReset={reset} />
+          <NoResults title="Bu adla aranan yok" onReset={() => { setCrew(''); setQuery('') }} />
         ) : (
-          <div className="space-y-8">
-            {groups.map(({ tier, rows }) => (
-              <div key={tier.id}>
-                <h3 className="mb-3 flex items-center gap-3 text-xl font-extrabold text-pirate-text">
-                  <span aria-hidden className={cn('h-5 w-2 -skew-x-12', tier.bar)} />
-                  {tier.label}
-                </h3>
-                <ol className="overflow-hidden rounded-2xl bg-ocean-surface shadow-card">
-                  {rows.map((e) => (
-                    <BountyRow key={e.name} entry={e} top={entries[0].amount} bar={tier.bar} />
-                  ))}
-                </ol>
-              </div>
-            ))}
-          </div>
+          <ol>
+            {visible.map((e) => <BountyRow key={e.name} entry={e} />)}
+          </ol>
         )}
-        <ShowMore shown={visible.length} total={list.length} noun="korsan" onClick={() => setLimit(list.length)} />
-      </section>
-    </>
+        {visible.length < list.length && (
+          <button type="button" onClick={() => setAll(true)} className="btn-ghost mt-8">Daha Fazla Göster</button>
+        )}
+      </div>
+
+      {CHOPPER && (
+        <aside aria-labelledby="lowest-bounty" className="max-w-[17rem] self-start lg:sticky lg:top-24">
+          <WantedPoster entry={CHOPPER} />
+          <h2 id="lowest-bounty" className="mt-6 text-lg font-semibold text-pirate-text">Listenin En Düşüğü</h2>
+          <p className="mt-2 text-base text-pirate-muted">Dünya Hükümeti Chopper&apos;ı geminin doktoru değil, evcil hayvanı sanıyor.</p>
+          <Link href="/wanted-poster" className="more-link mt-2">
+            Kendi Afişini Yap
+            <ArrowRight aria-hidden />
+          </Link>
+        </aside>
+      )}
+    </div>
   )
 }

@@ -1,45 +1,37 @@
 import { memo } from 'react'
 import Image from 'next/image'
-import { Skull } from 'lucide-react'
 import Link from '@/components/ui/Link'
-import { trNumber } from '@/components/lore/text'
 import { getCharacterThumb } from '@/lib/constants/images'
-import { cn } from '@/lib/utils'
-import type { RankedBounty } from './types'
+import { formatBounty } from '@/lib/utils'
+import type { RankedBounty } from './bounty-data'
 
-const ROW =
-  'grid min-h-[4.25rem] grid-cols-[1.75rem_2.75rem_minmax(0,1fr)] items-center gap-3 px-3 py-2.5 sm:grid-cols-[2.5rem_3rem_minmax(0,1fr)_auto] sm:gap-4 sm:px-5 lg:grid-cols-[2.5rem_3rem_minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,1fr)_11rem]'
+const ROW = 'grid grid-cols-[1.5rem_3rem_minmax(0,1fr)_auto] items-center gap-3 py-3.5 sm:grid-cols-[2rem_3.5rem_minmax(0,1fr)_auto] sm:gap-5'
 
-function BountyRow({ entry, top, bar }: { entry: RankedBounty; top: number; bar: string }) {
+function BountyRow({ entry }: { entry: RankedBounty }) {
   const thumb = entry.slug ? getCharacterThumb(entry.slug) : ''
   const body = (
     <>
-      <span className="text-right font-mono text-base font-bold text-pirate-muted">{entry.rank}</span>
-      <span className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-ocean-elevated text-pirate-muted sm:h-12 sm:w-12">
-        {thumb ? <Image src={thumb} alt="" fill sizes="48px" className="object-cover object-top" /> : <Skull aria-hidden className="h-6 w-6" />}
+      <span className="text-sm tabular-nums text-pirate-muted sm:text-base">{entry.rank}</span>
+      <span className="still flex h-12 w-12 items-center justify-center !rounded-xl text-base font-semibold text-pirate-muted sm:h-14 sm:w-14">
+        {thumb ? <Image src={thumb} alt="" fill sizes="56px" className="object-top" /> : <span aria-hidden>{entry.name[0]}</span>}
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-base font-bold text-pirate-text transition-colors group-hover:text-gold">{entry.name}</span>
-        <span className="hidden truncate text-sm text-pirate-muted sm:block">{entry.epithet}</span>
-        <span aria-hidden className="block font-mono text-sm font-bold text-pirate-muted sm:hidden">{trNumber(entry.amount)}</span>
+        <span className="block text-base font-semibold leading-snug sm:text-lg">{entry.name}</span>
+        <span className="mt-0.5 block truncate text-sm text-pirate-muted">{entry.crew}</span>
       </span>
-      <span className="hidden truncate text-sm text-pirate-muted lg:block">{entry.crew}</span>
-      <span aria-hidden className="hidden h-2 overflow-hidden rounded-full bg-ink/10 lg:block">
-        <span className={cn('block h-full origin-left rounded-full', bar)} style={{ transform: `scaleX(${Math.max(entry.amount / top, 0.004)})` }} />
-      </span>
-      <span className="sr-only text-right font-mono text-base font-bold tracking-tight text-pirate-text sm:not-sr-only">
-        {trNumber(entry.amount)}
-        <span className="sr-only"> berry</span>
+      <span className="text-right text-base tabular-nums sm:text-lg">
+        <span className="sm:hidden">{formatBounty(entry.amount)}</span>
+        <span className="hidden sm:inline">{entry.amount.toLocaleString('tr-TR')}</span>
       </span>
     </>
   )
 
   return (
-    <li className="border-t border-ink/10 first:border-t-0">
+    <li className="border-t border-ink/10">
       {entry.slug ? (
-        <Link href={`/characters/${entry.slug}`} className={cn(ROW, 'group transition-colors hover:bg-ink/[0.04]')}>{body}</Link>
+        <Link href={`/characters/${entry.slug}`} className={`row-link ${ROW}`}>{body}</Link>
       ) : (
-        <div className={ROW}>{body}</div>
+        <div className={`text-pirate-text ${ROW}`}>{body}</div>
       )}
     </li>
   )

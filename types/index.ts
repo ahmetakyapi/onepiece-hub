@@ -128,7 +128,6 @@ export type Sea = {
   name: string
   slug: string
   description: string
-  color: string
 }
 
 export type Location = {
@@ -160,8 +159,6 @@ export type Crew = {
   notableMembers: { name: string; slug?: string; role: string }[]
   achievements: string[]
   jollyRoger?: string
-  color: string
-  bg: string
 }
 
 // ─── Bounty ──────────────────────────────────────────────────────────────

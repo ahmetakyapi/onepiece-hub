@@ -20,7 +20,7 @@ Bu kural sahibinin tüm repolarında geçerli (9 Ekim 2026).
 ## Stack ve Komutlar
 
 Next.js 16 App Router (React 19) · TypeScript strict · Tailwind 3.4 (dark + light) ·
-Manrope + Space Mono (`next/font`) · Framer Motion 11 · Lenis · Drizzle +
+Manrope (`next/font`) · Framer Motion 11 · Lenis · Drizzle +
 Neon (`@neondatabase/serverless`) · custom JWT (jose + bcryptjs) · Vercel.
 
 ```bash
@@ -60,41 +60,58 @@ Env: `DATABASE_URL`, `AUTH_SECRET` (`openssl rand -base64 32`),
   Header, Footer, Preloader, RouteCurtain, CommandPalette, MobileBottomNav vb.
   `components/layout/ClientLayout.tsx`'te. Yeni sayfa bunları import etmez.
 
-## Tema — "Sinematik Okyanus"
+## Tema — "Sakin Arşiv" (Aralık 2026)
 
-Dark "gece seferi" (varsayılan) + light "gündüz seferi" (parşömen zemin).
+Önceki sürüm kalabalık bulundu (sahibinin sözü: "görsel olarak çok karmaşık").
+Kural: her ekranın tek işi, tek kahramanı, tek altın butonu var. Yeni bir şey
+eklemeden önce neyin çıkacağına bak. Dark "gece seferi" varsayılan, light
+"gündüz seferi" parşömen zemin.
+
+### Yüzey ve ritim
+
+- **Kart yok, satır var.** Kutu, cam, gölge, degrade, parıltı ve orb kullanılmaz.
+  Ayrım boşlukla ve `border-ink/10` ince çizgiyle yapılır. `bg-ocean-surface`
+  yalnız giriş alanı, harita ve yüzen katmanda; `shadow-float` yalnız yüzen
+  katmanda (menü, pencere, bildirim).
+- **Altın** yalnız üç yerde: ekrandaki tek birincil buton, ilerleme çubuğu,
+  kazanan ya da seçili nokta. İkincil gezinme `.more-link` (gövde rengi + ok).
+- **Görsel dili `.still`**: kapak ve portreler aynı tona çekilir, üzerine
+  gelince kendi rengine döner. Metin görselin ÜSTÜNE binmez, altında durur.
+- **Süzgeç** `related/SearchField` + `related/FilterChip` (`FilterSelect`);
+  yan yana çip dizisi yapma. Sonuç yoksa `related/NoResults`.
+- Sayfa kabı `.page`; başı `wiki/PageHero` (liste) ya da `related/DetailHero`
+  (karakter, mürettebat, meyve); bölüm `related/Section`; önceki/sonraki
+  `related/Neighbors`; portre kartı `related/PortraitCard`; iskelet
+  `ui/Skeleton`.
+
+### Ana sayfa (`app/page.tsx`, server component)
+
+`HomeHero` (Shanks ile Luffy silueti, güneş kaydırınca batar: `DawnScene`,
+`.dawn*`) → tek cümlelik süre karşılaştırması → Rota (`SagaRoute`) → Hasır
+Şapkalar → ödül afişi + sıralama → ansiklopedi satırları → seri durumu.
 
 ### Token mimarisi — anlamadan renk değiştirme
 
 - `app/globals.css` paleti **RGB kanal üçlüsü** tutar (`--gold: 244 163 0`, hex
   DEĞİL); `[data-theme='light']` light karşılıklarını verir; `tailwind.config.ts`
-  `rgb(var(--x) / <alpha-value>)` ile sarar. Böylece `bg-gold`,
-  `border-pirate-border/30` vb. iki temada da doğru. **Hex yazarsan opaklık
+  `rgb(var(--x) / <alpha-value>)` ile sarar. **Hex yazarsan opaklık
   modifier'ı çöker.**
-- `--pirate-border` light'ta önceden harmanlanmış opak renk — modifier'sız da
-  kullanılıyor, ham lacivert sert çizgi yapardı.
-- Renk = token sınıfı. Inline `rgb(var(--x) / a)` yalnız sınıfın ulaşmadığı yerde
-  (SVG fill, karmaşık degrade).
-
-### Renk skalaları — ham Tailwind paleti YASAK
-
-- **`accent-*`** (cyan/teal/emerald/lime/amber/orange/rose/pink/indigo/silver/
-  bronze): çok öğeli sınıflandırmalar (saga, ekip, meyve türü, tehlike, başarım,
-  deniz). Light'ta koyulaşır. Ham `cyan-* emerald-* amber-* teal-* rose-* pink-*
-  indigo-* orange-* slate-*` light'ta parşömen üstünde görünmez oluyordu.
-  Yeni öğeye mevcut bir öğenin tonunu verme.
-- **`fruit` / `fruit-light|strong|deep`**: Şeytan Meyvesi, Haki, Shichibukai.
-  Ham `purple-*` / `violet-*` yazma.
-- Ekip renkleri: `lib/constants/crew-styles.ts` (`CREW_COLORS`) ve
-  `CharacterAvatar` (`CREW_GRADIENTS`, `CREW_TEXT_COLORS`) — ikisi de token'lı.
+- `--pirate-border` light'ta önceden harmanlanmış opak renk.
+- Renk = token sınıfı; ham Tailwind paleti (`cyan-*`, `slate-*` …) YASAK,
+  light'ta görünmez oluyor. İçerik verisi renk taşımaz: tür, ekip ve deniz
+  yazıyla ayrılır.
+- `--accent-emerald|lime|amber|pink`, `--fruit`, `--sea-light` yalnız meyve
+  çizimleri (`FruitArt`) ve pusula içindir.
+- `.btn-gold` iki temada da aynı altın ve koyu yazı (light'taki `--gold` metin
+  için koyulaştırılmış tondur, zemin olarak okunmaz).
+- `.scene-dark` içindeki token'ları koyu palete çevirir (izleme sahnesi).
 
 ### Kasıtlı olarak tema DIŞI
 
-- Wanted poster sepyası (`app/bounties`, `WantedPosterCreator`) — iki temada koyu.
-- `app/api/og/route.tsx` — sunucuda temasız.
-- Scrim/modal karartması `bg-black/*`. `bg-ocean-deep/*` KULLANMA (light'ta açar).
-- `--map-ground-*` — harita zemini ayrı token (`ocean-deep`e bağlıyken light'ta
-  harita kayboluyordu).
+- Ödül afişi (`.poster-paper`, `WantedPosterCreator`) iki temada açık kâğıt.
+- Kahraman sahnesindeki güneş ve siluet renkleri sabit.
+- `app/api/og/route.tsx` ve `public/og.jpg` (paylaşım görseli) temasız.
+- Pencere arkası karartması `bg-black/*`; `bg-ocean-deep/*` KULLANMA.
 
 ### Tema sürme
 
@@ -105,91 +122,39 @@ Toggle: `components/layout/ThemeToggle.tsx`.
 
 ### Tipografi
 
-- **Manrope** her şey (başlıklar dahil). **Space Mono** (`font-mono`) yalnız
-  veri: ödül, bölüm no, süre, sayaç.
-- **Okunur etiket (Ekim 2026)**: `.eyebrow` / `.eyebrow-lg` / `.tag` Manrope,
-  normal harf, ≥12px (eskiden 10px büyük harf mono — okunmuyordu). Etiket ve
-  rozet metni elle Title Case yazılır; `text-[9px]`/`text-[10px]`, küçük
-  metinde `uppercase` + geniş `tracking` ve `text-pirate-muted/40-60` gibi
-  soluk etiket yazma (AA altı). Rozette slug basma (`EAST-BLUE`) — ad
-  veriden: `getSagaName`, `getArcBySlug`, `getCharacterBySlug`.
-- **Başlık üstü kicker/eyebrow YOK (Ekim 2026, sahibinin isteği)** — okunmuyor,
-  kalabalık. Bölüm doğrudan başlıkla açılır.
-- **Cinzel / serif display KULLANILMIYOR** — denendi, beğenilmedi;
-  `font-display` kaldırıldı. Wordmark'ta da yok (Manrope bold + Space Mono "HUB").
-- **İki fontta `subsets: ['latin', 'latin-ext']` ŞART** — `latin` `ğ ş İ`
-  içermez, başlıklar kelime ortasında fallback'e düşer.
-- Global taban `globals.css`'te: `h1–h4` balance + negatif tracking, `p/li`
-  pretty, `scroll-padding-top` (sabit header).
-
-### Degrade metin — fallback zorunlu
-
-`.text-*-gradient` önce solid rengi alır; `-webkit-text-fill-color: transparent`
-+ `background-clip: text` yalnız `@supports` içinde. Koşulsuz yazılınca
-desteksiz tarayıcıda metin tamamen görünmez oluyordu. Yeni utility aynı desende.
-
-### Sahne ve sayfa başı (Aralık 2026)
-
-- **`.scene-dark`**: içindeki bütün token'ları koyu palete çevirir. Görsel
-  üstüne metin binen her kart, hero ve afiş bunu taşır; light temada da koyu
-  kalır, ham `text-white` / `black` yazmaya gerek kalmaz.
-- **`components/wiki/PageHero.tsx`** her liste sayfasının ve arc/saga detayının
-  başı: solda metin + sayılar, sağda eğik kesilmiş gerçek görsel şeritleri
-  (`cast` karakter slug'ları, `arcs` arc slug'ları). Yeni sayfa bunu kullanır.
-- **Yazı ölçeği** `tailwind.config.ts`: `xs` 13px, `sm` 15px, `base` 17px.
-  13px'in altına inilmez.
-- **Kaydırınca beliren içerik** CSS ile: `.reveal`, `.reveal-scale`, `.grow-x`
-  (`animation-timeline: view()`; desteklenmeyen tarayıcıda içerik düz görünür).
-  Sırf giriş için Framer `whileInView` ekleme. Tam sayfa ekran görüntüsünde
-  bu öğeler boş çıkar, çekimden önce animasyonu kapat.
-- **Kart ızgarası** boş hücre bırakmaz: adet değişkense `flex-wrap` +
-  `flex-[1_1_15rem]` (arc'lar, saga detayı).
-
-### Ana sayfa (`app/page.tsx`, server component)
-
-`HomeHero` (her temada koyu, header da üstündeyken koyu) → `PaceSection` →
-`SagaVoyage` → `CrewWall` → `WantedWall` → `WikiBento` → `HomeQuiz` →
-`SeriesStatus`. İstemciye yalnız hero, saga rotası, quiz ve seri durumu gider;
-diğerleri `HomeSections.tsx`'te JavaScript'siz.
-
-### Utility sınıfları (`globals.css`)
-
-`.surface` `.bento-card` `.glass` (kart başına cam YOK, yalnız yüzen çubuk) ·
-`.scene-dark` · `.btn-gold` (tek birincil düğme) `.btn-ghost` · `.text-gold-gradient`
-`.stat-number` · `.chip` `.tag` · `.hero-cut` `.hero-strip` · `.poster-paper`
-`.poster-tilt` · `.reveal` `.reveal-scale` `.grow-x` · `.orb` `.scrollbar-thin` ·
-`.roll-text` `.page-enter` `.footer-giant`. Kullanılmayan sınıf silinir.
+- **Tek aile: Manrope.** Space Mono kaldırıldı; sayılar `tabular-nums`.
+- Etiket, başlık ve rozet metni elle Title Case yazılır; `uppercase` + geniş
+  `tracking` ve soluk (`/40-60`) etiket yazma. En küçük yazı 13px
+  (`xs` 13, `sm` 15, `base` 17). Rozette slug basma, ad veriden gelir
+  (`getSagaName`, `getArcBySlug`, `getCharacterBySlug`).
+- **Başlık üstü kicker/eyebrow YOK (Ekim 2026, sahibinin isteği).**
+- **Cinzel / serif display KULLANILMIYOR** — denendi, beğenilmedi.
+- **`subsets: ['latin', 'latin-ext']` ŞART** — `latin` `ğ ş İ` içermez.
 
 ### Marka ve ikonlar
 
 - `components/brand/CompassMark.tsx` → `CompassMark` · `Wordmark` · `BrandLockup`;
   SVG renkleri token'lı, temayla döner.
-- Favicon'lar temasız sabit renk (favicon'da CSS değişkeni çözülmez).
-  `public/icon.svg` → favicon SVG, `icon-192/512`, `apple-touch-icon` (köşe
-  yuvarlaması YOK, iOS maskeler); `public/icon-small.svg` (sade, kalın kollar) →
-  `favicon-16/32`, `favicon.ico`. Rasterleştirme: headless Chrome (macOS
-  `sips`/`qlmanage` SVG işlemiyor), `.ico` = 16+32+48 PNG.
-
-### Detector bulguları — kasıtlı
-
-`npx impeccable detect app components lib`: `gradient-text` (fallback'li marka
-utility'leri), `bounce-easing` (`--ease-spring`, CSS mikro-etkileşim),
-`layout-transition` (`.progress-bar-fill` degrade taşıdığı için `scaleX` değil
-width) kasıtlı. `side-tab` (`border-l-4` kart vurgusu) açık madde.
+- Favicon'lar temasız sabit renk. `public/icon.svg` → favicon SVG,
+  `icon-192/512`, `apple-touch-icon` (köşe yuvarlaması YOK, iOS maskeler);
+  `public/icon-small.svg` → `favicon-16/32`, `favicon.ico`. Rasterleştirme:
+  headless Chrome, `.ico` = 16+32+48 PNG.
 
 ## Hareket Sistemi
 
 Orkestrasyon `lib/motion.ts` (`EASE_CURTAIN`, `EASE_REVEAL`, açılış durumu, rota
-etiketleri); bileşenler `components/motion/*`; varyantlar `lib/variants.ts`
-(`EASE` + `fadeUp`, `staggerContainer()` …) — bileşen içinde inline varyant
-tanımlama. Hepsi `prefers-reduced-motion`'da kapalı.
+etiketleri); bileşenler `components/motion/*`; pencere varyantları
+`lib/variants.ts`. Hepsi `prefers-reduced-motion`'da kapalı.
 
+- **Azı yeter**: bir ekranda tek an oynar (kahraman güneşi, sayfa başının
+  `.page-rise` girişi). Kaydırınca beliren içerik CSS ile `.reveal`
+  (`animation-timeline: view()`, desteklenmeyen yerde düz görünür); Framer
+  `whileInView` ekleme. Tam sayfa ekran görüntüsünde bu öğeler boş çıkar.
 - **Hareket azaltma**: `ClientLayout` → `MotionConfig reducedMotion="user"`
   (Framer transform'ları anında biter). Bileşende `initial={reduced ? false :
   …}` YAZMA — sunucu `reduced`ı bilmez, her sayfada hydration uyarısı
-  veriyordu; `initial` sabit kalır, kısaltma `transition`da
-  (`PageHero` → `still`). Girişler yalnız opaklık + transform:
-  `filter: blur()` canlandırma (boyama + kalan `filter` `fixed`'i hapseder).
+  veriyordu; `initial` sabit kalır, kısaltma `transition`da.
+  Girişler yalnız opaklık + transform: `filter: blur()` canlandırma (boyama + kalan `filter` `fixed`'i hapseder).
 - **Açılış — `Preloader.tsx`, "Seyir Haritası", sayaç YOK.** Çizim adımları CSS
   keyframe (`.op-i-*`, ilk boyamada başlar, hydration'ı beklemez); çıkış Framer.
   Oturumda bir kez (sessionStorage `onepiece-intro-seen`); `INTRO_INIT_SCRIPT`
@@ -198,8 +163,8 @@ tanımlama. Hepsi `prefers-reduced-motion`'da kapalı.
   JS patlarsa CSS failsafe gizler. Kaydırma kilidi `body`'de (html'de olursa
   mobilde yatay taşma açılır). Dalga kenarının `scaleY`'si saran div'de — kök
   `<svg>`'ye Framer transform yazınca dalga perdeden kopuyor.
-- **Hero bekleme**: `hooks/useIntroReady.ts` — hero animasyonları perde kalkınca
-  başlar, yoksa perdenin arkasında oynayıp biter.
+- **Kahraman bekler**: perde kalkarken `data-intro="out"` olur, güneş o an
+  doğar (`globals.css` → `.dawn-sun`); yoksa perdenin arkasında oynayıp biter.
 - **Rota perdesi — `RouteCurtain.tsx`**: gezinmeyi `lib/curtain.ts` üzerinden
   yakalar. Link `@/components/ui/Link`ten, `useRouter` `@/hooks/useRouter`dan
   gelir (`next/link` ve `next/navigation`dakiler perdeyi atlar, lint yasaklar);
@@ -216,16 +181,15 @@ tanımlama. Hepsi `prefers-reduced-motion`'da kapalı.
   düğme yok.
 - **Header** aşağı kaydırınca gizlenir (`.header-shell[data-hidden]`), menü
   açıkken gizlenmez.
-- **View Transitions**: `hooks/useViewTransition.ts` (kartlar, spotlight, meyve
-  ve keşfet sayfaları; `viewTransitionName` ile morph).
+- **View Transitions**: `hooks/useViewTransition.ts` (kart → detay; `viewTransitionName` ile morph).
 
 Tuzaklar:
 - **Maske + IO**: `overflow:hidden` dışında bekleyen öğeye (`y:'110%'`) tek tek
   `whileInView` koyma — IO kırpılmış sayar, hiç tetiklenmez. Tetik kapsayıcıda,
-  çocuklara varyantla yay (`SplitText`, footer wordmark böyle).
+  çocuklara varyantla yay.
 - **Sticky + overflow**: sticky'nin atalarında `overflow-hidden` olmamalı —
   kaydırma kabı yaratıp sticky'yi öldürür. Ana sayfa `<main>`i bu yüzden
-  `overflow-x-clip` (SagaVoyage).
+  `overflow-x-clip`.
 
 ## Gotcha'lar
 
@@ -249,7 +213,7 @@ hiçbir tarayıcıda açılmaz. Bu kaynağın tercihidir, **proxy'yle aşılmaz*
 
 ### 3. `dynamic(..., { ssr: false })`
 Yalnız window/canvas/Web Audio/localStorage'a render'da dokunan bileşenler
-(`Embers`, `ClientLayout`'taki overlay'ler, `RelationshipGraph` …).
+(`ClientLayout`'taki overlay'ler …).
 SVG statik render edilebilir. **İstisna: `Preloader` SSR ZORUNLU.**
 
 ### 4. KULLANMA
@@ -258,9 +222,7 @@ SVG statik render edilebilir. **İstisna: `Preloader` SSR ZORUNLU.**
 - Recharts/Chart.js — çizimler custom SVG/div.
 
 ### 5. Body pseudo-element katmanları
-`body::before` = noise (`z-9999`, pointer-events yok, mobilde kapalı);
-`body::after` = ambient orb'lar (`fixed`, `z-0`). Konumlanmamış içerik orb
-katmanının altında kalır → içerik `relative z-10` (ya da üstü).
+Kaldırıldı (gren ve parıltı katmanı yok). Numara koddan referans aldığı için duruyor.
 
 ### 5b. next/image optimizasyonu KAPALI
 `next.config.mjs` → `images.unoptimized: true`: Vercel optimizasyon kotası dolunca
@@ -269,27 +231,28 @@ satırı kaldır. Bedeli: tam boyut iner, ağırlık elle yönetilir:
 - Kaynaklar `.webp`, makul kalitede yeniden kodlandı.
 - ≤96px avatar gösterimi `getCharacterThumb(slug)` → `public/characters/thumbs/`
   (192px); büyük kullanım `getCharacterImage()`.
+- Arc kartları `getArcThumb(slug)` → `public/arcs/thumbs/` (16:10, 560px,
+  üstten %25 kırpma, `sharp` ile); detay başı ve rota sahnesi tam kapak.
+  Yeni arc'ta üret, yoksa kart 404.
 - **Yeni karakterde thumb da üret** — yoksa avatar 404. Üretim: headless Chrome
   canvas (`sips` webp yazamıyor), yöntem PR #6'da.
 
 Dış görsel host'u eklerken hem `remotePatterns`'a hem `headers()` CSP
 `img-src`'ye yaz.
 
-### 7. Bounty kademeleri
-Eşikler `app/bounties/page.tsx` → `TIERS` (≥3B İmparator, ≥1B Komutan, ≥300M
-Supernova, altı Çaylak) — constant'a taşınmadı. Veri `lib/constants/bounties.ts`.
+### 7. Bounty listesi
+Kademe yok, tek sıralı liste. Veri `lib/constants/bounties.ts`; ana sayfa ve
+`/bounties` afişi oradan okur.
 
 ### 11. Tarayıcıda kalan kullanıcı verisi
 DB'ye yazılmaz, cihaza özel: `onepiece-watched` (anonim izleme),
 `onepiece-last-watched`, `onepiece-theme`,
-`onepiece-crew-affiliation` (kayıtta seçilir, profil aurası), `onepiece-sound-enabled`
+`onepiece-crew-affiliation` (kayıtta seçilir, profilde görünür), `onepiece-sound-enabled`
 (quiz sesi opt-in, `lib/audio.ts`), `onepiece-spoiler-gate`, sessionStorage
 `onepiece-intro-seen`. Yeni anahtar `onepiece-` önekli, modülde sabit
 (`PLAYER_STORAGE_KEYS` deseni).
 
 ### 16. Performans
-- Ağır kaydırma efektleri (parallax, sabit yatay galeri)
-  `hooks/useMotionGate.ts` arkasında: yalnız md+ ve hareket azaltma kapalıyken.
 - Liste/grid kartları `memo`, filtre/sıralama `useMemo`.
 - Statik slug sayfaları server component + `generateStaticParams`.
 
@@ -313,10 +276,7 @@ kaldırma). Hiç yazılmazsa `:root` dark verir, JS kapalıyken de doğru.
 - **Tam ödül rakamı mobil karta sığmaz** → mobilde `formatBounty()` kısa biçim
   (`3 milyar`), `sm:` ve üstünde tam rakam.
 - **Dokunma hedefi**: küçük metin linklerinde `-my-2 py-2` (alan büyür, aralık
-  bozulmaz). Kasıtlı istisna: 30–32px ikincil chrome ve wanted poster'ın
-  dekoratif mikro metni.
-- `RelationshipGraph` mobilde (`max-width: 767px`) dairesel SVG yerine avatar
-  rayı + liste. Kaydırmayı sabitleyen sahneler yalnız md+ (mobilde scroll jail).
+  bozulmaz). En az 44px.
 
 ## Proje `.claude/`
 

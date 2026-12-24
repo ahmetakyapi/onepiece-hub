@@ -1,38 +1,31 @@
-import Image from 'next/image'
 import Link from '@/components/ui/Link'
-import { ARCS } from '@/lib/constants/arcs'
-import { getArcImage } from '@/lib/constants/images'
+import { getArcsBySaga } from '@/lib/constants/arcs'
+import { SAGAS } from '@/lib/constants/sagas'
 
 type Props = { firstArc: string; appearances: string[] }
 
-/** Göründüğü arc'lar, izleme sırasıyla yana kayan şeritte. Uzun listede bile
- *  sayfa uzamaz ve son satırda tek kart kalmaz. */
+/** Göründüğü arc'lar, izleme sırasıyla saga saga. */
 export default function CharacterArcJourney({ firstArc, appearances }: Props) {
   const seen = new Set(appearances)
-  const arcs = ARCS.filter((a) => seen.has(a.slug))
+  const groups = SAGAS
+    .map((saga) => ({ saga, arcs: getArcsBySaga(saga.slug).filter((a) => seen.has(a.slug)) }))
+    .filter(({ arcs }) => arcs.length > 0)
 
   return (
-    <ol
-      tabIndex={0}
-      aria-label="Göründüğü arc'lar"
-      className="scrollbar-thin -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:gap-4 sm:scroll-px-6 sm:px-6"
-    >
-      {arcs.map((arc) => (
-        <li key={arc.slug} className="w-60 flex-shrink-0 snap-start sm:w-72">
-          <Link href={`/arcs/${arc.slug}`} className="scene-dark group relative block aspect-[16/10] overflow-hidden rounded-xl bg-ocean-elevated">
-            {getArcImage(arc.slug) && (
-              <Image src={getArcImage(arc.slug)} alt="" fill sizes="288px" className="object-cover transition-transform duration-700 group-hover:scale-[1.06]" />
-            )}
-            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-ocean-deep via-ocean-deep/45 to-transparent" />
-            {arc.slug === firstArc && (
-              <span className="absolute left-3 top-3 rounded-md bg-gold px-2 py-1 text-xs font-bold text-ocean-deep">İlk görünüş</span>
-            )}
-            <span className="absolute inset-x-0 bottom-0 p-4">
-              <span className="block text-lg font-extrabold leading-tight text-pirate-text">{arc.name}</span>
-              <span className="mt-0.5 block text-sm text-pirate-text/85">{arc.episodeCount} bölüm</span>
-            </span>
-            <span aria-hidden className="absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-ink/10 transition-shadow duration-300 group-hover:ring-2 group-hover:ring-gold/70" />
-          </Link>
+    <ol>
+      {groups.map(({ saga, arcs }) => (
+        <li key={saga.slug} className="grid border-t border-ink/10 py-3 lg:py-1.5 lg:grid-cols-[15rem_1fr] lg:gap-12">
+          <h3 className="flex min-h-11 items-center text-base text-pirate-muted">{saga.name}</h3>
+          <ul className="flex flex-wrap gap-x-8">
+            {arcs.map((arc) => (
+              <li key={arc.slug}>
+                <Link href={`/arcs/${arc.slug}`} className="row-link flex min-h-11 items-center gap-2 text-base font-semibold">
+                  {arc.name}
+                  {arc.slug === firstArc && <span className="text-sm font-normal text-pirate-muted">ilk görünüş</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </li>
       ))}
     </ol>

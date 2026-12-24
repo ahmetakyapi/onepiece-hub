@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from '@/hooks/useRouter'
 import { registerCurtain } from '@/lib/curtain'
-import { CompassMark } from '@/components/brand/CompassMark'
 import {
   CURTAIN_NAVIGATE_EVENT,
   EASE_CURTAIN,
@@ -16,9 +15,9 @@ import {
 } from '@/lib/motion'
 
 /* ═══ Rota perdesi — sayfa geçişi ═════════════════════════════════════════
-   Gezinme başlayınca üç katman (deniz → altın → lacivert) kavisli üst
-   kenarla aşağıdan yükselip ekranı kapatır; ortada hedefin adı yazar.
-   Ekran kapandığında asıl gezinme yapılır, yeni rota commit olunca katmanlar
+   Gezinme başlayınca tek katman kavisli üst kenarla aşağıdan yükselip
+   ekranı kapatır; ortada hedefin adı yazar.
+   Ekran kapandığında asıl gezinme yapılır, yeni rota commit olunca katman
    yukarı çıkıp yeni sayfayı açar.
 
    Nasıl: App Router'da çıkış animasyonu yok — `Link` tıklandığı anda eski
@@ -41,14 +40,8 @@ function originalPrefetch(router: { prefetch: (href: string) => void }, href: st
   try { router.prefetch(href) } catch { /* yok say */ }
 }
 
-const COVER_MS = 720
+const COVER_MS = 460
 const SAFETY_MS = 9000
-
-const LAYERS = [
-  { className: 'bg-sea', delayIn: 0, delayOut: 0.14 },
-  { className: 'bg-gold', delayIn: 0.06, delayOut: 0.07 },
-  { className: 'bg-ocean-deep', delayIn: 0.12, delayOut: 0 },
-] as const
 
 export default function RouteCurtain() {
   const router = useRouter()
@@ -169,64 +162,27 @@ export default function RouteCurtain() {
     <AnimatePresence>
       {visible && (
         <div className="fixed inset-0 z-[300]" aria-hidden key="curtain">
-          {LAYERS.map((layer, i) => (
-              <motion.div
-                key={layer.className}
-                className={`absolute inset-x-0 -bottom-[10vh] -top-[10vh] ${layer.className}`}
-                style={{
-                  borderTopLeftRadius: out ? 0 : '50% 10vh',
-                  borderTopRightRadius: out ? 0 : '50% 10vh',
-                  borderBottomLeftRadius: out ? '50% 10vh' : 0,
-                  borderBottomRightRadius: out ? '50% 10vh' : 0,
-                }}
-                initial={{ y: '100%' }}
-                animate={out ? { y: '-100%' } : { y: '0%' }}
-                transition={{
-                  duration: out ? 0.85 : 0.62,
-                  ease: EASE_CURTAIN,
-                  delay: out ? layer.delayOut : layer.delayIn,
-                }}
-                /* Çıkışta en son giden katman en alttaki (deniz) — bitişi o bildirir */
-                onAnimationComplete={i === 0 ? onRevealDone : undefined}
-              />
-          ))}
-
-          {/* Hedef etiketi — en üst katmanla birlikte gelir, onunla gider */}
           <motion.div
-            className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
-            initial={{ opacity: 0 }}
-            animate={out ? { opacity: 0, y: -80 } : { opacity: 1, y: 0 }}
-            transition={{ duration: out ? 0.45 : 0.3, ease: EASE_CURTAIN, delay: out ? 0 : 0.3 }}
+            className="absolute inset-x-0 -bottom-[10vh] -top-[10vh] bg-ocean-surface"
+            style={{
+              borderTopLeftRadius: out ? 0 : '50% 10vh',
+              borderTopRightRadius: out ? 0 : '50% 10vh',
+              borderBottomLeftRadius: out ? '50% 10vh' : 0,
+              borderBottomRightRadius: out ? '50% 10vh' : 0,
+            }}
+            initial={{ y: '100%' }}
+            animate={out ? { y: '-100%' } : { y: '0%' }}
+            transition={{ duration: out ? 0.6 : 0.45, ease: EASE_CURTAIN }}
+            onAnimationComplete={onRevealDone}
+          />
+          <motion.p
+            className="absolute inset-0 flex items-center justify-center px-6 text-center text-4xl font-bold tracking-[-0.03em] text-pirate-text sm:text-6xl"
+            initial={{ opacity: 0, y: 24 }}
+            animate={out ? { opacity: 0, y: -60 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: EASE_REVEAL, delay: out ? 0 : 0.15 }}
           >
-            <motion.div
-              initial={{ rotate: -90, scale: 0.6, opacity: 0 }}
-              animate={{ rotate: 0, scale: 1, opacity: 1 }}
-              transition={{ duration: 0.8, ease: EASE_REVEAL, delay: 0.35 }}
-              className="mb-6"
-            >
-              <CompassMark size={44} className={phase === 'covered' ? 'animate-[spin_2.4s_linear_infinite]' : ''} />
-            </motion.div>
-            <div className="overflow-hidden">
-              <motion.p
-                className="eyebrow-lg text-gold"
-                initial={{ y: '110%' }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.6, ease: EASE_REVEAL, delay: 0.38 }}
-              >
-                {label.eyebrow}
-              </motion.p>
-            </div>
-            <div className="mt-2 overflow-hidden pb-1">
-              <motion.p
-                className="text-4xl font-extrabold tracking-tight text-pirate-text sm:text-6xl lg:text-7xl"
-                initial={{ y: '110%' }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.7, ease: EASE_REVEAL, delay: 0.44 }}
-              >
-                {label.title}
-              </motion.p>
-            </div>
-          </motion.div>
+            {label.title}
+          </motion.p>
         </div>
       )}
     </AnimatePresence>

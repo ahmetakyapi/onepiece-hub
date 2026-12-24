@@ -1,64 +1,45 @@
 import type { Sea, Location } from '@/types'
 
-/* Bölge kimlik renkleri — token'lı. Daha önce ham `blue-400` / `orange-400` /
-   `cyan-400` / `green-400` yazılıyordu; bunlar parşömen ve beyaz kart üstünde
-   1.2–1.8:1 kontrasta düşüp okunmaz oluyordu. Token light temada 700 seviyeye
-   dönüyor, dark'ta eski 400 tonunu koruyor.
-
-   Ayırt edicilik: Dört Deniz'in her biri AYRI token alır — East (sea, marka
-   mavisi) · West (accent-orange) · North (accent-cyan) · South (accent-lime).
-   Grand Line (gold), New World + Red Line (luffy) ve Calm Belt (pirate-muted)
-   zaten marka token'ıydı; New World ile Red Line'ın kırmızıyı paylaşması
-   kanonik ("Kızıl Hat" ile Yeni Dünya aynı tehlike kuşağı) ve eskiden beri
-   böyleydi. */
 export const SEAS: Sea[] = [
   {
     name: 'East Blue',
     slug: 'east-blue',
     description: 'Dört denizin en zayıfı olarak bilinir ancak Korsanlar Kralı Gol D. Roger, Monkey D. Luffy ve Roronoa Zoro gibi efsanelerin doğduğu denizdir. "Rüyaların denizi" olarak da anılır.',
-    color: 'text-sea',
   },
   {
     name: 'West Blue',
     slug: 'west-blue',
     description: 'Nico Robin ve Brook\'un memleketi. Ohara Adası\'nın (Void Century araştırma merkezi) ve Shanks\'ın doğduğu deniz.',
-    color: 'text-accent-orange',
   },
   {
     name: 'North Blue',
     slug: 'north-blue',
     description: 'Trafalgar Law, Sanji ve Doflamingo\'nun doğduğu deniz. Germa Krallığı ve Flevance (Beyaz Şehir) buradadır.',
-    color: 'text-accent-cyan',
   },
   {
     name: 'South Blue',
     slug: 'south-blue',
     description: 'Franky ve Eustass Kid\'in doğduğu deniz. Briss Krallığı ve Torino Krallığı buradadır.',
-    color: 'text-accent-lime',
   },
   {
     name: 'Grand Line',
     slug: 'grand-line',
     description: 'Dünyayı Red Line ile birlikte ikiye bölen efsanevi deniz yolu. "Korsan Mezarlığı" olarak bilinir. Dünyanın en tehlikeli ve en gizemli denizi. İki yarıya ayrılır: Paradise (cennet) ve New World.',
-    color: 'text-gold',
   },
   {
     name: 'New World',
     slug: 'new-world',
     description: 'Grand Line\'ın ikinci yarısı. Dört İmparator\'un hüküm sürdüğü, dünyanın en tehlikeli bölgesi. Haki kullanmadan hayatta kalmak neredeyse imkansızdır.',
-    color: 'text-luffy',
   },
   {
     name: 'Calm Belt',
     slug: 'calm-belt',
     description: 'Grand Line\'ın iki yanındaki rüzgarsız kuşak. Dev Deniz Kralları\'nın yaşadığı alan. Normal gemiler geçemez, sadece Deniz Taşı kaplı gemiler veya Kuja Korsanları (yılanlarla çekme) geçebilir.',
-    color: 'text-pirate-muted',
   },
   {
     name: 'Red Line',
     slug: 'red-line',
     description: 'Dünyayı dikey olarak ikiye bölen devasa kırmızı kıta. Mary Geoise (Dünya Hükümeti merkezi) üzerindedir. Tek geçiş noktaları: Reverse Mountain ve Fish-Man Island (deniz altı).',
-    color: 'text-luffy',
   },
 ]
 

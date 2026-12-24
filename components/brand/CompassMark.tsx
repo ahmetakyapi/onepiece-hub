@@ -48,9 +48,7 @@ export function CompassMark({ size = 40, detailed = true, className }: Props) {
   )
 }
 
-/* Wordmark — "ONE PIECE" (Cinzel) + "HUB" (Space Mono, geniş harf aralığı).
-   `mr-[-0.4em]` hilesi: letter-spacing son harften sonra da boşluk bırakır,
-   optik ortalama için o boşluk geri alınır. */
+/* Wordmark: tek aile, iki ton. Ad güçlü, "HUB" soluk. */
 export function Wordmark({
   size = 'md',
   className,
@@ -60,8 +58,8 @@ export function Wordmark({
 }) {
   const scale = {
     sm: { name: 'text-xs', hub: 'text-xs', gap: 'gap-1' },
-    md: { name: 'text-[15px]', hub: 'text-xs', gap: 'gap-1.5' },
-    lg: { name: 'text-[22px]', hub: 'text-xs', gap: 'gap-2' },
+    md: { name: 'text-[15px]', hub: 'text-[15px]', gap: 'gap-1.5' },
+    lg: { name: 'text-[22px]', hub: 'text-[22px]', gap: 'gap-2' },
   }[size]
 
   return (
@@ -69,7 +67,7 @@ export function Wordmark({
       <span className={`font-bold tracking-[0.06em] text-pirate-text ${scale.name}`}>
         ONE PIECE
       </span>
-      <span className={`font-mono font-bold tracking-[0.4em] text-gold mr-[-0.4em] ${scale.hub}`}>
+      <span className={`font-medium tracking-[0.06em] text-pirate-muted ${scale.hub}`}>
         HUB
       </span>
     </span>

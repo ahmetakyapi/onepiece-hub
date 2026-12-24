@@ -55,7 +55,6 @@ Her edit için bu adımları izle:
 #### Bounty değişikliği
 - `lib/constants/bounties.ts`'de entry güncelle
 - `lib/constants/characters.ts`'de karakterin `bounty` alanını güncelle
-- Tier sınırını geçiyorsa uyar (3B/1B/300M eşikleri — `app/bounties/page.tsx`'de TIERS)
 
 #### Yeni karakter ekleme
 - `/new-character` slash komutu mevcut — onu çağır

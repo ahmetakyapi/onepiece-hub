@@ -58,43 +58,23 @@ export default function RandomTrio() {
   }
 
   return (
-    <section className="mt-16 sm:mt-24" aria-labelledby="random-title">
-      <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
-        <div>
-          <h2 id="random-title" className="text-2xl font-extrabold text-pirate-text sm:text-4xl">Şansına Bırak</h2>
-          <p className="mt-2 text-sm text-pirate-muted sm:text-base">Bir karakter, bir meyve, bir arc.</p>
-        </div>
-        <button type="button" onClick={shuffle} className="btn-ghost group min-h-11 flex-shrink-0 !px-5">
-          <Shuffle className="h-4 w-4 transition-transform duration-500 group-hover:rotate-180" />
+    <section aria-labelledby="random-title">
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="random-title" className="text-2xl font-bold text-pirate-text sm:text-[2rem]">Şansına Bırak</h2>
+        <button type="button" onClick={shuffle} className="btn-ghost">
+          <Shuffle className="h-4 w-4" />
           Karıştır
         </button>
       </div>
-
-      <ul key={round} aria-live="polite" className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
-        {picks.map((p, i) => (
-          <li
-            key={p.href}
-            className={`hero-rise ${i === 2 ? 'col-span-2 md:col-span-1' : ''}`}
-            style={{ '--d': `${i * 80}ms` } as React.CSSProperties}
-          >
-            <Link
-              href={p.href}
-              className={`scene-dark group relative block overflow-hidden rounded-2xl bg-ocean-deep shadow-card ${
-                i === 2 ? 'aspect-[16/10] md:aspect-[4/5]' : 'aspect-[3/4] md:aspect-[4/5]'
-              }`}
-            >
-              <Image
-                src={p.image}
-                alt=""
-                fill
-                className="object-cover object-[50%_12%] transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none"
-                sizes="(min-width: 768px) 26rem, 50vw"
-              />
-              <span className="absolute inset-0 bg-gradient-to-t from-ocean-deep from-5% via-ocean-deep/40 via-40% to-transparent" />
-              <span className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
-                <span className="block text-lg font-extrabold leading-tight tracking-tight text-pirate-text sm:text-2xl">{p.name}</span>
-                <span className="mt-1 block text-sm text-pirate-text/80">{p.detail}</span>
+      <ul key={round} aria-live="polite" className="page-rise mt-6 grid grid-cols-3 gap-3 sm:mt-8 sm:gap-6">
+        {picks.map((p) => (
+          <li key={p.href}>
+            <Link href={p.href} className="block">
+              <span className="still block aspect-[4/5]">
+                <Image src={p.image} alt="" fill className="object-top" sizes="(min-width: 640px) 26rem, 33vw" />
               </span>
+              <span className="mt-3 block text-sm font-semibold leading-snug text-pirate-text sm:text-lg">{p.name}</span>
+              <span className="mt-0.5 hidden text-base text-pirate-muted sm:block">{p.detail}</span>
             </Link>
           </li>
         ))}

@@ -1,22 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
-import { Swords } from 'lucide-react'
 import Link from '@/components/ui/Link'
-import { getCharacterThumb } from '@/lib/constants/images'
 import type { Battle } from '@/types'
 
 const PREVIEW = 6
 
-type Outcome = { label: string; className: string }
-
-function outcomeFor(battle: Battle, slug: string): Outcome {
-  if (battle.winner === 'draw') return { label: 'Berabere', className: 'text-gold' }
-  if (battle.winner === 'interrupted') return { label: 'Yarım kaldı', className: 'text-pirate-muted' }
-  return battle.participantSlugs?.[battle.winner].includes(slug)
-    ? { label: 'Zafer', className: 'text-haki' }
-    : { label: 'Yenilgi', className: 'text-luffy' }
+function outcomeFor(battle: Battle, slug: string): string {
+  if (battle.winner === 'draw') return 'Berabere'
+  if (battle.winner === 'interrupted') return 'Yarım kaldı'
+  return battle.participantSlugs?.[battle.winner].includes(slug) ? 'Zafer' : 'Yenilgi'
 }
 
 export default function CharacterBattles({ battles, slug }: { battles: Battle[]; slug: string }) {
@@ -25,37 +18,21 @@ export default function CharacterBattles({ battles, slug }: { battles: Battle[];
 
   return (
     <>
-      <ul className="grid gap-3 lg:grid-cols-2">
-        {shown.map((battle) => {
-          const outcome = outcomeFor(battle, slug)
-          const sides = battle.participantSlugs
-          const rivals = (sides?.side1.includes(slug) ? sides?.side2 : sides?.side1) ?? []
-          const rivalImg = getCharacterThumb(rivals.find((r) => getCharacterThumb(r)) ?? '')
-          return (
-            <li key={battle.slug} className="lg:last:odd:col-span-2">
-              <Link
-                href="/battles"
-                className="group grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-4 rounded-xl border border-pirate-border bg-ocean-surface p-3 pr-4 transition-colors hover:border-gold/60"
-              >
-                <span className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg bg-ocean-elevated">
-                  {rivalImg
-                    ? <Image src={rivalImg} alt="" fill sizes="64px" className="object-cover object-top" />
-                    : <Swords aria-hidden className="h-6 w-6 text-pirate-muted" />}
-                </span>
-                <span className="min-w-0">
-                  <span className="line-clamp-2 text-base font-bold leading-snug text-pirate-text transition-colors group-hover:text-gold">{battle.name}</span>
-                  <span className="block truncate text-sm text-pirate-muted">{battle.arc}</span>
-                </span>
-                <span className={`text-sm font-bold ${outcome.className}`}>{outcome.label}</span>
-              </Link>
-            </li>
-          )
-        })}
+      <ul className="grid gap-x-16 sm:grid-cols-2">
+        {shown.map((battle) => (
+          <li key={battle.slug} className="border-t border-ink/10">
+            <Link href="/battles" className="row-link flex items-baseline justify-between gap-6 py-4">
+              <span className="min-w-0">
+                <span className="block text-base font-semibold">{battle.name}</span>
+                <span className="mt-0.5 block text-sm text-pirate-muted">{battle.arc}</span>
+              </span>
+              <span className="flex-shrink-0 text-sm text-pirate-muted">{outcomeFor(battle, slug)}</span>
+            </Link>
+          </li>
+        ))}
       </ul>
-      {battles.length > PREVIEW && (
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="btn-ghost mt-5">
-          {open ? 'Daha az göster' : `${battles.length - PREVIEW} savaş daha göster`}
-        </button>
+      {battles.length > PREVIEW && !open && (
+        <button type="button" onClick={() => setOpen(true)} className="btn-ghost mt-8">Daha Fazla Göster</button>
       )}
     </>
   )

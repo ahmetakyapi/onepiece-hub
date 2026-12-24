@@ -2,15 +2,19 @@ import { CHARACTERS } from '@/lib/constants/characters'
 import { POWER_LEVELS, STAT_LABELS, type PowerStats } from '@/lib/constants/power-levels'
 import type { Character } from '@/types'
 
-/* Güç verisi olan karakterler — /power, /power-ranking ve /vs aynı listeyi okur. */
+/* Güç verisi olan karakterler: /power, /power-ranking ve /vs aynı listeyi okur. */
 
 export type StatKey = keyof PowerStats['stats']
 export type SortKey = 'overall' | StatKey
 export type Fighter = { character: Character; power: PowerStats }
 
 export const STAT_KEYS: readonly StatKey[] = ['strength', 'speed', 'haki', 'devilFruit', 'intelligence', 'endurance']
+export const SORT_KEYS: readonly SortKey[] = ['overall', ...STAT_KEYS]
 
 export const statLabel = (key: SortKey) => (key === 'overall' ? 'Genel Güç' : STAT_LABELS[key].label)
+
+/** "Edward Newgate (Beyaz Sakal)" → "Edward Newgate" */
+export const shortName = (c: Character) => c.name.replace(/\s*\(.*\)/, '')
 
 export const statValue = (power: PowerStats, key: SortKey) => (key === 'overall' ? power.overall : power.stats[key])
 

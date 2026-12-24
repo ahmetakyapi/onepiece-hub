@@ -5,7 +5,9 @@ import Link from '@/components/ui/Link'
 import { useAuth } from '@/hooks/useAuth'
 import { useWatchedEpisodes } from '@/hooks/useWatchedEpisodes'
 import { ARCS } from '@/lib/constants/arcs'
-import AchievementShowcase from './AchievementShowcase'
+import PageHero from '@/components/wiki/PageHero'
+import Section from '@/components/related/Section'
+import BadgeList from './BadgeList'
 import { getBadges, getClosest } from './progress'
 
 type RemoteStats = {
@@ -57,7 +59,6 @@ export default function AchievementsClient() {
 
   const stats = useMemo(() => {
     const watchedSlugs = Array.from(watched)
-    // Group by arc to compute completed arcs
     let completedArcs = 0
     for (const arc of ARCS) {
       const arcEpisodeSlugs = new Set(arc.episodes.map(e => e.slug))
@@ -82,37 +83,22 @@ export default function AchievementsClient() {
   }, [watched, remote])
 
   const badges = useMemo(() => getBadges(stats), [stats])
-  const open = badges.filter((b) => b.unlocked).length
-  const [next] = getClosest(badges, 1)
+  const earned = badges.filter((b) => b.unlocked)
+  const remaining = getClosest(badges, badges.length)
 
   return (
-    <>
-      <section
-        aria-label="Rozet durumun"
-        className="mb-14 flex flex-col gap-6 rounded-2xl border border-pirate-border bg-ocean-surface p-5 sm:mb-20 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12"
-      >
-        <p className="flex flex-shrink-0 items-baseline gap-3">
-          <span className="stat-number text-5xl font-extrabold leading-none text-pirate-text sm:text-6xl">
-            {open}
-            <span className="text-pirate-muted">/{badges.length}</span>
-          </span>
-          <span className="text-base font-semibold text-pirate-muted">rozet açık</span>
-        </p>
-        {next && (
-          <p className="text-base text-pirate-muted lg:flex-1">
-            Sıradaki rozetin <span className="font-bold text-pirate-text">{next.achievement.name}</span>.{' '}
-            {next.achievement.description}, şu an {next.current}/{next.target}.
-          </p>
-        )}
+    <main className="page">
+      <PageHero title="Başarımlar" description={earned.length > 0 ? `${badges.length} rozetten ${earned.length} tanesi sende.` : `İzledikçe açılan ${badges.length} rozet.`}>
         {!loading && !user && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:max-w-[26rem]">
-            <p className="text-sm text-pirate-muted">Quiz, favori ve yorum rozetleri için hesabın olmalı.</p>
-            <Link href="/login?from=/achievements" className="btn-gold min-h-12 flex-shrink-0">Giriş Yap</Link>
-          </div>
+          <>
+            <Link href="/login?from=/achievements" className="btn-gold">Giriş Yap</Link>
+            <p className="text-sm text-pirate-muted">Quiz, favori ve yorum rozetleri hesap ister.</p>
+          </>
         )}
-      </section>
+      </PageHero>
 
-      <AchievementShowcase badges={badges} />
-    </>
+      {earned.length > 0 && <Section title="Kazandıkların" className="!mt-0"><BadgeList badges={earned} /></Section>}
+      {remaining.length > 0 && <Section title="Kalanlar" className={earned.length === 0 ? '!mt-0' : undefined}><BadgeList badges={remaining} /></Section>}
+    </main>
   )
 }

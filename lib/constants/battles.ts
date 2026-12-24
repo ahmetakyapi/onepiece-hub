@@ -1,11 +1,11 @@
 import type { Battle } from '@/types'
 
-export const BATTLE_CATEGORIES: Record<string, { label: string; color: string }> = {
-  epic: { label: 'Destansı', color: 'text-gold' },
-  emotional: { label: 'Duygusal', color: 'text-sea-light' },
-  rivalry: { label: 'Rekabet', color: 'text-luffy' },
-  war: { label: 'Savaş', color: 'text-fruit' },
-  'turning-point': { label: 'Dönüm Noktası', color: 'text-accent-emerald' },
+export const BATTLE_CATEGORIES: Record<string, { label: string }> = {
+  epic: { label: 'Destansı' },
+  emotional: { label: 'Duygusal' },
+  rivalry: { label: 'Rekabet' },
+  war: { label: 'Savaş' },
+  'turning-point': { label: 'Dönüm Noktası' },
 }
 
 export const BATTLES: Battle[] = [

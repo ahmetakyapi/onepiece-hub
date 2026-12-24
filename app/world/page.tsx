@@ -1,23 +1,25 @@
-import Image from 'next/image'
-import { tidy } from '@/components/lore/text'
+import { tidy } from '@/components/related/format'
+import Section from '@/components/related/Section'
 import PageHero from '@/components/wiki/PageHero'
-import { SEA_FACE, SEA_TONE, type MapLocation } from '@/components/world/map-data'
+import { JOURNEY_ORDER, type MapLocation } from '@/components/world/map-data'
 import WorldMap from '@/components/world/WorldMap'
 import { getArcBySlug } from '@/lib/constants/arcs'
 import { getCharacterBySlug } from '@/lib/constants/characters'
 import { getArcImage, getCharacterImage } from '@/lib/constants/images'
 import { LOCATIONS, SEAS } from '@/lib/constants/locations'
-import { cn } from '@/lib/utils'
 
 const SEA_NAMES = new Map(SEAS.map((s) => [s.slug, s.name]))
 
 /* Aynı arc'a bağlı iki durak aynı kapağı göstermesin */
 const COVER: Record<string, string> = { 'shells-town': 'koby-meppo' }
 
-const MAP_LOCATIONS: MapLocation[] = LOCATIONS.map((l) => ({
+/* Yolun dışında kalan iki durak (Mary Geoise, Laugh Tale) sona gelir */
+const step = (slug: string) => (JOURNEY_ORDER.includes(slug) ? JOURNEY_ORDER.indexOf(slug) : JOURNEY_ORDER.length)
+
+const MAP_LOCATIONS: MapLocation[] = [...LOCATIONS].sort((a, b) => step(a.slug) - step(b.slug)).map((l) => ({
   slug: l.slug,
   name: l.name,
-  sea: l.sea,
+  label: l.name.replace(/\s*(\(.*\)|Krallığı|Köyü|Archipelago|Kuni)$/, ''),
   seaName: SEA_NAMES.get(l.sea) ?? l.sea,
   type: l.type,
   description: tidy(l.description),
@@ -27,43 +29,26 @@ const MAP_LOCATIONS: MapLocation[] = LOCATIONS.map((l) => ({
   image: getArcImage(COVER[l.slug] ?? l.relatedArcs[0] ?? '') || getCharacterImage('roger'),
   arcs: l.relatedArcs.map((slug) => ({ slug, name: getArcBySlug(slug)?.name ?? slug })),
   characters: l.relatedCharacters
-    .map((slug) => ({ slug, name: getCharacterBySlug(slug)?.name ?? '' }))
+    .map((slug) => ({ slug, name: getCharacterBySlug(slug)?.name.replace(/\s*\(.*\)/, '') ?? '' }))
     .filter((c) => c.name !== '' && getCharacterImage(c.slug) !== ''),
 }))
 
 export default function WorldPage() {
   return (
-    <main className="relative z-10 min-h-screen pb-20 pt-24 sm:pt-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <PageHero
-          title="Dünya Haritası"
-          subtitle="Dört deniz, bir rota"
-          description="Hasır Şapkalar'ın Foosha'dan bugüne izlediği yol. Bir iğneye dokun, orada ne yaşandığını gör."
-          arcs={['jaya', 'skypiea', 'zou', 'amazon-lily', 'fish-man-island']}
-          stats={[
-            { value: LOCATIONS.length, label: 'Durak' },
-            { value: SEAS.length, label: 'Deniz ve kuşak' },
-          ]}
-        />
-        <WorldMap locations={MAP_LOCATIONS} seas={SEAS.map(({ slug, name }) => ({ slug, name }))} />
+    <main className="page">
+      <PageHero title="Dünya Haritası" description="Hasır Şapkalar'ın Foosha'dan bugüne izlediği yol." />
+      <WorldMap locations={MAP_LOCATIONS} />
 
-        <section aria-labelledby="seas" className="mt-16">
-          <h2 id="seas" className="mb-6 text-3xl font-extrabold text-pirate-text sm:text-4xl">Denizleri Tanı</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-            {SEAS.map((s) => (
-              <li key={s.slug} className="reveal grid grid-cols-[6rem_1fr] overflow-hidden rounded-2xl bg-ocean-surface shadow-card xl:grid-cols-1 xl:grid-rows-[auto_1fr]">
-                <div className="relative min-h-40 bg-ocean-elevated xl:h-48">
-                  <Image src={getCharacterImage(SEA_FACE[s.slug])} alt="" fill sizes="(min-width: 1280px) 300px, 96px" className="object-cover object-[50%_8%]" />
-                </div>
-                <div className="p-4 xl:p-5">
-                  <h3 className={cn('text-xl font-extrabold', SEA_TONE[s.slug].text)}>{s.name}</h3>
-                  <p className="mt-1.5 text-sm text-pirate-muted">{tidy(s.description)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <Section title="Denizler">
+        <dl className="grid gap-x-16 md:grid-cols-2">
+          {SEAS.map((s) => (
+            <div key={s.slug} className="border-t border-ink/10 py-6">
+              <dt className="text-lg font-semibold text-pirate-text">{s.name}</dt>
+              <dd className="mt-1.5 text-base text-pirate-muted">{tidy(s.description)}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
     </main>
   )
 }

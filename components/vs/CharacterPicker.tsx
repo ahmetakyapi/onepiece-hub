@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { X } from 'lucide-react'
 import SearchField from '@/components/related/SearchField'
-import { ROSTER, getFighter } from '@/components/power/roster'
+import { ROSTER, getFighter, shortName } from '@/components/power/roster'
 import { CHARACTERS } from '@/lib/constants/characters'
 import { getCharacterThumb } from '@/lib/constants/images'
 import { matchesSearch } from '@/lib/utils'
@@ -45,30 +45,30 @@ export default function CharacterPicker({ title, disabledSlug, onSelect, onClose
       onClose={onClose}
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
       data-lenis-prevent
-      className="m-auto h-[min(42rem,88dvh)] w-[min(44rem,calc(100vw-1.5rem))] max-w-none overflow-hidden rounded-2xl border border-pirate-border bg-ocean-surface p-0 text-pirate-text shadow-card backdrop:bg-black/70"
+      className="m-auto h-[min(42rem,88dvh)] w-[min(44rem,calc(100vw-1.5rem))] max-w-none overflow-hidden rounded-[1.25rem] bg-ocean-deep p-0 text-pirate-text backdrop:bg-black/70"
     >
       <div className="flex h-full flex-col">
-        <div className="border-b border-pirate-border p-4 sm:p-5">
+        <div className="p-4 sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-4">
-            <h2 className="text-xl font-extrabold">{title}</h2>
+            <h2 className="text-xl font-bold">{title}</h2>
             <button type="button" onClick={onClose} aria-label="Kapat" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-pirate-muted transition-colors hover:text-pirate-text">
               <X aria-hidden className="h-5 w-5" />
             </button>
           </div>
           <div className="flex"><SearchField autoFocus value={search} onChange={setSearch} label="Karakter ara" /></div>
         </div>
-        <div className="scrollbar-thin flex-1 overflow-y-auto p-4 sm:p-5">
+        <div className="scrollbar-thin flex-1 overflow-y-auto px-4 pb-4 sm:px-5 sm:pb-5">
           {results.length === 0 ? (
-            <p className="py-10 text-center text-base text-pirate-muted">Bu ada uyan karakter yok.</p>
+            <p className="py-10 text-base text-pirate-muted">Bu ada uyan karakter yok.</p>
           ) : (
-            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+            <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5">
               {results.map((c) => (
                 <li key={c.slug}>
-                  <button type="button" disabled={c.slug === disabledSlug} onClick={() => onSelect(c)} className="group w-full text-left disabled:cursor-not-allowed disabled:opacity-40">
-                    <span className="relative block aspect-[4/5] overflow-hidden rounded-lg bg-ocean-elevated ring-gold group-enabled:group-hover:ring-2">
-                      <Image src={getCharacterThumb(c.slug)} alt="" fill sizes="130px" className="object-cover object-top" />
+                  <button type="button" disabled={c.slug === disabledSlug} onClick={() => onSelect(c)} className="w-full text-left disabled:cursor-default disabled:opacity-40">
+                    <span className="still block aspect-[4/5] !rounded-xl">
+                      <Image src={getCharacterThumb(c.slug)} alt="" fill sizes="130px" className="object-top" />
                     </span>
-                    <span className="mt-1.5 line-clamp-2 text-sm font-semibold leading-tight">{c.name}</span>
+                    <span className="mt-2 line-clamp-2 text-sm font-semibold leading-tight">{shortName(c)}</span>
                   </button>
                 </li>
               ))}

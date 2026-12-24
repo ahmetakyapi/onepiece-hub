@@ -1,6 +1,6 @@
-import { ACHIEVEMENTS, type Achievement, type AchievementTier, type UserStats } from '@/lib/constants/achievements'
+import { ACHIEVEMENTS, type Achievement, type UserStats } from '@/lib/constants/achievements'
 
-export const EMPTY_STATS: UserStats = {
+const EMPTY_STATS: UserStats = {
   totalWatched: 0,
   totalArcsCompleted: 0,
   quizzesTaken: 0,
@@ -9,9 +9,6 @@ export const EMPTY_STATS: UserStats = {
   favoritesCount: 0,
   commentsCount: 0,
 }
-
-/** Kademe sırası: vitrin yukarıdan aşağı zorlaşır */
-export const TIERS: AchievementTier[] = ['bronze', 'silver', 'gold', 'legendary']
 
 /** Rozetin yüzü */
 const FACES: Record<string, string> = {
@@ -71,7 +68,7 @@ export function getBadges(stats: UserStats): Badge[] {
   })
 }
 
-/** Açılmaya en yakın kilitli rozetler */
+/** Kilitli rozetler, açılmaya en yakın olan başta */
 export function getClosest(badges: Badge[], count: number): Badge[] {
   return badges
     .filter((b) => !b.unlocked)

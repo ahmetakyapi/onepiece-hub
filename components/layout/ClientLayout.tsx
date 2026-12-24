@@ -8,10 +8,8 @@ import Footer from '@/components/layout/Footer'
    görünüp sonra örtülür. Görünürlüğü `html[data-intro]` CSS'i yönetir. */
 import Preloader from '@/components/motion/Preloader'
 
-const ScrollProgress = dynamic(() => import('@/components/layout/ScrollProgress'), { ssr: false })
 const RouteLoadingIndicator = dynamic(() => import('@/components/layout/RouteLoadingIndicator'), { ssr: false })
 const CommandPalette = dynamic(() => import('@/components/search/CommandPalette'), { ssr: false })
-const RippleEffect = dynamic(() => import('@/components/ui/RippleEffect'), { ssr: false })
 const ToastContainer = dynamic(() => import('@/components/ui/ToastContainer'), { ssr: false })
 const MobileBottomNav = dynamic(() => import('@/components/layout/MobileBottomNav'), { ssr: false })
 const RouteCurtain = dynamic(() => import('@/components/motion/RouteCurtain'), { ssr: false })
@@ -43,10 +41,8 @@ export function ClientLayout({ children }: Props) {
       <Preloader />
       <RouteCurtain />
       <SmoothScroll />
-      <ScrollProgress />
       <RouteLoadingIndicator />
       <CommandPalette />
-      <RippleEffect />
       <ToastContainer />
       <Header />
       <div id="main-content">{children}</div>

@@ -112,6 +112,12 @@ export function getArcImage(slug: string): string {
   return ARC_IMAGES[slug] ?? ''
 }
 
+/** Liste kartı için 16:10 kırpılmış kapak (`public/arcs/thumbs/`, 560px).
+ *  Tam kapak dikey; kart onun yarısını hiç göstermeden indiriyordu. */
+export function getArcThumb(slug: string): string {
+  return getArcImage(slug).replace('/arcs/', '/arcs/thumbs/')
+}
+
 export function getCharacterImage(slug: string): string {
   return CHARACTER_IMAGES[slug] ?? ''
 }

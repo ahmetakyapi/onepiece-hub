@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ═══ Design Tokens: Sinematik Okyanus ═══════════════════════════════════
+/* ═══ Design Tokens: Sakin Arşiv ═══════════════════════════════════
    Renkler RGB KANAL ÜÇLÜSÜ olarak yazılır (`6 14 26`, `#060e1a` değil).
    Sebep: `tailwind.config.ts` bunları `rgb(var(--x) / <alpha-value>)` ile
    sarar — böylece hem `bg-ocean-deep` hem `bg-ocean-deep/40` çalışır ve
@@ -16,7 +16,6 @@
    ─────────────────────────────────────────────────────────────────────── */
 :root {
   --font-sans: 'Manrope';
-  --font-mono: 'Space Mono';
 }
 
 /* `.scene-dark` — görsel sahnesi: afiş, kapak, hero, poster gibi fotoğraf
@@ -25,145 +24,49 @@
    görseli krem rengine boyamaz, metin açık kalır. Yeni görsel kartında
    sabit beyaz yazmak yerine kutuya `scene-dark` ver. */
 :root, .scene-dark {
-  /* ── Zemin merdiveni ────────────────────────────────────────────────
-     deep = sayfa zemini · surface/elevated = kart · mid/shallow/light =
-     dekoratif degrade dolguları (yukarı çıktıkça görsel ağırlık artar). */
-  --ocean-deep:      6 14 26;      /* #060e1a */
-  --ocean-surface:  12 24 41;      /* #0c1829 */
-  --ocean-elevated: 17 31 54;      /* #111f36 */
-  --ocean-mid:      20 48 82;      /* #143052 */
-  --ocean-shallow:  26 64 112;     /* #1a4070 */
-  --ocean-light:    30 74 122;     /* #1e4a7a */
+  /* Zemin merdiveni: sayfa · yüzey · görsel yeri ve üzerine gelme */
+  --ocean-deep:      8 13 21;      /* #080d15 */
+  --ocean-surface:  16 23 34;      /* #101722 */
+  --ocean-elevated: 24 33 47;      /* #18212f */
 
   /* ── Vurgu: altın pusula ─────────────────────────────────────────── */
   --gold:          244 163 0;      /* #f4a300 */
-  --gold-bright:   251 191 36;     /* #fbbf24 */
-  --gold-dim:      179 121 0;      /* #b37900 */
-  --gold-soft:      61 42 0;       /* #3d2a00 — koyu dolgu */
-  --gold-glow:     122 82 0;       /* #7a5200 */
 
   /* ── Vurgu: deniz ────────────────────────────────────────────────── */
-  --sea:            30 144 255;    /* #1e90ff */
   --sea-light:      96 184 255;    /* #60b8ff — metin olarak okunan varyant */
-  --sea-soft:       10 42 77;      /* #0a2a4d */
-  --sea-glow:       13 58 107;     /* #0d3a6b */
 
   /* ── Vurgu: luffy kırmızısı ──────────────────────────────────────── */
   --luffy:         231 76 60;      /* #e74c3c */
-  --luffy-soft:     61 20 16;      /* #3d1410 */
-  --luffy-glow:    122 40 32;      /* #7a2820 */
 
   /* ── Metin merdiveni ─────────────────────────────────────────────── */
-  --pirate-text:   232 234 240;    /* #e8eaf0 */
-  --pirate-muted:  164 173 194;    /* #a4adc2 — koyu zeminde AA üstü */
-  --pirate-dim:     92 118 150;    /* #5c7696 — pasif/izlenmemiş */
-  --pirate-border:  28 58 92;      /* #1c3a5c */
+  --pirate-text:   240 242 246;    /* #f0f2f6 */
+  --pirate-muted:  156 166 181;    /* #9ca6b5 — koyu zeminde AA üstü */
+  --pirate-dim:     98 108 124;    /* #626c7c — pasif/izlenmemiş */
+  --pirate-border:  42 52 68;      /* #2a3444 */
 
   /* ── Kategori: şeytan meyvesi · haki · şichibukai ─────────────────── */
-  --fruit-light:   216 180 254;    /* #d8b4fe */
   --fruit:         192 132 252;    /* #c084fc */
-  --fruit-strong:  168 85 247;     /* #a855f7 */
-  --fruit-deep:    147 51 234;     /* #9333ea */
 
   /* ── Durum: izlendi / tamamlandı ─────────────────────────────────── */
   --haki:           34 197 94;     /* #22c55e */
   --haki-deep:      22 163 74;     /* #16a34a */
 
-  /* Güç istatistik skalasının altıncı tonu (dayanıklılık). Marka paletinde
-     beş renk var; altıncı istatistik için turuncu gerekiyor. Yalnızca
-     `STAT_LABELS` kullanır. */
-  --stat-endurance: 249 115 22;    /* #f97316 */
-
-  /* ── İçerik vurgu skalası ─────────────────────────────────────────────
-     10 saga · 4 deniz · 6 meyve türü · 5 tehlike seviyesi · 4 başarım
-     kademesi gibi ÇOK ÖĞELİ içerik sınıflandırmaları için ayırt edici
-     renk skalası. Marka paleti (gold/sea/luffy/fruit/haki) beş renk taşır,
-     bu sınıflandırmalar daha fazlasını istiyor.
-
-     Neden token: bunlar daha önce ham `cyan-400` / `emerald-400` /
-     `amber-300` gibi 300-400 seviye Tailwind sınıflarıyla yazılıyordu.
-     Koyu zeminde okunuyorlardı ama light temada parşömen/beyaz üstünde
-     1.2–1.8:1 kontrasta düşüp GÖRÜNMEZ oluyorlardı. `fruit` token'ında
-     çözülen aynı sızıntının tekrarı — çözüm de aynı: light'ta 700-800
-     seviye koyu karşılığa dönen token.
-
-     Ham `cyan-*` / `emerald-*` / `amber-*` / `teal-*` / `rose-*` /
-     `pink-*` / `indigo-*` / `orange-*` sınıfı YAZMA — bunları kullan.
-
-     Ekip kimlik renkleri (`CREW_GRADIENTS`) hâlâ AYRI: onlar degradeli
-     görsel kimlik, metin kontrastı taşımıyorlar. */
-  --accent-cyan:    34 211 238;    /* #22d3ee */
-  --accent-teal:    45 212 191;    /* #2dd4bf */
+  /* Meyve çizimlerinin tür tonları (yalnız `FruitArt`) */
   --accent-emerald: 52 211 153;    /* #34d399 */
   --accent-lime:    74 222 128;    /* #4ade80 */
   --accent-amber:  251 191 36;     /* #fbbf24 */
-  --accent-orange: 251 146 60;     /* #fb923c */
-  --accent-rose:   251 113 133;    /* #fb7185 */
   --accent-pink:   244 114 182;    /* #f472b6 */
-  --accent-indigo: 129 140 248;    /* #818cf8 */
-  --accent-silver: 209 213 219;    /* #d1d5db */
-  --accent-bronze: 217 119 6;      /* #d97706 */
-
-  /* Dünya haritasının okyanus zemini. Sayfa zemininden AYRI token, çünkü
-     harita light temada da "deniz" gibi görünmeli: `ocean-deep`e bağlıyken
-     light'ta parşömen üstüne parşömen çiziliyordu ve harita kayboluyordu.
-     Tasarım dokümanı light haritayı mavi tonlu açık zemin olarak veriyor. */
-  --map-ground-outer:  6 14 26;    /* #060e1a */
-  --map-ground-inner: 12 24 41;    /* #0c1829 */
 
   /* Metin yönünde saydam katman — dark'ta beyaz yıkama */
   --ink: 255 255 255;
 
-  /* ── Yüzey reçeteleri (tema başına yeniden yazılır) ───────────────── */
-  --glass-bg:          linear-gradient(168deg, rgb(12 24 41 / 0.88) 0%, rgb(8 16 30 / 0.82) 100%);
-  --glass-border:      rgb(var(--sea) / 0.10);
-  --glass-shadow:      inset 0 1px 0 rgb(255 255 255 / 0.03), inset 0 -1px 0 rgb(0 0 0 / 0.1), 0 8px 32px rgb(2 6 23 / 0.4), 0 2px 8px rgb(2 6 23 / 0.2);
-
-  --elevated-bg:       linear-gradient(168deg, rgb(14 28 48 / 0.95) 0%, rgb(8 16 30 / 0.92) 100%);
-  --elevated-border:   rgb(var(--sea) / 0.14);
-  --elevated-shadow:   inset 0 1px 0 rgb(255 255 255 / 0.04), 0 24px 48px rgb(2 6 23 / 0.5), 0 12px 24px rgb(2 6 23 / 0.3), 0 0 0 1px rgb(0 0 0 / 0.1);
-
-  --surface-bg:        linear-gradient(168deg, rgb(14 28 48 / 0.97) 0%, rgb(6 14 26 / 0.98) 100%);
-  --surface-border:    rgb(var(--sea) / 0.15);
-  --surface-shadow:    0 32px 64px rgb(2 6 23 / 0.6), 0 0 0 1px rgb(0 0 0 / 0.15);
-
-  --bento-bg:          linear-gradient(168deg, rgb(12 24 41 / 0.85) 0%, rgb(8 16 30 / 0.78) 100%);
-  --bento-border:      rgb(var(--sea) / 0.08);
-
-  --chip-bg:           rgb(12 24 41 / 0.6);
-  --chip-border:       rgb(var(--sea) / 0.15);
-
-  --shadow-card:       0 14px 34px rgb(2 6 23 / 0.3);
-  --shadow-card-hover: 0 24px 48px rgb(2 6 23 / 0.4), 0 0 60px rgb(var(--gold) / 0.04);
-  --shadow-inner-glow: inset 0 1px 0 rgb(255 255 255 / 0.04), inset 0 -1px 0 rgb(0 0 0 / 0.08);
-  --shadow-lift:       inset 0 1px 0 rgb(255 255 255 / 0.05), 0 24px 48px rgb(2 6 23 / 0.5), 0 12px 24px rgb(2 6 23 / 0.3), 0 0 0 1px rgb(var(--gold) / 0.06);
-
-  /* Birincil CTA — dark'ta altın zemin üstünde koyu metin */
-  --btn-gold-fg:       rgb(var(--ocean-deep));
-  --btn-gold-bg:       linear-gradient(135deg, rgb(var(--gold)) 0%, rgb(232 150 10) 100%);
-
-  /* Dekoratif zemin yoğunlukları */
-  --noise-opacity: 0.2;
-  --noise-blend: overlay;
-  --orb-opacity: 0.7;
-
   /* Radius system */
-  --radius-sm: 8px;
-  --radius-md: 14px;
   --radius-lg: 20px;
-  --radius-xl: 28px;
-  --radius-2xl: 36px;
-
-  /* Spacing rhythm */
-  --space-section: clamp(4rem, 8vw, 7rem);
 
   /* Animation */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Noise overlay (inline SVG as base64) */
-  --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
 }
 
 /* ═══ Light — "gündüz seferi" ════════════════════════════════════════════
@@ -176,95 +79,33 @@
    kullanılıyor — orada ham lacivert çok sert bir çizgi yapardı.
    ─────────────────────────────────────────────────────────────────────── */
 [data-theme='light'] {
-  --ocean-deep:     244 241 232;   /* #f4f1e8 parşömen — sayfa zemini */
+  --ocean-deep:     249 247 242;   /* #f9f7f2 parşömen — sayfa zemini */
   --ocean-surface:  255 255 255;   /* #ffffff kart */
-  --ocean-elevated: 255 255 255;   /* light'ta yükseklik gölgeyle kurulur */
-  --ocean-mid:      219 231 242;   /* #dbe7f2 */
-  --ocean-shallow:  195 216 234;   /* #c3d8ea */
-  --ocean-light:    169 200 224;   /* #a9c8e0 */
+  --ocean-elevated: 239 235 226;   /* #efebe2 — görsel yeri, üzerine gelme */
 
   --gold:          192 127 0;      /* #c07f00 */
-  --gold-bright:   224 169 46;     /* #e0a92e */
-  --gold-dim:      138 91 0;       /* #8a5b00 */
-  --gold-soft:     247 239 219;    /* #f7efdb — açık dolgu */
-  --gold-glow:     243 226 189;    /* #f3e2bd */
 
-  --sea:            30 91 158;     /* #1e5b9e */
   --sea-light:      26 84 144;     /* #1a5490 — parşömende okunan varyant */
-  --sea-soft:      219 231 242;    /* #dbe7f2 */
-  --sea-glow:      195 216 234;    /* #c3d8ea */
 
   --luffy:         192 57 43;      /* #c0392b */
-  --luffy-soft:    250 234 229;    /* #faeae5 */
-  --luffy-glow:    243 213 205;    /* #f3d5cd */
 
   --pirate-text:    16 28 45;      /* #101c2d */
   --pirate-muted:   74 84 99;      /* #4a5463 */
   --pirate-dim:    154 167 181;    /* #9aa7b5 */
-  --pirate-border: 220 218 211;    /* rgba(6,14,26,.1) ⊕ parşömen */
+  --pirate-border: 226 222 212;    /* rgba(6,14,26,.1) ⊕ parşömen */
 
-  --fruit-light:   139 92 246;     /* #8b5cf6 */
   --fruit:         124 58 237;     /* #7c3aed */
-  --fruit-strong:  109 40 217;     /* #6d28d9 */
-  --fruit-deep:     91 33 182;     /* #5b21b6 */
 
   --haki:           22 163 74;     /* #16a34a */
   --haki-deep:      21 128 61;     /* #15803d */
 
-  --stat-endurance: 194 65 12;     /* #c2410c — parşömende okunur turuncu */
-
-  /* İçerik vurgu skalasının light karşılıkları — 700/800 seviye.
-     Aynı ayırt ediciliği korur ama beyaz kart / parşömen üstünde
-     WCAG AA (4.5:1) eşiğini geçer. */
-  --accent-cyan:     14 116 144;   /* #0e7490 cyan-700 */
-  --accent-teal:     15 118 110;   /* #0f766e teal-700 */
   --accent-emerald:   4 120 87;    /* #047857 emerald-700 */
   --accent-lime:     21 128 61;    /* #15803d green-700 */
   --accent-amber:   180 83 9;      /* #b45309 amber-700 */
-  --accent-orange:  194 65 12;     /* #c2410c orange-700 */
-  --accent-rose:    190 18 60;     /* #be123c rose-700 */
   --accent-pink:    190 24 93;     /* #be185d pink-700 */
-  --accent-indigo:   67 56 202;    /* #4338ca indigo-700 */
-  --accent-silver:   71 85 105;    /* #475569 slate-600 */
-  --accent-bronze:  146 64 14;     /* #92400e amber-800 */
-
-  /* Light harita zemini — mavi tonlu açık deniz (tasarım § 10). */
-  --map-ground-outer: 232 238 243; /* #e8eef3 */
-  --map-ground-inner: 220 233 244; /* #dce9f4 */
 
   --ink: 6 14 26;                  /* light'ta koyu yıkama */
 
-  /* Cam yerine kâğıt: beyaz yüzey + yumuşak gölge, blur korunur */
-  --glass-bg:          linear-gradient(168deg, rgb(255 255 255 / 0.86) 0%, rgb(255 255 255 / 0.74) 100%);
-  --glass-border:      rgb(6 14 26 / 0.10);
-  --glass-shadow:      0 2px 8px rgb(6 14 26 / 0.04), 0 1px 2px rgb(6 14 26 / 0.03);
-
-  --elevated-bg:       linear-gradient(168deg, rgb(255 255 255 / 0.97) 0%, rgb(252 251 247 / 0.95) 100%);
-  --elevated-border:   rgb(6 14 26 / 0.12);
-  --elevated-shadow:   0 12px 32px rgb(6 14 26 / 0.10), 0 4px 10px rgb(6 14 26 / 0.05);
-
-  --surface-bg:        linear-gradient(168deg, rgb(255 255 255 / 0.99) 0%, rgb(250 248 243 / 0.98) 100%);
-  --surface-border:    rgb(6 14 26 / 0.14);
-  --surface-shadow:    0 24px 64px rgb(6 14 26 / 0.16), 0 0 0 1px rgb(6 14 26 / 0.04);
-
-  --bento-bg:          linear-gradient(168deg, rgb(255 255 255 / 0.9) 0%, rgb(252 251 247 / 0.8) 100%);
-  --bento-border:      rgb(6 14 26 / 0.09);
-
-  --chip-bg:           rgb(255 255 255 / 0.8);
-  --chip-border:       rgb(6 14 26 / 0.12);
-
-  --shadow-card:       0 2px 8px rgb(6 14 26 / 0.05), 0 1px 2px rgb(6 14 26 / 0.03);
-  --shadow-card-hover: 0 10px 26px rgb(6 14 26 / 0.10), 0 2px 6px rgb(6 14 26 / 0.04);
-  --shadow-inner-glow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(6 14 26 / 0.04);
-  --shadow-lift:       0 14px 32px rgb(6 14 26 / 0.12), 0 4px 10px rgb(6 14 26 / 0.05), 0 0 0 1px rgb(var(--gold) / 0.12);
-
-  /* Light'ta altın koyu → üstündeki metin beyaz olmalı */
-  --btn-gold-fg:       #ffffff;
-  --btn-gold-bg:       linear-gradient(120deg, rgb(var(--gold)) 0%, rgb(var(--gold-dim)) 100%);
-
-  --noise-opacity: 0.5;
-  --noise-blend: multiply;
-  --orb-opacity: 0.55;
 }
 
 /* ─── Base ──────────────────────────────────────────────────────────────── */
@@ -315,7 +156,6 @@ h1 { letter-spacing: -0.035em; line-height: 1.06; }
 h2 { letter-spacing: -0.028em; line-height: 1.14; }
 h3 { letter-spacing: -0.02em;  line-height: 1.22; }
 
-
 p, li {
   text-wrap: pretty; /* tek kelimelik son satırları (orphan) engeller */
 }
@@ -323,36 +163,6 @@ p, li {
 /* Rakamlar her yerde hizalı — bölüm sayıları, ödüller, istatistikler */
 time, kbd, .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-/* Noise texture overlay on body — lightweight */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: var(--noise);
-  background-size: 200px 200px;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: var(--noise-opacity);
-  mix-blend-mode: var(--noise-blend);
-  will-change: auto;
-}
-
-/* Ambient gradient orbs — unique to each page scroll position.
-   Kept subtle to avoid sustained compositing cost on scroll while
-   preserving the signature ocean-glow look. */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 600px 400px at 15% 10%, rgb(var(--gold) / 0.07), transparent),
-    radial-gradient(ellipse 500px 500px at 85% 20%, rgb(var(--sea) / 0.09), transparent),
-    radial-gradient(ellipse 400px 300px at 50% 85%, rgb(var(--luffy) / 0.04), transparent);
-  opacity: var(--orb-opacity);
-  pointer-events: none;
-  z-index: 0;
 }
 
 /* ─── Selection ─────────────────────────────────────────────────────────── */
@@ -364,368 +174,33 @@ body::after {
 /* ─── Scrollbar ─────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgb(var(--gold) / 0.3), rgb(var(--sea) / 0.3));
-  border-radius: 999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, rgb(var(--gold) / 0.5), rgb(var(--sea) / 0.5));
-}
+::-webkit-scrollbar-thumb { background: rgb(var(--ink) / 0.18); border-radius: 999px; }
 
 .scrollbar-thin::-webkit-scrollbar { width: 3px; height: 3px; }
 .scrollbar-thin { scrollbar-width: thin; scrollbar-color: rgb(var(--gold) / 0.2) transparent; }
 
-/* ─── Mobile performance fixes ─────────────────────────────────────────── */
-@media (max-width: 640px) {
-  body { background-attachment: scroll; }
-  /* Disable noise overlay on mobile — mix-blend-mode is expensive */
-  body::before { display: none; }
-  /* Simplify ambient orbs on mobile */
-  body::after { opacity: calc(var(--orb-opacity) * 0.7); }
-  /* Reduce blur intensity on mobile for smoother compositing */
-  .glass-elevated { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-  .surface { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-  .bento-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .tag { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  /* Reduce orb blur on mobile */
-  .orb { filter: blur(40px); }
-  .ocean-glow { filter: blur(50px); }
-}
-
-/* ─── Desktop backdrop-filter trim ────────────────────────────────────────
-   Tiny elements (chip, tag) don't need blur to read — the bg already has
-   enough contrast. Cutting blur here removes dozens of paint layers. */
-@media (min-width: 641px) {
-  .chip { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-}
-
 /* ─── Components ────────────────────────────────────────────────────────── */
 @layer components {
 
-  /* ── Eyebrow — işlevsel etiket ────────────────────────────────────────
-     Yalnız işlevsel/veri etiketleri (stat başlığı, kart içi alan adı,
-     rozet). Başlık üstü süs kicker'ı olarak KULLANILMAZ — kaldırıldılar,
-     bkz. CLAUDE.md § Tipografi.
-
-     Okunur etiket (Ekim 2026, sahibinin isteği): Manrope, normal harf,
-     en az 12px. Eskiden 10px Space Mono + büyük harf + 0.2em aralıktı;
-     149 kullanımda okunmuyordu ("KONUM", "ÖNE ÇIKAN KARAKTERLER").
-     Metin elle yazıldığı gibi görünür — Title Case'i kaynak taşır.
-     Rakamın kendisi mono kalacaksa yanına `font-mono` ayrıca yazılır. */
-  .eyebrow {
-    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
-    font-weight: 600;
-    font-size: 0.8125rem;
-    line-height: 1.3;
-    letter-spacing: 0;
-  }
-  .eyebrow-lg {
-    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
-    font-weight: 600;
-    font-size: 0.875rem;
-    line-height: 1.3;
-    letter-spacing: 0;
-  }
-
-  /* ── Glass v2: Multi-layer glassmorphism ─────────────────────────────
-     Light temada "cam" yerine kâğıt reçetesi devreye girer (bkz. token
-     bloğu) — blur korunur ama zemin beyaz, gölge yumuşar. */
-  .glass {
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
-    border-radius: var(--radius-lg);
-  }
-
-  /* Elevated glass — modals, dropdowns, popovers */
-  .glass-elevated {
-    background: var(--elevated-bg);
-    border: 1px solid var(--elevated-border);
-    box-shadow: var(--elevated-shadow);
-    -webkit-backdrop-filter: blur(20px) saturate(1.3);
-    backdrop-filter: blur(20px) saturate(1.3);
-    border-radius: var(--radius-lg);
-  }
-
-  /* Surface v2 — strong background for modals/panels */
-  .surface {
-    background: var(--surface-bg);
-    border: 1px solid var(--surface-border);
-    box-shadow: var(--surface-shadow);
-    -webkit-backdrop-filter: blur(24px) saturate(1.4);
-    backdrop-filter: blur(24px) saturate(1.4);
-    border-radius: var(--radius-xl);
-  }
-
-  /* ── Pill chip / badge — refined ───────────────────────────────────── */
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    border-radius: 999px;
-    border: 1px solid var(--chip-border);
-    background: var(--chip-bg);
-    padding: 0.6rem 1.05rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: rgb(var(--pirate-text));
-    transition: color 0.3s, border-color 0.3s, background-color 0.3s;
-    cursor: pointer;
-    user-select: none;
-  }
-  .chip:hover {
-    border-color: rgb(var(--gold) / 0.35);
-    background: rgb(var(--gold) / 0.08);
-  }
-
-  /* ── Gradient Texts ───────────────────────────────────────────────────
-     Her biri ÖNCE solid rengini alır, degrade kırpması `@supports` içinde.
-
-     Neden: `-webkit-text-fill-color: transparent` koşulsuz yazılıyordu.
-     `background-clip: text` desteklenmeyen bir yerde harfin dolgusu şeffaf
-     kalıyor ama arkasına degrade basılmıyor — metin tamamen görünmez oluyordu.
-     Kırpma çalışmadığında geriye okunur bir renk kalmalı.
-
-     Degradeler de token'lı: light temada koyu altın/deniz uçlarına döner. */
-  .text-gold-gradient { color: rgb(var(--gold)); }
-  .text-gold-shimmer  { color: rgb(var(--gold)); }
-
-  @supports (background-clip: text) or (-webkit-background-clip: text) {
-    .text-gold-gradient {
-      background: linear-gradient(135deg, rgb(var(--gold)) 0%, rgb(var(--gold-bright)) 40%, rgb(var(--gold)) 80%);
-      background-size: 200% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    /* Gold shimmer sweep — slow highlight that travels across the text */
-    .text-gold-shimmer {
-      background: linear-gradient(
-        110deg,
-        rgb(var(--gold)) 0%,
-        rgb(var(--gold)) 30%,
-        rgb(var(--gold-bright)) 45%,
-        rgb(var(--gold-bright)) 50%,
-        rgb(var(--gold-bright)) 55%,
-        rgb(var(--gold)) 70%,
-        rgb(var(--gold)) 100%
-      );
-      background-size: 220% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: text-shimmer-sweep 6s linear infinite;
-    }
-
-
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .text-gold-shimmer { animation: none; }
-  }
-
-  /* ── Button System v2 — more premium feel ──────────────────────────── */
-
-  /* Gold CTA — primary action.
-     Metin rengi token: dark'ta altın zemin açık → koyu metin; light'ta
-     altın koyulaşıyor → beyaz metin. Sabit `#060e1a` bırakılırsa light
-     temada kontrast düşüyordu. */
-  .btn-gold {
-    position: relative;
+  /* ── Düğmeler: ekranda tek altın düğme, ikincisi düz yüzey ──────────── */
+  .btn-gold, .btn-ghost {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: var(--radius-md);
-    background: var(--btn-gold-bg);
-    padding: 0.75rem 1.5rem;
-    font-size: 0.9375rem;
-    font-weight: 700;
-    color: var(--btn-gold-fg);
-    box-shadow:
-      0 4px 16px rgb(var(--gold) / 0.3),
-      0 1px 3px rgb(var(--gold) / 0.2),
-      inset 0 1px 0 rgb(255 255 255 / 0.2);
-    transition: all 0.35s var(--ease-out-expo);
-    overflow: hidden;
-    isolation: isolate;
-  }
-  .btn-gold::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgb(255 255 255 / 0.25) 0%, transparent 50%);
-    opacity: 0;
-    transition: opacity 0.35s var(--ease-out-expo);
-  }
-  .btn-gold:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      0 8px 32px rgb(var(--gold) / 0.4),
-      0 4px 12px rgb(var(--gold) / 0.25),
-      inset 0 1px 0 rgb(255 255 255 / 0.3);
-  }
-  .btn-gold:hover::before { opacity: 1; }
-  .btn-gold:active {
-    transform: translateY(0) scale(0.97);
-    box-shadow: 0 2px 8px rgb(var(--gold) / 0.2);
-  }
-
-  /* Luffy red CTA */
-  .btn-luffy {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: var(--radius-md);
-    background: linear-gradient(135deg, rgb(var(--luffy)) 0%, rgb(192 57 43) 100%);
-    padding: 0.75rem 1.5rem;
-    font-size: 0.9375rem;
-    font-weight: 700;
-    color: white;
-    box-shadow:
-      0 4px 16px rgb(var(--luffy) / 0.3),
-      inset 0 1px 0 rgb(255 255 255 / 0.15);
-    transition: all 0.35s var(--ease-out-expo);
-  }
-  .btn-luffy:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 32px rgb(var(--luffy) / 0.4);
-  }
-  .btn-luffy:active { transform: translateY(0) scale(0.97); }
-
-  /* Ghost button — outline/subtle */
-  .btn-ghost {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: var(--radius-md);
-    background: rgb(var(--ocean-surface) / 0.4);
-    border: 1px solid rgb(var(--sea) / 0.16);
-    padding: 0.75rem 1.5rem;
+    min-height: 2.75rem;
+    border-radius: 999px;
+    padding: 0.625rem 1.375rem;
     font-size: 0.9375rem;
     font-weight: 600;
-    color: rgb(var(--pirate-text));
-    transition: all 0.35s var(--ease-out-expo);
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, scale 0.15s ease;
   }
-  .btn-ghost:hover {
-    background: rgb(var(--sea) / 0.08);
-    border-color: rgb(var(--sea) / 0.3);
-    color: rgb(var(--sea));
-    transform: translateY(-1px);
-  }
-  .btn-ghost:active { transform: scale(0.97); }
-
-  /* ── Progress bar ──────────────────────────────────────────────────── */
-  .progress-bar {
-    height: 4px;
-    border-radius: 999px;
-    background: rgb(var(--pirate-border) / 0.5);
-    overflow: hidden;
-  }
-  .progress-bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgb(var(--gold-dim)), rgb(var(--gold-bright)));
-    transition: width 0.5s var(--ease-out-expo);
-  }
-
-  /* ── Link hover — sophisticated underline ──────────────────────────── */
-  /* Alt çizgi `width` yerine `scaleX` ile açılır: her hover'da layout
-     tetiklemek yerine GPU'da bileşiklenir. Degrade tam genişlikte durduğu
-     için açılırken sıkışık görünür, açıldığında birebir aynı. */
-
-  /* ── Shine sweep on hover — premium ────────────────────────────────── */
-
-  /* ── Card lift effect — enhanced ───────────────────────────────────── */
-
-  /* ── Glow pulse for featured items ─────────────────────────────────── */
-  .glow-pulse {
-    animation: glow-pulse 3s ease-in-out infinite;
-  }
-
-  /* ── Section divider — animated gradient line ──────────────────────── */
-
-  /* ── Bento card — for grid layouts ─────────────────────────────────── */
-  .bento-card {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-xl);
-    background: var(--bento-bg);
-    border: 1px solid var(--bento-border);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    transition: all 0.5s var(--ease-out-expo);
-  }
-  .bento-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      135deg,
-      rgb(var(--gold) / 0.12),
-      rgb(var(--sea) / 0.12),
-      transparent 60%
-    );
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    -webkit-mask-composite: xor;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.5s var(--ease-out-expo);
-  }
-  .bento-card:hover {
-    border-color: rgb(var(--sea) / 0.2);
-    box-shadow: var(--shadow-card-hover);
-  }
-  .bento-card:hover::before {
-    opacity: 1;
-  }
-
-  /* ── Tag pill — for categories ─────────────────────────────────────── */
-  /* 12px, normal harf — eskiden 10.4px + büyük harfti ("LUFFY",
-     "EAST-BLUE"); okunur etiket kuralı, bkz. `.eyebrow`. */
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.35;
-    background: rgb(var(--sea) / 0.1);
-    color: rgb(var(--pirate-text) / 0.85);
-    border: 1px solid rgb(var(--sea) / 0.1);
-  }
-
-  /* ── Scroll reveal line (decorative) ───────────────────────────────── */
-  .reveal-line {
-    width: 2px;
-    background: linear-gradient(
-      180deg,
-      transparent,
-      rgb(var(--gold) / 0.4) 20%,
-      rgb(var(--sea) / 0.4) 80%,
-      transparent
-    );
-    border-radius: 999px;
-  }
-
-  /* ── Floating orb decorative ───────────────────────────────────────── */
-  .orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(60px);
-    pointer-events: none;
-    will-change: transform;
-  }
+  .btn-gold { background: rgb(244 163 0); color: rgb(8 13 21); }
+  .btn-gold:hover { background: rgb(255 183 38); }
+  .btn-ghost { background: rgb(var(--ink) / 0.08); color: rgb(var(--pirate-text)); }
+  .btn-ghost:hover { background: rgb(var(--ink) / 0.14); }
+  .btn-gold:active, .btn-ghost:active { scale: 0.97; }
 
   /* ── Number display — for stats ────────────────────────────────────── */
   .stat-number {
@@ -733,68 +208,6 @@ body::after {
     font-feature-settings: 'tnum';
     letter-spacing: -0.02em;
   }
-
-  /* ── Wanted Poster — One Piece bounty poster style ───────────────── */
-  .wanted-poster {
-    position: relative;
-    background-image:
-      radial-gradient(circle at 30% 20%, rgb(var(--gold) / 0.06), transparent 60%),
-      radial-gradient(circle at 70% 80%, rgb(var(--gold) / 0.04), transparent 50%);
-    box-shadow: var(--shadow-card), var(--shadow-inner-glow);
-    transition: all 0.5s var(--ease-out-expo);
-  }
-  .wanted-poster:hover {
-    box-shadow:
-      var(--shadow-card-hover),
-      0 0 40px rgb(var(--gold) / 0.08),
-      var(--shadow-inner-glow);
-    transform: translateY(-4px);
-  }
-}
-
-/* ─── Wave SVG ──────────────────────────────────────────────────────────── */
-.wave-bg {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  overflow: hidden;
-  line-height: 0;
-}
-.wave-bg svg {
-  position: relative;
-  display: block;
-  width: calc(100% + 1.3px);
-  height: 120px;
-}
-
-/* ─── Ocean decorative elements ──────────────────────────────────────── */
-.ocean-glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.06;
-  pointer-events: none;
-}
-.ocean-glow-sea {
-  background: radial-gradient(circle, rgb(var(--sea) / 0.8), transparent 70%);
-}
-.ocean-glow-gold {
-  background: radial-gradient(circle, rgb(var(--gold) / 0.6), transparent 70%);
-}
-
-.section-ocean {
-  position: relative;
-  overflow: hidden;
-}
-.section-ocean::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -10%;
-  width: 120%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(var(--sea) / 0.15), rgb(var(--gold) / 0.1), transparent);
 }
 
 /* ─── Focus states — premium ring ─────────────────────────────────────── */
@@ -810,96 +223,11 @@ input[type="email"],
 input[type="password"],
 input[type="search"],
 textarea {
-  transition: all 0.35s var(--ease-out-expo);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 input:focus,
 textarea:focus {
   box-shadow: 0 0 0 3px rgb(var(--gold) / 0.12);
-}
-
-/* ─── Manga Panel System ───────────────────────────────────────────────── */
-@layer components {
-  /* Manga grid layouts */
-  .manga-grid {
-    display: grid;
-    gap: 4px;
-    border: 3px solid rgb(var(--pirate-text) / 0.1);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: rgb(var(--pirate-text) / 0.03);
-  }
-  .manga-grid-classic {
-    grid-template-columns: 1fr 1fr;
-    grid-auto-rows: minmax(200px, auto);
-  }
-  .manga-grid-action {
-    grid-template-columns: 2fr 1fr;
-    grid-auto-rows: minmax(180px, auto);
-  }
-  .manga-grid-wide {
-    grid-template-columns: 1fr;
-    grid-auto-rows: minmax(160px, auto);
-  }
-
-  /* Single panel */
-  .manga-panel {
-    position: relative;
-    border: 2px solid rgb(var(--pirate-text) / 0.08);
-    background: rgb(var(--ocean-surface));
-    transition: border-color 0.3s var(--ease-smooth);
-  }
-  .manga-panel:hover { border-color: rgb(var(--gold) / 0.25); }
-  .manga-panel-diagonal { clip-path: polygon(0 0, 100% 4%, 100% 100%, 0 96%); }
-  .manga-panel-highlight {
-    border-color: rgb(var(--gold) / 0.3);
-    box-shadow: inset 0 0 30px rgb(var(--gold) / 0.05);
-  }
-
-  /* Speed lines */
-  .manga-speed-lines { position: relative; overflow: hidden; }
-  .manga-speed-line {
-    position: absolute;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgb(var(--pirate-text) / 0.2) 20%, rgb(var(--pirate-text) / 0.2) 80%, transparent);
-    animation: speed-line-dash 0.6s var(--ease-out-expo) both;
-  }
-
-  /* Impact burst */
-  .manga-divider-impact { height: 80px; }
-  .manga-impact-burst {
-    width: 80px;
-    height: 80px;
-    background:
-      linear-gradient(0deg, transparent 44%, rgb(var(--gold) / 0.3) 44%, rgb(var(--gold) / 0.3) 56%, transparent 56%),
-      linear-gradient(90deg, transparent 44%, rgb(var(--gold) / 0.3) 44%, rgb(var(--gold) / 0.3) 56%, transparent 56%),
-      linear-gradient(45deg, transparent 44%, rgb(var(--gold) / 0.15) 44%, rgb(var(--gold) / 0.15) 56%, transparent 56%),
-      linear-gradient(-45deg, transparent 44%, rgb(var(--gold) / 0.15) 44%, rgb(var(--gold) / 0.15) 56%, transparent 56%);
-  }
-
-  /* Shout bubble jitter */
-  .manga-shout {
-    animation: shout-jitter 0.15s ease-in-out 3;
-  }
-
-  /* SFX text */
-  .manga-sfx {
-    color: rgb(var(--gold));
-    text-shadow:
-      2px 2px 0 rgb(var(--ocean-deep) / 0.4),
-      -1px -1px 0 rgb(var(--ocean-deep) / 0.2);
-  }
-
-  /* Speech tail (normal variant) */
-  .speech-tail::before,
-  .speech-tail::after {
-    content: '';
-    position: absolute;
-    width: 0;
-    height: 0;
-    border-style: solid;
-  }
-  .speech-tail::before { border-top-color: currentColor; z-index: 0; }
-  .speech-tail::after { border-top-color: white; z-index: 1; }
 }
 
 /* ─── Skeleton Shimmer ─────────────────────────────────────────────────── */
@@ -915,8 +243,7 @@ textarea:focus {
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgb(var(--sea) / 0.06) 40%,
-      rgb(var(--gold) / 0.06) 60%,
+      rgb(var(--ink) / 0.06) 50%,
       transparent 100%
     );
     background-size: 200% 100%;
@@ -926,61 +253,9 @@ textarea:focus {
 
 /* ─── Animations ────────────────────────────────────────────────────────── */
 @layer utilities {
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50%       { transform: translateY(-16px); }
-  }
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0; }
-  }
-  @keyframes glow-pulse {
-    0%, 100% { box-shadow: 0 0 20px rgb(var(--gold) / 0.08); }
-    50%       { box-shadow: 0 0 50px rgb(var(--gold) / 0.2); }
-  }
-  @keyframes shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
-  }
-  @keyframes text-shimmer-sweep {
-    0%   { background-position: 180% 0; }
-    100% { background-position: -80% 0; }
-  }
-  @keyframes ken-burns {
-    0%   { transform: scale(1.04) translate(0, 0); }
-    50%  { transform: scale(1.1)  translate(-1.5%, -1%); }
-    100% { transform: scale(1.04) translate(0, 0); }
-  }
-  .animate-ken-burns { animation: ken-burns 22s ease-in-out infinite; }
-  @media (prefers-reduced-motion: reduce) {
-    .animate-ken-burns { animation: none; }
-  }
-  @keyframes orbit {
-    0% { transform: rotate(0deg) translateX(var(--orbit-radius, 100px)) rotate(0deg); }
-    100% { transform: rotate(360deg) translateX(var(--orbit-radius, 100px)) rotate(-360deg); }
-  }
-  @keyframes morph {
-    0%, 100% { border-radius: 40% 60% 60% 40% / 70% 30% 70% 30%; }
-    25% { border-radius: 50% 50% 30% 70% / 40% 60% 40% 60%; }
-    50% { border-radius: 30% 70% 50% 50% / 60% 40% 60% 40%; }
-    75% { border-radius: 60% 40% 40% 60% / 30% 70% 30% 70%; }
-  }
-  @keyframes draw-line {
-    from { stroke-dashoffset: var(--line-length, 1000); }
-    to { stroke-dashoffset: 0; }
-  }
   @keyframes skeleton-sweep {
     0% { background-position: 200% 0; }
     100% { background-position: -200% 0; }
-  }
-  @keyframes speed-line-dash {
-    from { transform: translateX(-100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
-  }
-  @keyframes shout-jitter {
-    0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    25% { transform: translate(-1px, 1px) rotate(-0.5deg); }
-    75% { transform: translate(1px, -1px) rotate(0.5deg); }
   }
   @keyframes heart-burst {
     0% { transform: scale(1); }
@@ -989,104 +264,6 @@ textarea:focus {
     50% { transform: scale(1.15); }
     100% { transform: scale(1); }
   }
-  @keyframes heart-particle {
-    0% { opacity: 1; transform: translate(0, 0) scale(1); }
-    100% { opacity: 0; transform: translate(var(--px), var(--py)) scale(0); }
-  }
-  @keyframes scroll-reveal-glow {
-    0% { opacity: 0; transform: translateY(30px); filter: blur(8px); }
-    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-  }
-  @keyframes fade-in-up {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-  @keyframes orb-breathe {
-    0%, 100% { transform: scale(1); opacity: 0.25; }
-    50% { transform: scale(1.3); opacity: 0.5; }
-  }
-  @keyframes grow-bar {
-    from { width: 0; }
-  }
-  @keyframes ocean-drift {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-}
-
-/* ─── Lightweight animation utilities ──────────────────────────────────── */
-.animate-fade-in-up {
-  animation: fade-in-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.animate-fade-in {
-  animation: fade-in 0.4s ease both;
-}
-.animate-orb-breathe {
-  animation: orb-breathe var(--orb-duration, 6s) ease-in-out infinite;
-}
-.animate-grow-bar {
-  animation: grow-bar 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
-}
-
-/* ─── Gradient border animation (CSS Houdini) ─────────────────────────── */
-.border-gradient-animated {
-  border-image: linear-gradient(
-    var(--border-angle, 0deg),
-    rgb(var(--gold) / 0.35),
-    rgb(var(--sea) / 0.35),
-    rgb(var(--gold) / 0.35)
-  ) 1;
-  animation: border-rotate 6s linear infinite;
-}
-@keyframes border-rotate {
-  to { --border-angle: 360deg; }
-}
-@property --border-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-/* ─── Wanted poster range input ────────────────────────────────────────── */
-.wanted-range {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 6px;
-  background: linear-gradient(90deg, rgb(var(--sea) / 0.2), rgb(var(--gold) / 0.3), rgb(var(--luffy) / 0.3));
-  border-radius: 999px;
-  outline: none;
-  cursor: pointer;
-}
-.wanted-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgb(var(--gold)), rgb(var(--gold-dim)));
-  box-shadow: 0 2px 8px rgb(var(--gold) / 0.4);
-  border: 2px solid rgb(255 255 255 / 0.15);
-  cursor: grab;
-  transition: transform 0.2s var(--ease-spring);
-}
-.wanted-range::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-}
-.wanted-range::-webkit-slider-thumb:active {
-  cursor: grabbing;
-  transform: scale(1.05);
-}
-.wanted-range::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgb(var(--gold)), rgb(var(--gold-dim)));
-  box-shadow: 0 2px 8px rgb(var(--gold) / 0.4);
-  border: 2px solid rgb(255 255 255 / 0.15);
-  cursor: grab;
 }
 
 /* ─── Responsive utilities ─────────────────────────────────────────────── */
@@ -1097,26 +274,6 @@ textarea:focus {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* ─── Print — hide decorative elements ─────────────────────────────────── */
-@media print {
-  body::before, body::after { display: none; }
-  .glass, .surface { background: white; border: 1px solid #ddd; }
-}
-
-/* ─── Button Ripple (click wave) ──────────────────────────────────────── */
-.btn-ripple {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(var(--ink) / 0.35) 0%, rgb(var(--ink) / 0) 70%);
-  transform: scale(0);
-  animation: btn-ripple 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-  z-index: 0;
-}
-@keyframes btn-ripple {
-  to { transform: scale(1.6); opacity: 0; }
 }
 
 /* ─── Toast notifications ─────────────────────────────────────────────── */
@@ -1138,10 +295,8 @@ textarea:focus {
   gap: 0.75rem;
   padding: 0.9rem 1.1rem;
   border-radius: var(--radius-lg);
-  background: var(--elevated-bg);
-  border: 1px solid rgb(var(--gold) / 0.3);
-  box-shadow: var(--elevated-shadow);
-  backdrop-filter: blur(24px) saturate(1.4);
+  background: rgb(var(--ocean-elevated));
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.28);
   color: rgb(var(--pirate-text));
   animation: toast-enter 0.35s var(--ease-out-expo) both;
   max-width: 22rem;
@@ -1149,25 +304,19 @@ textarea:focus {
 .toast-item.toast-exit {
   animation: toast-exit 0.25s var(--ease-out-expo) both;
 }
-.toast-item.toast-error {
-  border-color: rgb(var(--luffy) / 0.35);
-}
-.toast-item.toast-success {
-  border-color: rgb(var(--haki) / 0.35);
-}
 @keyframes toast-enter {
-  from { opacity: 0; transform: translateX(40px) scale(0.96); filter: blur(4px); }
-  to   { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+  from { opacity: 0; transform: translateX(40px) scale(0.96); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes toast-exit {
-  to { opacity: 0; transform: translateX(20px) scale(0.98); filter: blur(3px); }
+  to { opacity: 0; transform: translateX(20px) scale(0.98); }
 }
 
 /* ─── View Transitions (Chrome/Edge) ──────────────────────────────────── */
 @supports (view-transition-name: none) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 0.45s;
+    animation-duration: 0.3s;
     animation-timing-function: var(--ease-out-expo);
   }
   ::view-transition-old(root) {
@@ -1180,18 +329,18 @@ textarea:focus {
   /* Shared-element morph: character image between list card and detail hero */
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation-duration: 0.6s;
+    animation-duration: 0.4s;
     animation-timing-function: var(--ease-out-expo);
     mix-blend-mode: normal;
   }
 
   @keyframes vt-root-out {
-    from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-    to   { opacity: 0; transform: translateY(-12px) scale(0.985); filter: blur(4px); }
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to   { opacity: 0; transform: translateY(-12px) scale(0.985); }
   }
   @keyframes vt-root-in {
-    from { opacity: 0; transform: translateY(12px) scale(1.015); filter: blur(4px); }
-    to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    from { opacity: 0; transform: translateY(12px) scale(1.015); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
   }
 }
 
@@ -1201,7 +350,6 @@ textarea:focus {
     animation-duration: 0.01ms !important;
   }
 }
-
 
 /* ═══ Hareket sistemi — açılış · rota perdesi · smooth scroll ═════════════
    Bileşenler: `components/motion/*`. Orkestrasyon: `lib/motion.ts`. */
@@ -1219,42 +367,18 @@ html[data-intro] .op-preloader.is-live { animation: none; }
 @keyframes op-preloader-failsafe {
   to { opacity: 0; visibility: hidden; pointer-events: none; }
 }
-/* Harita ağı — enlem/boylam çizgileri, kenarlara doğru söner. Token'lı:
-   light'ta parşömen üstünde koyu mürekkep çizgisi olur. */
-.op-graticule {
-  background-image:
-    linear-gradient(rgb(var(--pirate-border) / 0.55) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--pirate-border) / 0.55) 1px, transparent 1px);
-  background-size: 96px 96px;
-  background-position: center center;
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 20%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 20%, transparent 75%);
-}
-
 /* Açılış sekansının 1-4. adımları — CSS keyframe'leri (bkz. Preloader.tsx).
    İlk boyamada başlar, hydration'ı beklemez. Çıkış perdesi Framer Motion. */
 .op-preloader { --op-ease: cubic-bezier(0.16, 1, 0.3, 1); --op-draw: cubic-bezier(0.65, 0, 0.35, 1); }
-.op-i-grid     { animation: op-i-grid 1.4s var(--op-ease) both; }
-.op-i-redline  { transform-origin: top; animation: op-i-scale-y 1s var(--op-ease) 50ms both; }
 .op-i-fade     { animation: op-i-fade 0.6s ease both; }
 .op-i-ring     { stroke-dasharray: 1; animation: op-i-draw 0.9s var(--op-ease) 80ms both; }
-.op-i-dashring { transform-box: fill-box; transform-origin: center; animation: op-i-dashring 2.2s var(--op-ease) 150ms both; }
 .op-i-needle   { transform-box: fill-box; transform-origin: center; animation: op-i-needle 1.15s ease-out 150ms both; }
 .op-i-route    { stroke-dasharray: 1; animation: op-i-draw 0.95s var(--op-draw) 420ms both; }
-.op-i-wake     { animation: op-i-wipe 0.95s var(--op-draw) 600ms both; }
-.op-i-pop      { transform-box: fill-box; transform-origin: center; animation: op-i-pop 0.5s var(--op-ease) both; }
 .op-i-rise     { animation: op-i-rise 0.75s var(--op-ease) both; }
 .op-i-slide    { animation: op-i-slide 0.6s var(--op-ease) 900ms both; }
-.op-i-line     { animation: op-i-line 0.7s var(--op-ease) 950ms both; }
 
-@keyframes op-i-grid    { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
-@keyframes op-i-scale-y { from { transform: translateX(-50%) scaleY(0); } to { transform: translateX(-50%) scaleY(1); } }
 @keyframes op-i-fade    { from { opacity: 0; } to { opacity: 1; } }
 @keyframes op-i-draw    { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes op-i-dashring {
-  from { opacity: 0; transform: scale(0.6) rotate(0deg); }
-  to   { opacity: 1; transform: scale(1) rotate(120deg); }
-}
 /* Hızlı tur → doğuyu geçer → geri salınır → Grand Line'a (90°) oturur */
 @keyframes op-i-needle {
   0%   { opacity: 0; transform: rotate(-470deg) scale(0.5); }
@@ -1264,11 +388,8 @@ html[data-intro] .op-preloader.is-live { animation: none; }
   86%  { transform: rotate(95deg) scale(1); }
   100% { opacity: 1; transform: rotate(90deg) scale(1); }
 }
-@keyframes op-i-wipe  { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes op-i-pop   { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
 @keyframes op-i-rise  { from { transform: translateY(115%); } to { transform: none; } }
 @keyframes op-i-slide { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
-@keyframes op-i-line  { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
 
 /* ── Sayfa girişi (app/template.tsx) — YALNIZCA opacity, bkz. dosya notu ── */
 .page-enter { animation: page-enter 0.7s var(--ease-out-expo) both; }
@@ -1284,51 +405,9 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: clip; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
-/* ── İçi boş (kontur) display metni ────────────────────────────────────────
-   Degrade metin kuralıyla aynı desen: önce okunur bir dolgu, kontur yalnız
-   destekleniyorsa. Koşulsuz `color: transparent` yazılsaydı text-stroke
-   desteklenmeyen yerde metin tamamen görünmez olurdu. */
-@supports (-webkit-text-stroke: 1px black) {
-}
-/* ── Kaydırma ipucu damlası ────────────────────────────────────────────── */
-
-/* ── Yuvarlanan link metni ─────────────────────────────────────────────────
-   Hover'da metin yukarı kayar, altından aynı metnin kopyası gelir.
-   Kullanım: <span class="roll-text" data-text="Etiket"><span>Etiket</span></span> */
-.roll-text {
-  position: relative;
-  display: inline-flex;
-  overflow: hidden;
-  line-height: 1.25;
-}
-.roll-text > span,
-.roll-text::after {
-  transition: transform 0.55s var(--ease-out-expo);
-}
-.roll-text::after {
-  content: attr(data-text);
-  position: absolute;
-  left: 0;
-  top: 100%;
-}
-.group:hover .roll-text > span,
-.group:hover .roll-text::after,
-.group:focus-visible .roll-text > span,
-.group:focus-visible .roll-text::after {
-  transform: translateY(-100%);
-}
-
 /* ── Header gizle/göster ───────────────────────────────────────────────── */
 .header-shell { transition: transform 0.6s var(--ease-out-expo); }
 .header-shell[data-hidden='true'] { transform: translateY(-110%); }
-
-/* ── Dev wordmark (footer) ─────────────────────────────────────────────── */
-.footer-giant {
-  font-size: clamp(3.5rem, 15.5vw, 15rem);
-  line-height: 0.82;
-  letter-spacing: -0.04em;
-}
-
 
 /* ── Rota yükleme ekranı (app/loading.tsx) ─────────────────────────────── */
 .loader-ring {
@@ -1351,11 +430,6 @@ html.lenis, html.lenis body { height: auto; }
   0%, 100% { transform: rotate(-28deg); }
   50%      { transform: rotate(28deg); }
 }
-.loader-sweep { animation: loader-sweep 1.3s cubic-bezier(0.76, 0, 0.24, 1) infinite; }
-@keyframes loader-sweep {
-  from { transform: translateX(-100%); }
-  to   { transform: translateX(400%); }
-}
 
 /* ═══ Kaydırmayla giriş — CSS'in kendisi ═══════════════════════════════════
    JS gözlemcisi yok: destekleyen tarayıcıda öğe görünüm alanına girdikçe
@@ -1369,83 +443,123 @@ html.lenis, html.lenis body { height: auto; }
       animation-timeline: view();
       animation-range: entry 0% entry 55%;
     }
-    .reveal-scale {
-      animation: reveal-zoom linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 38%;
-    }
-    .drift-y {
-      animation: drift-y linear both;
-      animation-timeline: view();
-    }
   }
 }
 @keyframes reveal-rise { from { opacity: 0; transform: translateY(44px); } to { opacity: 1; transform: none; } }
-@keyframes reveal-zoom { from { opacity: 0.2; transform: scale(0.94); } to { opacity: 1; transform: none; } }
-@keyframes drift-y { from { transform: translateY(-5%) scale(1.1); } to { transform: translateY(5%) scale(1.1); } }
-
-/* ═══ Kahraman panelleri — manga karesi gibi eğik şeritler ════════════════ */
-.hero-strip {
-  clip-path: polygon(24% 0, 100% 0, 76% 100%, 0 100%);
-  animation: strip-in 1s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(120ms + var(--i, 0) * 90ms);
-}
-.hero-strip:nth-child(even) { --from: -34%; }
-.hero-strip img { animation: strip-drift 16s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -3s); }
-@keyframes strip-in { from { opacity: 0; transform: translateY(var(--from, 34%)); } to { opacity: 1; transform: none; } }
-@keyframes strip-drift { from { transform: scale(1.04); } to { transform: scale(1.12) translateY(-2%); } }
-.hero-rise { animation: hero-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d, 0ms); }
-@keyframes hero-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  .hero-strip, .hero-strip img, .hero-rise { animation: none; }
-}
-
-/* Uzun listelerde ekran dışı kartlar çizilmez */
-.cv-card { content-visibility: auto; contain-intrinsic-size: auto 320px; }
-
-/* ═══ Ana sayfa ═══════════════════════════════════════════════════════════ */
-/* Hero'nun alt kenarı manga karesi gibi eğik biter */
-.hero-cut { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3.5vw), 0 100%); }
-
-/* Mürettebat duvarı: eğik dikey paneller, üstüne gelinen açılır.
-   Yalnız fare/klavye ve geniş ekranda; telefonda yatay kaydırılan kartlar. */
-@media (min-width: 1024px) {
-  .crew-panel {
-    flex: 1 1 0%;
-    margin-left: -2.2%;
-    clip-path: polygon(17% 0, 100% 0, 83% 100%, 0 100%);
-    transition: flex-grow 0.7s var(--ease-out-expo), clip-path 0.7s var(--ease-out-expo);
-  }
-  .crew-panel:first-child { margin-left: 0; }
-  .crew-wall:not(:hover):not(:focus-within) .crew-panel:first-child,
-  .crew-panel:hover, .crew-panel:focus-visible {
-    flex-grow: 2.7;
-    clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
-  }
-  .crew-panel .crew-info { opacity: 0; transform: translateY(12px); transition: opacity 0.35s ease, transform 0.5s var(--ease-out-expo); }
-  .crew-panel .crew-tag { transition: opacity 0.25s ease; }
-  .crew-wall:not(:hover):not(:focus-within) .crew-panel:first-child .crew-info,
-  .crew-panel:hover .crew-info, .crew-panel:focus-visible .crew-info { opacity: 1; transform: none; transition-delay: 0.15s; }
-  .crew-wall:not(:hover):not(:focus-within) .crew-panel:first-child .crew-tag,
-  .crew-panel:hover .crew-tag, .crew-panel:focus-visible .crew-tag { opacity: 0; }
-}
 
 /* WANTED afişi: kâğıt iki temada da aynı sepya (kasıtlı tema dışı) */
 .poster-paper {
-  background:
-    radial-gradient(120% 90% at 50% 40%, rgb(240 224 185) 0%, rgb(226 203 153) 62%, rgb(196 165 110) 100%);
+  background: rgb(232 212 165);
   color: rgb(58 36 18);
-  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45), inset 0 0 40px rgb(120 80 30 / 0.28);
 }
-.poster-tilt { transform: rotate(var(--tilt, 0deg)); transition: transform 0.6s var(--ease-out-expo); }
-.poster-tilt:hover, .poster-tilt:focus-visible { transform: rotate(0deg) translateY(-10px) scale(1.04); z-index: 5; }
 
-/* Karşılaştırma çizgileri: görünüme girince uzar */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .grow-x { transform-origin: left; animation: grow-x linear both; animation-timeline: view(); animation-range: entry 20% cover 40%; }
-  }
-  .ship-bob { animation: ship-bob 3.6s ease-in-out infinite; }
+/* ═══ Görsel dili (Aralık 2026) ═══════════════════════════════════════════
+   Kapaklar ve portreler farklı kaynaklardan, doygunlukları birbirini tutmuyor.
+   `.still` hepsini aynı tona çeker; üzerine gelince kendi rengine döner.
+   Metin görselin ÜSTÜNE binmez, altında durur. */
+.still {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: rgb(var(--ocean-elevated));
 }
-@keyframes grow-x { from { transform: scaleX(0.04); } to { transform: scaleX(1); } }
-@keyframes ship-bob { 0%, 100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-3px); } }
+.still > img {
+  object-fit: cover;
+  filter: saturate(0.82) brightness(0.94);
+  transition: filter 0.4s ease, scale 0.9s var(--ease-out-expo);
+}
+[data-theme='light'] .still > img { filter: saturate(0.88); }
+:is(a, button):is(:hover, :focus-visible) .still > img { filter: none; scale: 1.025; }
+@media (prefers-reduced-motion: reduce) {
+  .still > img { transition: filter 0.2s; }
+  :is(a, button):is(:hover, :focus-visible) .still > img { scale: 1; }
+}
+
+/* Sayfa başı bir kez, kısa gelir. */
+@keyframes page-rise { from { opacity: 0; transform: translateY(10px); } }
+.page-rise { animation: page-rise 0.48s var(--ease-out-expo); }
+@media (prefers-reduced-motion: reduce) { .page-rise { animation: none; } }
+
+/* ═══ Ana sayfa sahnesi ═══════════════════════════════════════════════════ */
+.dawn-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: min(100svh, 60rem);
+  overflow: hidden;
+}
+.dawn-copy { max-width: 34rem; padding-block: 7rem 6rem; }
+/* --d güneşin çapı. Sahne ufukta kesilir: güneşin merkezi çizginin %30 üstünde,
+   figürler ufka basar ve güneşin kirişinden dar kalır; koyu temada da siluet okunur. */
+.dawn {
+  --d: min(50vw, 88svh, 46rem);
+  position: absolute;
+  right: max(1.5rem, calc(50vw - 39rem));
+  bottom: 13%;
+  width: var(--d);
+  height: calc(var(--d) * 0.82);
+  overflow: hidden;
+  pointer-events: none;
+}
+.dawn-sun {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--d) * -0.2);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(244 163 0);
+  animation: dawn-rise 1.8s var(--ease-out-expo) backwards;
+}
+/* Açılış perdesi kalkana kadar bekler, yoksa arkasında oynayıp biter */
+html[data-intro='1'] .dawn-sun { animation: none; }
+.dawn-figures {
+  position: absolute;
+  left: 13%;
+  bottom: 0;
+  width: 74%;
+  color: rgb(8 13 21);
+}
+@keyframes dawn-rise { from { transform: translateY(38%); opacity: 0; } }
+@supports (animation-timeline: scroll()) {
+  @keyframes dawn-set { to { translate: 0 34%; } }
+  .dawn-sun {
+    animation: dawn-rise 1.8s var(--ease-out-expo) backwards, dawn-set linear both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0 100svh;
+  }
+}
+@media (max-width: 1023px) {
+  .dawn-hero { flex-direction: column; align-items: stretch; min-height: 0; }
+  .dawn-copy { padding-block: 7rem 0; }
+  .dawn { --d: min(88vw, 30rem); position: relative; inset: auto; margin: 3rem auto 0; }
+}
+@media (prefers-reduced-motion: reduce) { .dawn-sun { animation: none; } }
+
+/* Mürettebat: telefonda yana kayar, genişte 5 sütun */
+.crew-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.5rem 1.25rem; }
+@media (max-width: 1023px) {
+  .crew-rail {
+    display: flex; gap: 0.875rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: -1.5rem; padding-inline: 1.5rem; scroll-padding-inline: 1.5rem;
+  }
+  .crew-rail > * { flex: 0 0 44vw; max-width: 14rem; scroll-snap-align: start; }
+}
+
+/* İkincil gezinme: altın değil, gövdeden bir ton güçlü yazı ve ok */
+.more-link {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem;
+  font-size: 1rem; font-weight: 600; color: rgb(var(--pirate-text));
+}
+.more-link > svg { width: 1.125rem; height: 1.125rem; color: rgb(var(--pirate-muted)); transition: translate 0.2s ease; }
+.more-link:hover > svg { translate: 0.25rem 0; }
+.row-link { color: rgb(var(--pirate-text)); transition: opacity 0.15s ease; }
+.row-link:hover { opacity: 0.72; }
+
+/* Sayfa kabı: bütün iç sayfalar aynı genişlik, aynı baş ve son boşluğu */
+.page { max-width: 80rem; min-height: 100dvh; margin-inline: auto; padding: 6rem 1.25rem 7rem; }
+@media (min-width: 640px) { .page { padding: 7.5rem 1.5rem 10rem; } }
+.crumb {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  font-size: 0.9375rem; font-weight: 500; color: rgb(var(--pirate-muted)); transition: color 0.15s ease;
+}
+.crumb:hover { color: rgb(var(--pirate-text)); }

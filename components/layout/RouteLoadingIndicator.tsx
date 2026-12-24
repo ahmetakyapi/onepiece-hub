@@ -95,7 +95,7 @@ export default function RouteLoadingIndicator() {
             aria-hidden
           >
             <motion.div
-              className="h-full w-1/3 rounded-full bg-gradient-to-r from-gold via-gold-bright to-sea-light shadow-[0_0_24px_rgb(var(--gold)/0.55)]"
+              className="h-full w-1/3 rounded-full bg-gold"
               initial={{ x: '-120%' }}
               animate={{ x: '360%' }}
               transition={{ duration: 1.05, repeat: Infinity, ease: 'easeInOut' }}
@@ -110,7 +110,7 @@ export default function RouteLoadingIndicator() {
               transition={{ duration: 0.2 }}
               role="status"
               aria-live="polite"
-              className="fixed right-4 top-5 z-[121] flex items-center gap-2 rounded-xl border border-gold/20 bg-ocean-deep/90 px-3.5 py-2 text-xs font-bold text-pirate-text shadow-[0_18px_48px_rgba(2,6,23,0.45)] backdrop-blur-xl sm:right-6 sm:top-6"
+              className="fixed right-4 top-5 z-[121] flex items-center gap-2 rounded-full bg-ocean-elevated px-4 py-2 text-sm font-medium text-pirate-text shadow-float sm:right-6 sm:top-6"
             >
               <Compass className="h-3.5 w-3.5 animate-spin text-gold" />
               Rota hazırlanıyor

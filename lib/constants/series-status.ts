@@ -87,8 +87,8 @@ export function getStatusFreshness(asOf: string = STATUS_AS_OF): string {
   const then = new Date(`${asOf}T00:00:00Z`).getTime()
   const now = Date.now()
   const days = Math.floor((now - then) / 86_400_000)
-  if (days <= 0) return 'bugün güncellendi'
-  if (days === 1) return 'dün güncellendi'
+  if (days <= 0) return 'Bugün güncellendi'
+  if (days === 1) return 'Dün güncellendi'
   if (days < 7) return `${days} gün önce güncellendi`
   if (days < 30) return `${Math.floor(days / 7)} hafta önce güncellendi`
   return `${Math.floor(days / 30)} ay önce güncellendi`

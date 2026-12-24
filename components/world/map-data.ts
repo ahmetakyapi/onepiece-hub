@@ -1,79 +1,43 @@
-/* Harita düzlemi: 1200 × 700 birim. Red Line ortada dikey, Grand Line
-   yatay. Komşu iğneler dokunulabilir kalsın diye zikzak dizilir. */
+/* Harita düzlemi: 1200 × 860 birim. Red Line ortada dikey, Grand Line yatay.
+   Duraklar üç sıraya zikzak dizilir: her adın altında kendi yeri olsun,
+   telefonda da parmak komşu noktaya değmesin. */
 export const MAP_WIDTH = 1200
-export const MAP_HEIGHT = 700
+export const MAP_HEIGHT = 860
 
 export const MAP_POSITIONS: Record<string, { x: number; y: number }> = {
   // East Blue
-  loguetown: { x: 650, y: 505 },
-  'arlong-park': { x: 755, y: 590 },
-  baratie: { x: 860, y: 520 },
-  'shells-town': { x: 965, y: 605 },
-  foosha: { x: 1075, y: 535 },
+  loguetown: { x: 640, y: 690 },
+  'arlong-park': { x: 750, y: 765 },
+  baratie: { x: 860, y: 690 },
+  'shells-town': { x: 970, y: 765 },
+  foosha: { x: 1085, y: 690 },
 
   // Grand Line, Paradise yarısı
-  'reverse-mountain': { x: 580, y: 350 },
-  alabasta: { x: 655, y: 385 },
-  skypiea: { x: 725, y: 305 },
-  'water-7': { x: 800, y: 380 },
-  'enies-lobby': { x: 875, y: 315 },
-  'thriller-bark': { x: 950, y: 382 },
-  sabaody: { x: 1035, y: 325 },
-  marineford: { x: 1115, y: 378 },
+  'reverse-mountain': { x: 632, y: 335 },
+  alabasta: { x: 690, y: 415 },
+  skypiea: { x: 752, y: 490 },
+  'water-7': { x: 815, y: 335 },
+  'enies-lobby': { x: 885, y: 415 },
+  'thriller-bark': { x: 955, y: 490 },
+  sabaody: { x: 1025, y: 335 },
+  marineford: { x: 1110, y: 415 },
 
   // Calm Belt
-  'amazon-lily': { x: 880, y: 445 },
-  'impel-down': { x: 1020, y: 445 },
+  'amazon-lily': { x: 860, y: 572 },
+  'impel-down': { x: 1060, y: 572 },
 
   // New World
-  'fish-man-island': { x: 460, y: 382 },
-  'punk-hazard': { x: 402, y: 312 },
-  dressrosa: { x: 345, y: 382 },
-  zou: { x: 288, y: 312 },
-  'whole-cake-island': { x: 230, y: 382 },
-  wano: { x: 172, y: 312 },
-  egghead: { x: 114, y: 382 },
-  'laugh-tale': { x: 58, y: 312 },
+  'fish-man-island': { x: 440, y: 490 },
+  'punk-hazard': { x: 418, y: 335 },
+  dressrosa: { x: 352, y: 415 },
+  zou: { x: 290, y: 490 },
+  'whole-cake-island': { x: 236, y: 335 },
+  wano: { x: 178, y: 415 },
+  egghead: { x: 122, y: 490 },
+  'laugh-tale': { x: 72, y: 335 },
 
   // Red Line
-  'mary-geoise': { x: 510, y: 225 },
-}
-
-/** Kamera: bakılan nokta ve büyütme (telefon / sm ve üstü). */
-export type Camera = { x: number; y: number; mobile: number; desktop: number }
-
-export const CAMERAS: Record<string, Camera> = {
-  '': { x: 600, y: 350, mobile: 0.56, desktop: 0.83 },
-  'east-blue': { x: 862, y: 550, mobile: 1.1, desktop: 1.7 },
-  'grand-line': { x: 848, y: 350, mobile: 1, desktop: 1.4 },
-  'calm-belt': { x: 950, y: 430, mobile: 1.9, desktop: 2.2 },
-  'new-world': { x: 259, y: 350, mobile: 1.25, desktop: 1.75 },
-  'red-line': { x: 510, y: 270, mobile: 1.6, desktop: 1.9 },
-}
-
-export type SeaTone = { text: string; border: string; bar: string }
-
-export const SEA_TONE: Record<string, SeaTone> = {
-  'east-blue': { text: 'text-sea', border: 'border-sea', bar: 'bg-sea' },
-  'west-blue': { text: 'text-accent-orange', border: 'border-accent-orange', bar: 'bg-accent-orange' },
-  'north-blue': { text: 'text-accent-cyan', border: 'border-accent-cyan', bar: 'bg-accent-cyan' },
-  'south-blue': { text: 'text-accent-lime', border: 'border-accent-lime', bar: 'bg-accent-lime' },
-  'grand-line': { text: 'text-gold', border: 'border-gold', bar: 'bg-gold' },
-  'new-world': { text: 'text-luffy', border: 'border-luffy', bar: 'bg-luffy' },
-  'calm-belt': { text: 'text-accent-silver', border: 'border-accent-silver', bar: 'bg-accent-silver' },
-  'red-line': { text: 'text-luffy', border: 'border-luffy', bar: 'bg-luffy' },
-}
-
-/** Denizi temsil eden, orada doğmuş ya da oraya hükmeden karakter */
-export const SEA_FACE: Record<string, string> = {
-  'east-blue': 'luffy',
-  'west-blue': 'robin',
-  'north-blue': 'law',
-  'south-blue': 'kid',
-  'grand-line': 'vivi',
-  'new-world': 'kaido',
-  'calm-belt': 'hancock',
-  'red-line': 'kuma',
+  'mary-geoise': { x: 530, y: 215 },
 }
 
 export const TYPE_LABELS: Record<string, string> = {
@@ -85,13 +49,14 @@ export const TYPE_LABELS: Record<string, string> = {
   other: 'Bölge',
 }
 
-export const DANGER_LABELS = ['', 'Güvenli', 'Düşük', 'Orta', 'Yüksek', 'Ölümcül'] as const
+export const DANGER_LABELS = ['', 'çok düşük', 'düşük', 'orta', 'yüksek', 'ölümcül'] as const
 
 /** Sunucuda çözülmüş lokasyon: arc ve karakter verisi istemciye taşınmaz. */
 export type MapLocation = {
   slug: string
   name: string
-  sea: string
+  /** Haritadaki kısa ad */
+  label: string
   seaName: string
   type: string
   description: string
@@ -102,7 +67,8 @@ export type MapLocation = {
   characters: { slug: string; name: string }[]
 }
 
-const JOURNEY_ORDER = [
+/** Hasır Şapkalar'ın yolu. Harita çizgisi ve Önceki / Sonraki bu sırayı izler. */
+export const JOURNEY_ORDER = [
   'foosha',
   'shells-town',
   'baratie',

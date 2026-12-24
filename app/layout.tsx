@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Manrope, Space_Mono } from 'next/font/google'
+import { Manrope } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { AuthProvider } from '@/hooks/useAuth'
 import { ThemeProvider } from '@/hooks/useTheme'
@@ -10,19 +10,11 @@ import { SITE_STATS } from '@/lib/constants/stats'
 import '@/lib/env'
 import './globals.css'
 
-/* Gövde — Manrope. */
+/* Tek yazı ailesi: Manrope. */
 const manrope = Manrope({
   subsets: ['latin', 'latin-ext'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-sans',
-  display: 'swap',
-})
-
-/* Veri — Space Mono: ödüller, bölüm numaraları, süreler. Etiketler Manrope. */
-const spaceMono = Space_Mono({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '700'],
-  variable: '--font-mono',
   display: 'swap',
 })
 
@@ -43,13 +35,13 @@ export const metadata: Metadata = {
     siteName: 'One Piece Hub',
     title: 'One Piece Hub - Macera Başlasın',
     description: 'Filler\'sız arc bazlı bölümler, karakter ansiklopedisi, izleme takibi ve daha fazlası.',
-    images: [{ url: '/hero.webp', width: 1200, height: 630, alt: 'One Piece Hub' }],
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'One Piece Hub' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'One Piece Hub - Macera Başlasın',
     description: 'Filler\'sız arc bazlı bölümler, karakter ansiklopedisi, izleme takibi ve daha fazlası.',
-    images: ['/hero.webp'],
+    images: ['/og.jpg'],
   },
   icons: {
     icon: [
@@ -70,8 +62,8 @@ export const metadata: Metadata = {
 /* Tema çubuğu rengi temayla birlikte dönsün — mobil tarayıcı chrome'u. */
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#060e1a' },
-    { media: '(prefers-color-scheme: light)', color: '#f4f1e8' },
+    { media: '(prefers-color-scheme: dark)', color: '#080d15' },
+    { media: '(prefers-color-scheme: light)', color: '#f9f7f2' },
   ],
 }
 
@@ -105,7 +97,7 @@ export default function RootLayout({
     <html
       lang="tr"
       suppressHydrationWarning
-      className={`${manrope.variable} ${spaceMono.variable}`}
+      className={manrope.variable}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

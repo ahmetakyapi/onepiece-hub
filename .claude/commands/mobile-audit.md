@@ -15,7 +15,7 @@ Dosyalar: `app/page.tsx` (hero), `components/timeline/EraShowcase.tsx`, `compone
 - min-h-[Npx] mobilde fold altında mı kalıyor?
 
 ### B. Fixed-size SVG/Canvas
-- `components/characters/RelationshipGraph.tsx` (1200×1200 viewBox)
+- `components/characters/RelationshipExplorer.tsx`
 - `components/world/WorldMap.tsx` (1200×700 viewBox, min-w-[800px] scroll OK)
 - `components/home/StatsBar.tsx` (92px rings)
 - Canvas'lar: ParticleField, PoneglyphOverlay
@@ -83,18 +83,6 @@ className="h-[72vh] min-h-[420px] sm:h-[70vh] sm:min-h-[480px]"
 // Fixed px → responsive
 className="h-[72px] w-[72px] sm:h-[92px] sm:w-[92px]"
 ```
-
-### Sticky scroll intro banner
-Kullanıcı sticky sekansın geleceğini anlamıyorsa, hero'nun altına intro banner ekle:
-```tsx
-<motion.div className="mb-6 flex max-w-xl items-center gap-3 rounded-2xl border border-gold/20 bg-ocean-surface/30 px-5 py-4">
-  <Sparkles /> <p>Kaydırdıkça N sahne sırayla uyanacak — yavaşça scroll et.</p>
-  <ChevronDown animate={{ y: [0, 6, 0] }} />
-</motion.div>
-```
-
-### RelationshipGraph-style mobile split
-Karmaşık SVG + desktop-only: `matchMedia('(max-width: 767px)')` ile mobilde list view, desktop'ta SVG.
 
 ## 5. Bitiş
 

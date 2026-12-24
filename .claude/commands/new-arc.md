@@ -27,6 +27,7 @@ Kullanıcı yeni bir arc ekleyecek. Slug: `$1`, Saga: `$2` (opsiyonel, verilmezs
 4. **Image registry güncelle** (`lib/constants/images.ts`):
    - `ARC_IMAGES` objesine `'$1': '/arcs/$1.webp'` ekle
    - Kullanıcıya `public/arcs/$1.webp` dosyasını eklemesi gerektiğini hatırlat (AVIF > WebP tercih)
+   - 16:10 küçük kapağı `public/arcs/thumbs/$1.webp` olarak üret (560px, üstten %25 kırpma, `sharp`)
 
 5. **Quiz opsiyonel**: Sor — quiz de eklensin mi? Evet ise `/new-quiz $1` öner.
 

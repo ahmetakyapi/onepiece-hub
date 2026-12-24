@@ -46,36 +46,28 @@ Sayılar burada elle tutulmaz (eskiden tutuluyordu ve eskidi): hepsi
 
 ## Öne Çıkan Özellikler
 
-### Cinematic Hero
-- Ken Burns zoom (22s self-loop, scroll-driven parallax değil)
-- Gold shimmer sweep başlıkta (6s gradient loop)
-- Jolly Roger skull watermark — ambient, gold, ±4° sallanan
-- `shine-hover` primary CTA'da diagonal ışık sweep
-- WaveBackground geçişi
+### Açılış Sahnesi
+- Shanks ile Luffy'nin silueti, doğan güneşin önünde; kaydırınca güneş batar
+- Tek cümle, tek birincil buton: ilk bölüm ya da kaldığın yer
 
-### Karakter İlişki Grafiği
-- Desktop: 1200×1200 SVG force-directed graph, 25 nod, 6 ilişki türü (nakama / aile / rakip / düşman / mentor / müttefik)
-- Mobile: `matchMedia` ile otomatik geçiş — yatay avatar picker + dikey ilişki listesi
-- Her seçim relation-type'a göre renk kodlu
+### Karakter İlişkileri
+- Bir karakter seç, bağları türüne göre gruplanmış listede gör
 
 ### İzleme Takibi
 - **Giriş yapmış kullanıcı** → Neon Postgres'e yazılır (`watchProgress` tablosu)
 - **Anonim kullanıcı** → localStorage (`onepiece-watched`)
 - Login / register sırasında localStorage → DB otomatik sync
-- Arc ilerleme pusulası (SVG ring progress) her bölüm sidebar'ında
 
 ### Quiz Sistemi
 - Her arc için 5-10 soru, 4 seçenek
 - Streak takibi + milestone SFX'ler (3x / 6x / 9x)
 - Web Audio API synth ses — `SFX.correct / wrong / streak / yonko`
 - Opt-in (localStorage flag), Volume toggle her quiz'de
-- %90+ rank'te Yonko chord + Confetti
+- %90+ rank'te Yonko chord
 - Skor DB'ye upsert (daha yüksek skor overwrite)
 
-### Sinematik Zaman Çizelgesi
-- 7 era × 90vh sticky scroll-zoom (490vh mobil, 630vh desktop)
-- Her era blur-in, scale, parallax gradient
-- "Sinema modu" intro banner + alt progress bar
+### Zaman Çizelgesi
+- Dönemlere ayrılmış olay listesi, arama ve dönem süzgeci, ilgili arc'a geçiş
 
 ### Komut Paleti (Cmd+K)
 - Karakter / arc / meyve / sayfa fuzzy search
@@ -89,14 +81,12 @@ Sayılar burada elle tutulmaz (eskiden tutuluyordu ve eskidi): hepsi
 ### Mobil-First Detaylar
 - Sabit alt nav (Home / Arcs / Karakter / Dünya / Profil)
 - `env(safe-area-inset-bottom)` notched iPhone için
-- Tüm sticky hero'lar mobile height-reduced
 - Footer ilan padding'i MobileBottomNav safe-area
 
-### Tema: Sinematik Okyanus
+### Tema: Sakin Arşiv
 - Dark (varsayılan) + light; token'lar `app/globals.css`'te RGB kanal üçlüsü — ayrıntı `CLAUDE.md`
-- Glassmorphism: `.glass`, `.glass-elevated`, `.surface`, `.bento-card`, `.wanted-poster`
-- `prefers-reduced-motion` respect, print-friendly
-- Noise overlay (body::before, z-9999) + ambient orb'lar (body::after, z-0)
+- Düz yüzeyler, ince çizgiler, tek altın vurgu: `.still`, `.page`, `.row-link`, `.more-link`
+- `prefers-reduced-motion` desteklenir
 
 ---
 
@@ -106,13 +96,13 @@ Sayılar burada elle tutulmaz (eskiden tutuluyordu ve eskidi): hepsi
 |---|---|
 | Framework | Next.js 16 App Router + TypeScript strict |
 | Stil | Tailwind CSS 3.4 (token'lı dark + light tema) |
-| Animasyon | Framer Motion 11 (`lib/variants.ts` standart varyantlar) |
+| Animasyon | Framer Motion 11 (pencere ve perde geçişleri) |
 | Veritabanı | Drizzle ORM + Neon Postgres (`@neondatabase/serverless`) |
 | Auth | Custom JWT (jose + bcryptjs), httpOnly cookie, 30d TTL |
 | Rate Limit | Upstash Redis (opsiyonel, prod) / in-memory fallback |
 | Sanitization | sanitize-html |
 | İkonlar | lucide-react |
-| Video | OnePaceTR iframe embed |
+| Video | OnePaceTR, yeni sekmede açılır |
 | Analytics | @vercel/analytics |
 | Deploy | Vercel (SSG + serverless functions) |
 
@@ -161,8 +151,8 @@ npm run db:studio    # Drizzle Studio GUI
 
 ```
 app/                    # Next.js App Router
-  layout.tsx            # Root — Header/Footer/AuthProvider/ScrollProgress
-  page.tsx              # Ana sayfa — hero + stats + timeline + featured + void + journey + wiki
+  layout.tsx            # Root — tema, oturum ve spoiler sağlayıcıları
+  page.tsx              # Ana sayfa — sahne, rota, mürettebat, ödüller, ansiklopedi
   characters/           # Karakter listesi + [slug]/ detay
   arcs/                 # Arc listesi + [slug]/ + [slug]/[episode]/ (izleme)
   devil-fruits/ crews/ battles/ bounties/ haki/ world/ timeline/
@@ -171,25 +161,23 @@ app/                    # Next.js App Router
   api/                  # auth, progress, comments, favorites, quiz-scores
 
 components/
-  layout/               # Header, Footer, MobileBottomNav, ScrollProgress
-  home/                 # ParticleField, WaveBackground, StatsBar, ArcTimeline,
-                        # JourneyScroll, FeaturedArcSpotlight, VoidCenturySection,
-                        # PoneglyphOverlay
-  characters/           # CharacterCard, CharacterDetail, RelationshipGraph, CrewAmbient
+  layout/               # Header, Footer, MobileBottomNav, ThemeToggle
+  home/                 # HomeHero, DawnScene, SagaRoute
+  related/              # DetailHero, Section, Neighbors, PortraitCard, süzgeçler
+  characters/           # CharacterExplorer, CharacterDetail, RelationshipExplorer
   arcs/ crews/ devil-fruits/ world/ timeline/ battles/
   watch/ wiki/
   search/               # CommandPalette
-  ui/                   # Button, GlassCard, MangaPanel, SpeechBubble, AmbientBackground,
-                        # RippleEffect, ToastContainer, EmptyState, vb.
+  ui/                   # Link, Skeleton, CommentSection, FavoriteButton, ToastContainer
 
 lib/
   constants/            # TÜM statik veri (arcs, characters, crews, devil-fruits,
                         # battles, locations, quizzes, bounties, relationships,
-                        # sagas, navigation, crew-styles, crew-affiliation, images)
+                        # sagas, navigation, images)
   schema.ts             # Drizzle (users, watchProgress, quizScores, comments, favorites)
   db.ts token.ts password.ts api.ts sanitize.ts env.ts
   audio.ts              # Web Audio API quiz SFX
-  variants.ts           # Framer Motion standart varyantlar
+  variants.ts           # Pencere geçişleri
   toast.ts              # Custom event-based toast system
 
 hooks/

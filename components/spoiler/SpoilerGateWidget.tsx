@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, Check, Shield } from 'lucide-react'
+import { X } from 'lucide-react'
 import { ARCS } from '@/lib/constants/arcs'
 import { SAGAS } from '@/lib/constants/sagas'
 import { modalBackdrop, modalPanel, EASE } from '@/lib/variants'
@@ -58,42 +58,35 @@ export default function SpoilerGateWidget() {
                 initial="hidden"
                 animate="visible"
                 exit="hidden"
-                className="pointer-events-auto my-auto flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-pirate-border/40 bg-ocean-elevated shadow-2xl"
+                className="pointer-events-auto my-auto flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-ocean-surface shadow-float"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="spoiler-gate-title"
               >
-              {/* Header */}
-              <div className="flex shrink-0 items-start gap-4 border-b border-pirate-border/20 p-5 short:p-3">
-                <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-gold/20 bg-gold/10">
-                  <Shield className="h-5 w-5 text-gold" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h2 id="spoiler-gate-title" className="text-lg font-bold text-pirate-text">
-                    Spoiler Kalkanı
-                  </h2>
-                  <p className="mt-0.5 text-xs text-pirate-muted sm:text-sm short:hidden">
-                    İzlediğin son arc&apos;ı seç; sonraki arc kartları gizlenir.
-                  </p>
+              <div className="flex shrink-0 items-start justify-between gap-4 px-6 pt-6 short:pt-3">
+                <div>
+                  <h2 id="spoiler-gate-title" className="text-xl font-bold text-pirate-text">Spoiler Kalkanı</h2>
+                  <p className="mt-1 text-base text-pirate-muted short:hidden">Son izlediğin arc&apos;ı seç, sonrası gizlensin.</p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setOpen(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-pirate-muted hover:bg-ocean-surface hover:text-pirate-text transition-colors"
+                  className="-mr-2 -mt-1.5 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-pirate-muted transition-colors hover:text-pirate-text"
                   aria-label="Kapat"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-5 w-5" />
                 </button>
               </div>
 
               {/* Toggle */}
-              <div className="flex shrink-0 items-center justify-between gap-4 px-5 py-4 border-b border-pirate-border/15 short:py-2">
+              <div className="flex shrink-0 items-center justify-between gap-4 px-6 py-5 short:py-2">
                 <div className="min-w-0">
-                  <p id="spoiler-gate-switch-label" className="text-sm font-bold text-pirate-text">
+                  <p id="spoiler-gate-switch-label" className="text-base font-semibold text-pirate-text">
                     Korumayı Aç
                   </p>
                   {/* Durum her zaman açıkça yazılır. Eskiden açıkken arc seçilmemişse
                       hiçbir şey olmuyor ama sebebi hiçbir yerde söylenmiyordu. */}
-                  <p className="mt-0.5 text-xs text-pirate-muted" aria-live="polite">
+                  <p className="mt-0.5 text-sm text-pirate-muted" aria-live="polite">
                     {active
                       ? hiddenCount > 0
                         ? `Bu arc’tan sonraki ${hiddenCount} arc gizleniyor`
@@ -106,7 +99,7 @@ export default function SpoilerGateWidget() {
                 <button
                   onClick={() => setEnabled(!enabled)}
                   className={`relative h-7 w-12 flex-shrink-0 rounded-full transition-colors ${
-                    enabled ? 'bg-luffy' : 'bg-ink/20'
+                    enabled ? 'bg-gold' : 'bg-ink/20'
                   }`}
                   role="switch"
                   aria-checked={enabled}
@@ -125,29 +118,16 @@ export default function SpoilerGateWidget() {
               {/* Arc picker (only when enabled) */}
               {/* Seçici her zaman kullanılabilir: bir arc seçmek korumayı zaten açar.
                   Eskiden kapalıyken %40 opaklıkta ama TAM YÜKSEKLİKTE duruyordu;
-                  kısa ekranlarda footer'ı panelden dışarı itip "Tamam" düğmesini
+                  kısa ekranlarda footer'ı panelden dışarı itip kapatma butonunu
                   tıklanamaz yapan ölü blok buydu. */}
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                <div className="shrink-0 px-5 pb-2 pt-4 short:hidden">
-                  <p className="eyebrow mb-2 text-pirate-muted">
-                    Son İzlediğin Arc
-                  </p>
-                  {currentArc && (
-                    <div className="mb-3 inline-flex items-center gap-2 rounded-lg border border-gold/20 bg-gold/[0.06] px-3 py-1.5">
-                      <Check className="h-3 w-3 text-gold" />
-                      <span className="text-xs font-bold text-gold">
-                        {currentArc.name}
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="min-h-[5rem] flex-1 overflow-y-auto scrollbar-thin px-5 pb-5 space-y-3 short:pt-3 short:pb-3">
+                <div className="min-h-[5rem] flex-1 overflow-y-auto scrollbar-thin space-y-5 border-t border-ink/10 px-6 py-5 short:pt-3 short:pb-3">
                   {groupedArcs.map(({ saga, arcs }) => (
                     <div key={saga.slug}>
-                      <p className="eyebrow mb-1.5 text-xs text-pirate-muted">
+                      <p className="mb-1 text-sm text-pirate-muted">
                         {saga.name}
                       </p>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="-mx-3 flex flex-wrap">
                         {arcs.map(arc => {
                           const isCurrent = arc.slug === currentArcSlug
                           return (
@@ -155,11 +135,7 @@ export default function SpoilerGateWidget() {
                               key={arc.slug}
                               onClick={() => setCurrentArc(isCurrent ? null : arc.slug)}
                               aria-pressed={isCurrent}
-                              className={`min-h-9 rounded-lg border px-3 py-1.5 text-sm font-semibold transition-all ${
-                                isCurrent
-                                  ? 'border-gold/40 bg-gold/15 text-gold shadow-[0_0_16px_rgb(var(--gold)/0.2)]'
-                                  : 'border-pirate-border/30 bg-ocean-surface/40 text-pirate-muted hover:border-gold/30 hover:text-pirate-text'
-                              }`}
+                              className={`min-h-11 rounded-full px-3 text-base font-medium transition-colors ${isCurrent ? 'bg-pirate-text text-ocean-deep' : 'text-pirate-text hover:bg-ink/[0.07]'}`}
                             >
                               {arc.name}
                             </button>
@@ -171,24 +147,9 @@ export default function SpoilerGateWidget() {
                 </div>
               </div>
 
-              {/* Footer actions */}
-              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-pirate-border/15 p-4 short:p-2.5">
-                {currentArc ? (
-                  <button
-                    onClick={() => setCurrentArc(null)}
-                    className="text-xs font-semibold text-pirate-muted hover:text-luffy transition-colors"
-                  >
-                    Sıfırla
-                  </button>
-                ) : (
-                  <span className="text-xs text-pirate-muted">Bir arc seç</span>
-                )}
-                <button
-                  onClick={() => setOpen(false)}
-                  className="btn-gold !py-2.5"
-                >
-                  Tamam
-                </button>
+              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-ink/10 px-6 py-4 short:py-2.5">
+                {currentArc && <button type="button" onClick={() => setCurrentArc(null)} className="min-h-11 px-4 text-sm font-semibold text-pirate-muted hover:text-pirate-text">Sıfırla</button>}
+                <button type="button" onClick={() => setOpen(false)} className="btn-ghost">Kapat</button>
               </div>
             </motion.div>
             </div>

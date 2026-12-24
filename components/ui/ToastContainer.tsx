@@ -29,8 +29,8 @@ const ICONS: Record<ToastKind, typeof Info> = {
 }
 
 const ICON_COLORS: Record<ToastKind, string> = {
-  info: 'text-sea',
-  success: 'text-haki',
+  info: 'text-pirate-muted',
+  success: 'text-gold',
   error: 'text-luffy',
 }
 
@@ -82,19 +82,19 @@ export default function ToastContainer() {
               <Icon className={`h-5 w-5 ${ICON_COLORS[t.kind]}`} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-pirate-text">{t.title}</p>
+              <p className="text-sm font-semibold text-pirate-text">{t.title}</p>
               {t.message && (
-                <p className="mt-0.5 text-xs leading-relaxed text-pirate-muted">
+                <p className="mt-0.5 text-sm text-pirate-muted">
                   {t.message}
                 </p>
               )}
             </div>
             <button
               onClick={() => dismiss(t.id)}
-              className="flex-shrink-0 rounded-full p-1 text-pirate-muted transition-colors hover:bg-ocean-surface/60 hover:text-pirate-text"
+              className="flex-shrink-0 -my-1.5 -mr-2 flex h-10 w-10 items-center justify-center rounded-full text-pirate-muted transition-colors hover:bg-ocean-surface/60 hover:text-pirate-text"
               aria-label="Kapat"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         )

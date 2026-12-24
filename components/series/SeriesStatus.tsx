@@ -1,173 +1,50 @@
 'use client'
 
-import { useRef } from 'react'
 import Link from '@/components/ui/Link'
-import { motion, useInView } from 'framer-motion'
-import { ArrowRight, BookOpen, CalendarClock, Radio, Tv } from 'lucide-react'
-import { EASE } from '@/lib/variants'
 import {
-  SERIES_STATUS, STATUS_AS_OF, WATCHABLE_THROUGH,
+  SERIES_STATUS, WATCHABLE_THROUGH,
   getDaysUntil, getStatusFreshness, type SeriesTrack,
 } from '@/lib/constants/series-status'
-import SplitText from '@/components/motion/SplitText'
 
-type TrackMeta = {
-  track: SeriesTrack
-  icon: typeof Tv
-  accent: string
-  ring: string
-  href?: string
-  cta?: string
-}
+const TRACKS: readonly SeriesTrack[] = [SERIES_STATUS.onePace, SERIES_STATUS.anime, SERIES_STATUS.manga]
 
-const TRACK_META: readonly TrackMeta[] = [
-  {
-    track: SERIES_STATUS.onePace,
-    icon: Radio,
-    accent: 'text-gold',
-    ring: 'border-gold/25',
-    href: '/arcs',
-    cta: 'İzlemeye Başla',
-  },
-  {
-    track: SERIES_STATUS.anime,
-    icon: Tv,
-    accent: 'text-sea',
-    ring: 'border-sea/25',
-  },
-  {
-    track: SERIES_STATUS.manga,
-    icon: BookOpen,
-    accent: 'text-luffy',
-    ring: 'border-luffy/25',
-  },
-]
-
-const STATUS_LABEL: Record<SeriesTrack['status'], string> = {
-  ongoing: 'Devam Ediyor',
-  break: 'Arada',
-  'caught-up': 'Güncel',
-}
-
-function NextRelease({ track }: { track: SeriesTrack }) {
+function nextLabel(track: SeriesTrack) {
   const days = getDaysUntil(track.nextReleaseISO)
   if (!track.next || days === null) return null
-
-  return (
-    <p className="mt-2 flex items-center gap-1.5 text-xs text-pirate-muted">
-      <CalendarClock className="h-3 w-3 flex-shrink-0 opacity-70" />
-      <span className="font-mono font-semibold text-pirate-text/80">{track.next}</span>
-      <span className="opacity-70">
-        {days === 0 ? 'bugün' : days === 1 ? 'yarın' : `${days} gün sonra`}
-      </span>
-    </p>
-  )
+  return `Sıradaki: ${track.next}, ${days === 0 ? 'bugün' : days === 1 ? 'yarın' : `${days} gün sonra`}`
 }
 
-/**
- * Serinin canlı durumu — One Pace / Anime / Manga.
- *
- * Veri `lib/constants/series-status.ts`'den gelir ve elle güncellenir;
- * bileşen "son güncelleme" etiketini gösterdiği için veri eskirse bunu
- * kullanıcıya dürüstçe belli eder.
- */
+/* Serinin bugünü. Veri `lib/constants/series-status.ts`te elle güncellenir;
+   tarih görünür ki eskiyen bilgi belli olsun. */
 export default function SeriesStatus() {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-80px' })
-
   return (
-    <section ref={ref} className="relative z-10 px-5 pb-20 sm:px-6 sm:pb-28">
-      <div className="mx-auto max-w-7xl">
-        {/* ── Başlık ─────────────────────────────────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
-        >
-          <div>
-            <SplitText as="h2" className="text-4xl font-extrabold sm:text-6xl" parts={[{ text: 'Şu an rota:', className: 'text-pirate-text' }, { text: SERIES_STATUS.currentArcName, className: 'text-gold' }]} />
-            <p className="mt-5 max-w-xl text-base text-pirate-muted sm:text-lg">
-              Manga, anime ve One Pace üç farklı hızda ilerliyor. Nerede olduğunu
-              buradan takip et. Sitedeki bölümler{' '}
-              <Link
-                href={`/arcs/${WATCHABLE_THROUGH.arcSlug}`}
-                className="font-semibold text-pirate-text underline decoration-gold/40 decoration-dotted underline-offset-2 transition-colors hover:text-gold"
-              >
-                {WATCHABLE_THROUGH.arcName}
-              </Link>{' '}
-              Arc&apos;ına kadar izlenebilir.
-            </p>
-          </div>
-
-          <time
-            dateTime={STATUS_AS_OF}
-            className="chip !cursor-default flex-shrink-0 self-start !py-1.5 !font-mono !text-xs !font-semibold sm:self-auto"
-          >
-            <CalendarClock className="h-3 w-3 text-gold" />
-            {getStatusFreshness()}
-          </time>
-        </motion.div>
-
-        {/* ── Şeritler ───────────────────────────────────────────────── */}
-        <div className="grid gap-3 sm:grid-cols-3">
-          {TRACK_META.map((item, i) => {
-            const { track } = item
-            return (
-              <motion.div
-                key={track.label}
-                initial={{ opacity: 0, y: 24 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.55, ease: EASE, delay: 0.1 + i * 0.09 }}
-                className={`bento-card relative overflow-hidden p-6 ${item.ring}`}
-              >
-                <div className="relative mb-3 flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2">
-                    <item.icon className={`h-4 w-4 ${item.accent}`} />
-                    <span className="eyebrow-lg text-pirate-muted">
-                      {track.label}
-                    </span>
-                  </span>
-                  <span
-                    className={`eyebrow rounded-full border px-2 py-0.5 ${
-                      track.status === 'ongoing'
-                        ? 'border-haki/25 bg-haki/10 text-haki'
-                        : track.status === 'break'
-                          ? 'border-gold/25 bg-gold/10 text-gold'
-                          : 'border-sea/25 bg-sea/10 text-sea'
-                    }`}
-                  >
-                    {STATUS_LABEL[track.status]}
-                  </span>
-                </div>
-
-                <p className="relative font-mono text-base font-extrabold text-pirate-text sm:text-lg">
-                  {track.current}
-                </p>
-                <p className="relative mt-0.5 text-xs text-pirate-muted">{track.context}</p>
-
-                <NextRelease track={track} />
-
-                {track.note && (
-                  <p className="relative mt-2 border-t border-pirate-border/30 pt-2 text-xs leading-snug text-pirate-muted">
-                    {track.note}
-                  </p>
-                )}
-
-                {item.href && (
-                  <Link
-                    href={item.href}
-                    className={`relative mt-3 inline-flex items-center gap-1.5 text-xs font-bold ${item.accent} transition-opacity hover:opacity-80`}
-                  >
-                    {item.cta}
-                    <ArrowRight className="h-3 w-3" />
-                  </Link>
-                )}
-              </motion.div>
-            )
-          })}
-        </div>
+    <section className="pb-28 pt-28 sm:pb-40 sm:pt-40">
+      <div className="max-w-xl">
+        <h2 className="text-3xl font-bold text-pirate-text sm:text-[2.75rem] sm:leading-[1.1]">Seri Nerede?</h2>
+        <p className="mt-3 text-base text-pirate-muted sm:text-lg">
+          Hikâye {SERIES_STATUS.currentArcName} adasında sürüyor. Buradan{' '}
+          <Link href={`/arcs/${WATCHABLE_THROUGH.arcSlug}`} className="font-semibold text-pirate-text underline decoration-ink/25 underline-offset-4 hover:decoration-current">
+            {WATCHABLE_THROUGH.arcName}
+          </Link>{' '}
+          arc&apos;ının sonuna kadar izleyebilirsin.
+        </p>
       </div>
+      <dl className="mt-12 grid gap-10 sm:grid-cols-3 sm:gap-12">
+        {TRACKS.map((t) => {
+          const next = nextLabel(t)
+          return (
+            <div key={t.label}>
+              <dt className="text-base text-pirate-muted">{t.label}</dt>
+              <dd className="mt-2">
+                <p className="text-2xl font-bold tabular-nums tracking-[-0.02em] text-pirate-text">{t.current}</p>
+                <p className="mt-2 text-base text-pirate-muted">{t.context}</p>
+                {next && <p suppressHydrationWarning className="mt-1 text-base text-pirate-muted">{next}</p>}
+              </dd>
+            </div>
+          )
+        })}
+      </dl>
+      <p suppressHydrationWarning className="mt-10 text-sm text-pirate-muted">{getStatusFreshness()}</p>
     </section>
   )
 }

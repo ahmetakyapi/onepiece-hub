@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from '@/components/ui/Link'
-import { Loader2, Send, Trash2 } from 'lucide-react'
+import { Loader2, Trash2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { toast } from '@/lib/toast'
 import { getTimeAgo } from '@/lib/utils'
@@ -27,7 +27,7 @@ function Initial({ name }: { name: string }) {
   return (
     <span
       aria-hidden
-      className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-sea/15 text-base font-extrabold text-sea-light"
+      className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-ink/10 text-base font-semibold text-pirate-text"
     >
       {name.charAt(0).toLocaleUpperCase('tr-TR')}
     </span>
@@ -109,8 +109,8 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
   }
 
   return (
-    <section className="mb-16" aria-labelledby="comments-title">
-      <h2 id="comments-title" className="mb-5 text-2xl font-extrabold text-pirate-text sm:text-3xl">
+    <section aria-labelledby="comments-title">
+      <h2 id="comments-title" className="mb-6 text-2xl font-bold text-pirate-text sm:text-[2rem]">
         Yorumlar
         {comments.length > 0 && <span className="stat-number ml-2.5 text-pirate-muted">{comments.length}</span>}
       </h2>
@@ -126,7 +126,7 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
               aria-label="Yorum yaz"
               maxLength={MAX_LENGTH}
               rows={3}
-              className="w-full resize-none rounded-xl border border-pirate-dim/60 bg-ocean-surface px-4 py-3 text-base text-pirate-text placeholder:text-pirate-muted/80 focus:border-gold focus:outline-none"
+              className="w-full resize-none rounded-2xl bg-ocean-surface px-5 py-4 text-base text-pirate-text placeholder:text-pirate-muted/80 focus:outline-none focus:ring-2 focus:ring-gold/60"
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSubmit()
               }}
@@ -140,9 +140,9 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
                 onClick={handleSubmit}
                 disabled={!content.trim() || submitting}
                 aria-busy={submitting}
-                className="btn-gold min-h-11 disabled:cursor-default disabled:opacity-50"
+                className="btn-ghost disabled:cursor-default disabled:opacity-50"
               >
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Gönder
               </button>
             </div>
@@ -150,8 +150,8 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
           </div>
         </div>
       ) : (
-        <p className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border border-pirate-border bg-ocean-surface p-5 text-base text-pirate-muted">
-          Yorum yazmak için hesabınla giriş yapman yeterli.
+        <p className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3  text-base text-pirate-muted">
+          Yorum yazmak için giriş yap.
           <Link href={loginHref} className="btn-ghost min-h-11">Giriş Yap</Link>
         </p>
       )}
@@ -173,13 +173,13 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
         <p className="mt-6 text-base text-pirate-muted">Henüz yorum yok, ilk yazan sen ol.</p>
       ) : (
         <>
-          <ul className="mt-6 divide-y divide-pirate-border border-t border-pirate-border">
+          <ul className="mt-6 ">
             {comments.slice(0, limit).map((comment) => (
-              <li key={comment.id} className="flex gap-3 py-5 sm:gap-4">
+              <li key={comment.id} className="flex gap-3 border-t border-ink/10 py-6 sm:gap-4">
                 <Initial name={comment.username} />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-baseline gap-x-2.5">
-                    <span className="text-base font-bold text-pirate-text">{comment.username}</span>
+                    <span className="text-base font-semibold text-pirate-text">{comment.username}</span>
                     <time dateTime={comment.createdAt} className="text-sm text-pirate-muted">{getTimeAgo(comment.createdAt)}</time>
                   </p>
                   <p className="mt-1 whitespace-pre-line break-words text-base text-pirate-text/90">{comment.content}</p>
@@ -188,7 +188,7 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
                   <button
                     type="button"
                     onClick={() => handleDelete(comment.id)}
-                    className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-pirate-muted transition-colors hover:bg-luffy/10 hover:text-luffy"
+                    className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-pirate-muted transition-colors hover:bg-luffy/10 hover:text-luffy"
                     aria-label="Yorumu sil"
                   >
                     <Trash2 className="h-4 w-4" />
