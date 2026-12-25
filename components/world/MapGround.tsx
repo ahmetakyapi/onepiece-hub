@@ -11,13 +11,19 @@ const LABELS = [
   { text: 'East Blue', x: 91, y: 93 },
 ]
 
-/** Haritanın sakin zemini: Grand Line kuşağı, Red Line, adalar ve yol. Kutu
+const SWELLS = [70, 190, 640, 790]
+
+/** Haritanın zemini: salınan deniz, Grand Line kuşağı, Red Line, adalar ve yol;
+ *  geminin geçtiği yol altın. Kutu
  *  hangi orandaysa ona yayılır (`preserveAspectRatio="none"`), yazılar bu
  *  yüzden SVG'de değil. */
-export default function MapGround() {
+export default function MapGround({ reached }: { reached: number }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        {SWELLS.map((y, i) => (
+          <path key={y} className="map-swell" style={{ animationDelay: `${i * -2.3}s` }} d={`M-80 ${y} q30 -14 60 0 ${"t60 0 ".repeat(24)}`} fill="none" stroke="rgb(var(--ink) / 0.09)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        ))}
         <rect y="290" width={MAP_WIDTH} height="250" fill="rgb(var(--ink) / 0.04)" />
         <path
           d="M512,0 L518,70 L508,150 L516,230 L507,310 L517,400 L508,480 L516,570 L510,650 L517,740 L511,860 H550 L545,770 L553,680 L543,600 L552,510 L544,430 L553,340 L545,260 L552,180 L544,90 L550,0 Z"
@@ -27,6 +33,7 @@ export default function MapGround() {
           <path key={slug} d={ISLE} transform={`translate(${x} ${y}) rotate(${i * 67}) scale(${1 + (i % 3) * 0.15})`} fill="rgb(var(--ink) / 0.09)" />
         ))}
         <path d={generateJourneyPath()} fill="none" stroke="rgb(var(--ink) / 0.22)" strokeWidth="1.5" strokeDasharray="1 6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <path d={generateJourneyPath(reached)} fill="none" stroke="rgb(var(--sun))" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
       {LABELS.map((l) => (
         <span key={l.text} className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-base font-semibold text-pirate-muted" style={{ left: `${l.x}%`, top: `${l.y}%` }}>

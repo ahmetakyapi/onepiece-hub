@@ -80,8 +80,8 @@ export default function CharacterExplorer() {
       ) : (
         <>
           <p role="status" className="sr-only">{filtered.length} karakter</p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
-            {filtered.slice(0, visible).map((char, i) => <CharacterCard key={char.slug} character={char} priority={i < 4} />)}
+          <div className="fx-deal fx-row grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            {filtered.slice(0, visible).map((char, i) => <div key={char.slug}><CharacterCard character={char} priority={i < 4} /></div>)}
           </div>
           {filtered.length > visible && (
             <button type="button" onClick={() => setVisible((v) => v + PAGE_SIZE)} className="btn-ghost mx-auto mt-14 flex">Daha Fazla Göster</button>

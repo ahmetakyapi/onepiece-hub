@@ -77,7 +77,7 @@ export default function QuizHub() {
         {SEAS.map((s) => <FilterChip key={s.id} active={sea === s.id} onClick={() => setSea(s.id)} label={s.label} />)}
       </FilterRail>
 
-      <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
+      <ul key={sea} className="fx-flip fx-row mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
         {visible.map(({ arc, questionCount }) => (
           <li key={arc.slug}>
             <QuizCard slug={arc.slug} name={arc.name} questionCount={questionCount} best={best?.[arc.slug]} />
@@ -86,7 +86,7 @@ export default function QuizHub() {
       </ul>
 
       {collapsed && (
-        <button type="button" onClick={() => setExpanded(true)} className="btn-ghost mt-12">Daha Fazla Göster</button>
+        <button type="button" onClick={() => setExpanded(true)} className="btn-ghost mx-auto mt-12 flex">Daha Fazla Göster</button>
       )}
     </section>
   )

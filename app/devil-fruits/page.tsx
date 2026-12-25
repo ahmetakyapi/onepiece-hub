@@ -5,7 +5,7 @@ import { SITE_STATS } from '@/lib/constants/stats'
 export default function DevilFruitsPage() {
   return (
     <main className="page">
-      <PageHero title="Şeytan Meyveleri" description="Her meyve bir güç verir, karşılığında denizi alır." meta={`${SITE_STATS.devilFruits} meyve`} />
+      <PageHero emblem="fruit" title="Şeytan Meyveleri" description="Her meyve bir güç verir, karşılığında denizi alır." meta={`${SITE_STATS.devilFruits} meyve`} />
       <FruitExplorer />
     </main>
   )

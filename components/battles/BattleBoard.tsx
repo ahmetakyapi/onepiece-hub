@@ -2,7 +2,6 @@
 
 import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
-import Image from 'next/image'
 import { FilterSelect } from '@/components/related/FilterChip'
 import NoResults from '@/components/related/NoResults'
 import SearchField from '@/components/related/SearchField'
@@ -10,7 +9,8 @@ import { tidy } from '@/components/related/format'
 import { BATTLE_CATEGORIES } from '@/lib/constants/battles'
 import { matchesSearch } from '@/lib/utils'
 import type { Battle } from '@/types'
-import { arcName, battleTitle, ORDERED, sideImage } from './battle-view'
+import { arcName, battleTitle, ORDERED } from './battle-view'
+import Clash from './Clash'
 
 const BattleSheet = dynamic(() => import('./BattleSheet'), { ssr: false })
 
@@ -25,31 +25,19 @@ const CATEGORIES = [
   ...Object.entries(BATTLE_CATEGORIES).map(([value, { label }]) => ({ value, label })),
 ]
 
-const BattleRow = memo(function BattleRow({ battle, onOpen }: { battle: Battle; onOpen: (b: Battle) => void }) {
+/* Savaş kartı: iki taraf kaydırınca yanlardan gelip ortadaki çizgide çarpışır. */
+const BattleCard = memo(function BattleCard({ battle, onOpen }: { battle: Battle; onOpen: (b: Battle) => void }) {
   return (
-    <li className="border-t border-ink/10">
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => onOpen(battle)}
-        className="row-link grid w-full grid-cols-[7.5rem_1fr] items-center gap-5 py-5 text-left sm:grid-cols-[12.5rem_1fr] sm:gap-10 sm:py-6"
-      >
-        <span className="grid grid-cols-2 gap-1.5 sm:gap-2">
-          {(['side1', 'side2'] as const).map((side) => (
-            <span key={side} className="still block aspect-[4/5]">
-              <Image src={sideImage(battle, side)} alt="" fill sizes="(min-width: 640px) 96px, 60px" className="object-top" />
-            </span>
-          ))}
+    <button type="button" aria-haspopup="dialog" onClick={() => onOpen(battle)} className="card h-full w-full text-left">
+      <Clash battle={battle} sizes="(min-width: 640px) 360px, 60vw" />
+      <span className="block p-5 sm:p-6">
+        <span className="flex items-baseline justify-between gap-4">
+          <span className="text-lg font-bold leading-snug sm:text-xl">{battleTitle(battle)}</span>
+          <span className="flex-shrink-0 text-sm text-pirate-muted">{arcName(battle)}</span>
         </span>
-        <span className="min-w-0 lg:grid lg:grid-cols-[1fr_12rem] lg:items-baseline lg:gap-10">
-          <span className="block">
-            <span className="block text-lg font-semibold leading-snug sm:text-xl">{battleTitle(battle)}</span>
-            <span className="mt-1.5 hidden max-w-2xl text-base text-pirate-muted sm:block">{tidy(battle.significance)}</span>
-          </span>
-          <span className="mt-1.5 block text-sm text-pirate-muted lg:mt-0 lg:text-right lg:text-base">{arcName(battle)}</span>
-        </span>
-      </button>
-    </li>
+        <span className="mt-2 line-clamp-2 text-base text-pirate-muted">{tidy(battle.significance)}</span>
+      </span>
+    </button>
   )
 })
 
@@ -85,8 +73,8 @@ export default function BattleBoard() {
       {battles.length === 0 ? (
         <NoResults title="Böyle bir savaş yok" onReset={() => { setCategory(''); setQuery('') }} />
       ) : (
-        <ul>
-          {battles.map((b) => <BattleRow key={b.slug} battle={b} onOpen={openBattle} />)}
+        <ul className="grid gap-3 sm:gap-5 md:grid-cols-2">
+          {battles.map((b) => <li key={b.slug}><BattleCard battle={b} onOpen={openBattle} /></li>)}
         </ul>
       )}
 

@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import Link from '@/components/ui/Link'
 import { DANGER_LABELS, TYPE_LABELS, type MapLocation } from './map-data'
 
-const STEP = 'flex h-11 w-11 items-center justify-center rounded-full bg-ocean-surface text-pirate-text transition-colors duration-150 hover:bg-ocean-elevated disabled:cursor-default disabled:text-pirate-dim disabled:hover:bg-ocean-surface'
+const STEP = 'flex h-11 w-11 items-center justify-center rounded-full bg-ink/[0.07] text-pirate-text transition-colors duration-150 hover:bg-ink/[0.14] disabled:cursor-default disabled:text-pirate-dim disabled:hover:bg-ink/[0.07]'
 
 type Props = { location: MapLocation; onPrev?: () => void; onNext?: () => void }
 
@@ -11,7 +11,7 @@ type Props = { location: MapLocation; onPrev?: () => void; onNext?: () => void }
 export default function LocationPanel({ location, onPrev, onNext }: Props) {
   const [arc] = location.arcs
   return (
-    <article aria-live="polite" className="md:grid md:grid-cols-2 md:gap-x-10 xl:block">
+    <article aria-live="polite" className="card card-pad after-title self-start md:grid md:grid-cols-2 md:gap-x-10 xl:block">
       <div className="mb-5 flex items-start justify-between gap-4 md:col-span-2">
         <div>
           <h2 className="text-2xl font-bold leading-tight text-pirate-text">{location.name}</h2>
@@ -25,7 +25,7 @@ export default function LocationPanel({ location, onPrev, onNext }: Props) {
           <button type="button" aria-label="Sonraki durak" disabled={!onNext} onClick={onNext} className={STEP}><ArrowRight className="h-5 w-5" /></button>
         </div>
       </div>
-      <div className="still aspect-[16/10] self-start">
+      <div className="still swap-in aspect-[16/10] self-start !rounded-xl">
         <Image src={location.image} alt="" fill sizes="(min-width: 1280px) 320px, (min-width: 768px) 45vw, 100vw" className="object-[50%_25%]" />
       </div>
       <div className="mt-5 md:mt-0 xl:mt-5">

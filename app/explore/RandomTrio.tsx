@@ -66,15 +66,17 @@ export default function RandomTrio() {
           Karıştır
         </button>
       </div>
-      <ul key={round} aria-live="polite" className="page-rise mt-6 grid grid-cols-3 gap-3 sm:mt-8 sm:gap-6">
-        {picks.map((p) => (
-          <li key={p.href}>
-            <Link href={p.href} className="block">
+      <ul key={round} aria-live="polite" className="flip-in mt-6 grid grid-cols-3 gap-3 [perspective:70rem] sm:mt-8 sm:gap-6">
+        {picks.map((p, i) => (
+          <li key={p.href} style={{ '--i': i } as React.CSSProperties}>
+            <Link href={p.href} className="card tilt h-full">
               <span className="still block aspect-[4/5]">
                 <Image src={p.image} alt="" fill className="object-top" sizes="(min-width: 640px) 26rem, 33vw" />
               </span>
-              <span className="mt-3 block text-sm font-semibold leading-snug text-pirate-text sm:text-lg">{p.name}</span>
+              <span className="card-body !p-3 sm:!p-5">
+              <span className="block text-sm font-semibold leading-snug sm:text-xl">{p.name}</span>
               <span className="mt-0.5 hidden text-base text-pirate-muted sm:block">{p.detail}</span>
+              </span>
             </Link>
           </li>
         ))}

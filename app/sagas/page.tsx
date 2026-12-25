@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function SagasPage() {
   return (
     <main className="page">
-        <PageHero
+        <PageHero emblem="book"
           title="Sagalar"
           description="Her saganın kendi dünyası, düşmanı ve havası var. Hangisinden başlayacağını seç."
         />

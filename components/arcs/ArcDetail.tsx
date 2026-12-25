@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { Check, Play } from 'lucide-react'
 import Link from '@/components/ui/Link'
 import PageHero from '@/components/wiki/PageHero'
+import Clash from '@/components/battles/Clash'
 import Neighbors from '@/components/related/Neighbors'
 import Section from '@/components/related/Section'
 import CommentSection from '@/components/ui/CommentSection'
@@ -59,19 +60,22 @@ export default function ArcDetailClient({ arc }: { arc: Arc }) {
         <FavoriteButton targetType="arc" targetSlug={arc.slug} className="!h-11 !w-11" />
       </PageHero>
 
-      <div className="grid gap-16 lg:grid-cols-[1fr_18rem] lg:gap-20">
+      <div className="grid gap-14 lg:grid-cols-[1fr_19rem] lg:gap-12">
         <section aria-labelledby="bolumler" className="min-w-0">
           <div className="flex items-baseline justify-between gap-4">
             <h2 id="bolumler" className="text-2xl font-bold text-pirate-text sm:text-[2rem]">Bölümler</h2>
             {watched > 0 && <p className="text-base tabular-nums text-pirate-muted">{watched}/{arc.episodeCount} izlendi</p>}
           </div>
-          <ol className="mt-4">
+          <ol className="fx-rise mt-6 space-y-2.5">
             {arc.episodes.map((ep) => {
               const seen = isWatched(ep.slug)
               return (
-                <li key={ep.slug} className="border-t border-ink/10 [contain-intrinsic-size:auto_6rem] [content-visibility:auto]">
-                  <Link href={`/arcs/${arc.slug}/${ep.slug}`} className="row-link flex items-baseline gap-4 py-5 sm:gap-6">
-                    <span className="w-7 flex-shrink-0 text-base tabular-nums text-pirate-muted">{ep.number}</span>
+                <li key={ep.slug} className="">
+                  <Link href={`/arcs/${arc.slug}/${ep.slug}`} className="card group flex items-center gap-4 p-4 sm:gap-5 sm:p-5">
+                    <span className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink/[0.07] text-base font-semibold tabular-nums">
+                      <span className="transition-transform duration-300 group-hover:-translate-y-8">{ep.number}</span>
+                      <span aria-hidden className="absolute inset-0 flex translate-y-full items-center justify-center bg-[rgb(244_163_0)] text-[rgb(8_13_21)] transition-transform duration-300 group-hover:translate-y-0"><Play className="h-4 w-4 fill-current" /></span>
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-lg font-semibold leading-snug">{ep.title}</span>
                       {ep.summary && <span className="mt-1 line-clamp-2 text-base text-pirate-muted">{ep.summary}</span>}
@@ -86,9 +90,9 @@ export default function ArcDetailClient({ arc }: { arc: Arc }) {
           </ol>
         </section>
 
-        <aside className="space-y-12">
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           {(arc.location || arc.villain) && (
-            <dl className="space-y-5">
+            <dl className="card card-pad space-y-4">
               {[['Nerede', arc.location], ['Kime karşı', arc.villain]].map(([k, v]) => v && (
                 <div key={k}>
                   <dt className="text-sm text-pirate-muted">{k}</dt>
@@ -98,7 +102,7 @@ export default function ArcDetailClient({ arc }: { arc: Arc }) {
             </dl>
           )}
           {cast.length > 0 && (
-            <section>
+            <section className="card card-pad">
               <h2 className="text-lg font-bold text-pirate-text">Sahnede</h2>
               <ul className="mt-3 grid grid-cols-2 gap-x-4 lg:grid-cols-1">
                 {cast.slice(0, 8).map((c) => (
@@ -121,8 +125,8 @@ export default function ArcDetailClient({ arc }: { arc: Arc }) {
           {arc.keyEvents.length > 0 && (
             <>
               <h3 className="mt-12 text-lg font-bold text-pirate-text">Dönüm Noktaları</h3>
-              <ol className="mt-3 max-w-3xl">
-                {arc.keyEvents.map((event) => <li key={event} className="border-t border-ink/10 py-4 text-base text-pirate-text">{event}</li>)}
+              <ol className="fx-sides mt-4 grid gap-3 md:grid-cols-2">
+                {arc.keyEvents.map((event) => <li key={event} className="card px-5 py-4 text-base">{event}</li>)}
               </ol>
             </>
           )}
@@ -131,12 +135,15 @@ export default function ArcDetailClient({ arc }: { arc: Arc }) {
 
       {battles.length > 0 && (
         <Section title="Dövüşler">
-          <ul className="grid gap-x-16 sm:grid-cols-2">
+          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-5">
             {battles.map((b) => (
-              <li key={b.slug} className="border-t border-ink/10">
-                <Link href="/battles" className="row-link block py-5">
-                  <span className="block text-lg font-semibold">{b.name}</span>
-                  <span className="mt-1 line-clamp-2 text-base text-pirate-muted">{b.significance}</span>
+              <li key={b.slug}>
+                <Link href="/battles" className="card h-full">
+                  <Clash battle={b} sizes="(min-width: 640px) 360px, 60vw" />
+                  <span className="block p-5">
+                    <span className="block text-lg font-semibold">{b.name}</span>
+                    <span className="mt-1 line-clamp-2 text-base text-pirate-muted">{b.significance}</span>
+                  </span>
                 </Link>
               </li>
             ))}

@@ -15,10 +15,11 @@ const ERA_OPTIONS = [{ value: '', label: 'Bütün Dönemler' }, ...ERAS.map((e) 
 
 function EventRow({ event }: { event: TimelineEvent }) {
   return (
-    <li className="border-t border-ink/10 py-5 first:border-t-0 first:pt-0 sm:grid sm:grid-cols-[8.5rem_1fr] sm:gap-8">
-      <p className="text-base text-pirate-muted sm:pt-px">{event.year}</p>
-      <div className="mt-1 max-w-2xl sm:mt-0">
-        <h3 className="text-lg font-semibold leading-snug text-pirate-text">
+    <li className="relative pl-8 sm:pl-12">
+      <span aria-hidden className="absolute left-0 top-7 h-[1.125rem] w-[1.125rem] rounded-full border-4 border-ocean-deep bg-sun" />
+      <div className="card card-pad">
+        <p className="text-base font-semibold tabular-nums text-gold">{event.year}</p>
+        <h3 className="mt-1 text-lg font-semibold leading-snug text-pirate-text">
           {event.arc ? (
             <Link href={`/arcs/${event.arc.slug}`} className="row-link group -my-2 inline-flex items-center gap-2 py-2">
               {event.title}
@@ -34,7 +35,7 @@ function EventRow({ event }: { event: TimelineEvent }) {
 
 function EraSection({ era, events }: { era: Era; events: TimelineEvent[] }) {
   return (
-    <section aria-labelledby={`era-${era.id}`} className="grid gap-8 lg:grid-cols-[15rem_1fr] lg:gap-20">
+    <section aria-labelledby={`era-${era.id}`} className="fx-line-scope grid gap-8 lg:grid-cols-[15rem_1fr] lg:gap-16">
       <header className="flex items-center gap-5 self-start lg:sticky lg:top-24 lg:block">
         <div className="still h-20 w-20 flex-shrink-0 lg:mb-5 lg:aspect-[4/5] lg:h-auto lg:w-full">
           <Image src={getCharacterImage(era.hero)} alt="" fill sizes="(min-width: 1024px) 240px, 80px" className="object-top" />
@@ -44,9 +45,13 @@ function EraSection({ era, events }: { era: Era; events: TimelineEvent[] }) {
           <p className="mt-1 text-base text-pirate-muted">{era.span}</p>
         </div>
       </header>
-      <ol>
-        {events.map((e) => <EventRow key={e.title} event={e} />)}
-      </ol>
+      <div className="relative">
+        {/* Çizgi kaydırdıkça dolar */}
+        <span aria-hidden className="absolute bottom-6 left-2 top-7 w-0.5 bg-ink/10"><span className="fx-line block h-full bg-sun" /></span>
+        <ol className="fx-rise space-y-3 sm:space-y-4">
+          {events.map((e) => <EventRow key={e.title} event={e} />)}
+        </ol>
+      </div>
     </section>
   )
 }

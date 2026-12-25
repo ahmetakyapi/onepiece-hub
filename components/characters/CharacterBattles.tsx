@@ -18,10 +18,10 @@ export default function CharacterBattles({ battles, slug }: { battles: Battle[];
 
   return (
     <>
-      <ul className="grid gap-x-16 sm:grid-cols-2">
+      <ul className="fx-sides grid gap-3 sm:grid-cols-2">
         {shown.map((battle) => (
-          <li key={battle.slug} className="border-t border-ink/10">
-            <Link href="/battles" className="row-link flex items-baseline justify-between gap-6 py-4">
+          <li key={battle.slug}>
+            <Link href="/battles" className="card flex h-full items-baseline justify-between gap-6 px-5 py-4">
               <span className="min-w-0">
                 <span className="block text-base font-semibold">{battle.name}</span>
                 <span className="mt-0.5 block text-sm text-pirate-muted">{battle.arc}</span>

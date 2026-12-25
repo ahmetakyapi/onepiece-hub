@@ -25,9 +25,9 @@
    sabit beyaz yazmak yerine kutuya `scene-dark` ver. */
 :root, .scene-dark {
   /* Zemin merdiveni: sayfa · yüzey · görsel yeri ve üzerine gelme */
-  --ocean-deep:      8 13 21;      /* #080d15 */
-  --ocean-surface:  16 23 34;      /* #101722 */
-  --ocean-elevated: 24 33 47;      /* #18212f */
+  --ocean-deep: 9 20 34;
+  --ocean-surface: 17 33 53;
+  --ocean-elevated: 29 52 79;
 
   /* ── Vurgu: altın pusula ─────────────────────────────────────────── */
   --gold:          244 163 0;      /* #f4a300 */
@@ -36,13 +36,13 @@
   --sea-light:      96 184 255;    /* #60b8ff — metin olarak okunan varyant */
 
   /* ── Vurgu: luffy kırmızısı ──────────────────────────────────────── */
-  --luffy:         231 76 60;      /* #e74c3c */
+  --luffy:         240 88 74;
 
   /* ── Metin merdiveni ─────────────────────────────────────────────── */
   --pirate-text:   240 242 246;    /* #f0f2f6 */
-  --pirate-muted:  156 166 181;    /* #9ca6b5 — koyu zeminde AA üstü */
-  --pirate-dim:     98 108 124;    /* #626c7c — pasif/izlenmemiş */
-  --pirate-border:  42 52 68;      /* #2a3444 */
+  --pirate-muted: 163 180 200;
+  --pirate-dim: 104 124 148;
+  --pirate-border: 38 60 86;
 
   /* ── Kategori: şeytan meyvesi · haki · şichibukai ─────────────────── */
   --fruit:         192 132 252;    /* #c084fc */
@@ -60,6 +60,16 @@
   /* Metin yönünde saydam katman — dark'ta beyaz yıkama */
   --ink: 255 255 255;
 
+  /* Dolgu altını (çubuk, seçili nokta) · kart ışığı · kart gölgesi */
+  --sun: 244 163 0;
+  --glow: 255 214 140;
+  --glow-a: 0.13;
+  --shade: 0 0 0;
+
+  /* Deniz katmanları, arkadan öne */
+  --wave-1: 30 66 98;
+  --wave-2: 20 46 71;
+
   /* Radius system */
   --radius-lg: 20px;
 
@@ -69,42 +79,42 @@
 
 }
 
-/* ═══ Light — "gündüz seferi" ════════════════════════════════════════════
-   Sıcak parşömen zemin, beyaz kartlar, koyulaştırılmış altın ve deniz.
-   Yalnızca token değerleri değişir; hiçbir bileşen sınıfı değişmez.
-
-   Dikkat: `--pirate-border` burada ÖNCEDEN HARMANLANMIŞ opak bir renk
-   (`rgba(6,14,26,.1)`'in parşömen üstündeki karşılığı). Kanal üçlüsü opak
-   olmak zorunda çünkü `border-pirate-border` opaklık modifier'ı olmadan da
-   kullanılıyor — orada ham lacivert çok sert bir çizgi yapardı.
-   ─────────────────────────────────────────────────────────────────────── */
+/* ═══ Light: "gündüz seferi" ═════════════════════════════════════════════
+   Zemin açık gök mavisi, kart ondan bir ton açık, güneş altın. Beyaz ve krem
+   zemin yok: sahibi "çok beyaz" buldu. `--pirate-border` opak yazılır. */
 [data-theme='light'] {
-  --ocean-deep:     249 247 242;   /* #f9f7f2 parşömen — sayfa zemini */
-  --ocean-surface:  255 255 255;   /* #ffffff kart */
-  --ocean-elevated: 239 235 226;   /* #efebe2 — görsel yeri, üzerine gelme */
+  --ocean-deep: 206 224 235;
+  --ocean-surface: 228 238 244;
+  --ocean-elevated: 184 208 222;
 
-  --gold:          192 127 0;      /* #c07f00 */
+  --gold: 130 78 0;
 
-  --sea-light:      26 84 144;     /* #1a5490 — parşömende okunan varyant */
+  --sea-light: 20 82 134;
 
-  --luffy:         192 57 43;      /* #c0392b */
+  --luffy: 168 38 28;
 
-  --pirate-text:    16 28 45;      /* #101c2d */
-  --pirate-muted:   74 84 99;      /* #4a5463 */
-  --pirate-dim:    154 167 181;    /* #9aa7b5 */
-  --pirate-border: 226 222 212;    /* rgba(6,14,26,.1) ⊕ parşömen */
+  --pirate-text: 10 32 51;
+  --pirate-muted: 52 76 97;
+  --pirate-dim: 88 114 134;
+  --pirate-border: 178 201 215;
 
   --fruit:         124 58 237;     /* #7c3aed */
 
-  --haki:           22 163 74;     /* #16a34a */
-  --haki-deep:      21 128 61;     /* #15803d */
+  --haki: 10 104 48;
+  --haki-deep: 14 94 46;
 
   --accent-emerald:   4 120 87;    /* #047857 emerald-700 */
   --accent-lime:     21 128 61;    /* #15803d green-700 */
   --accent-amber:   180 83 9;      /* #b45309 amber-700 */
   --accent-pink:    190 24 93;     /* #be185d pink-700 */
 
-  --ink: 6 14 26;                  /* light'ta koyu yıkama */
+  --ink: 6 30 52;
+  --sun: 220 138 0;
+  --glow: 255 255 255;
+  --glow-a: 0.75;
+  --shade: 18 62 94;
+  --wave-1: 112 164 192;
+  --wave-2: 158 195 214;                  /* light'ta koyu yıkama */
 
 }
 
@@ -453,27 +463,15 @@ html.lenis, html.lenis body { height: auto; }
   color: rgb(58 36 18);
 }
 
-/* ═══ Görsel dili (Aralık 2026) ═══════════════════════════════════════════
-   Kapaklar ve portreler farklı kaynaklardan, doygunlukları birbirini tutmuyor.
-   `.still` hepsini aynı tona çeker; üzerine gelince kendi rengine döner.
-   Metin görselin ÜSTÜNE binmez, altında durur. */
+/* Görsel kutusu. `clip` bilerek: `hidden` kaydırma kabı yaratır ve içindeki
+   `animation-timeline: view()` sayfayı değil bu kutuyu izler. */
+:where(.still) { position: relative; border-radius: var(--radius-lg); }
 .still {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
+  overflow: clip;
   background: rgb(var(--ocean-elevated));
 }
-.still > img {
-  object-fit: cover;
-  filter: saturate(0.82) brightness(0.94);
-  transition: filter 0.4s ease, scale 0.9s var(--ease-out-expo);
-}
-[data-theme='light'] .still > img { filter: saturate(0.88); }
-:is(a, button):is(:hover, :focus-visible) .still > img { filter: none; scale: 1.025; }
-@media (prefers-reduced-motion: reduce) {
-  .still > img { transition: filter 0.2s; }
-  :is(a, button):is(:hover, :focus-visible) .still > img { scale: 1; }
-}
+.still > img { object-fit: cover; transition: scale 0.9s var(--ease-out-expo), opacity 0.4s ease; }
+:is(a, button):is(:hover, :focus-visible) .still > img { scale: 1.06; }
 
 /* Sayfa başı bir kez, kısa gelir. */
 @keyframes page-rise { from { opacity: 0; transform: translateY(10px); } }
@@ -488,14 +486,14 @@ html.lenis, html.lenis body { height: auto; }
   min-height: min(100svh, 60rem);
   overflow: hidden;
 }
-.dawn-copy { max-width: 34rem; padding-block: 7rem 6rem; }
+.dawn-copy { max-width: 34rem; padding-block: 7rem 12rem; }
 /* --d güneşin çapı. Sahne ufukta kesilir: güneşin merkezi çizginin %30 üstünde,
    figürler ufka basar ve güneşin kirişinden dar kalır; koyu temada da siluet okunur. */
 .dawn {
   --d: min(50vw, 88svh, 46rem);
   position: absolute;
   right: max(1.5rem, calc(50vw - 39rem));
-  bottom: 13%;
+  bottom: clamp(5.5rem, 15svh, 9rem);
   width: var(--d);
   height: calc(var(--d) * 0.82);
   overflow: hidden;
@@ -531,19 +529,9 @@ html[data-intro='1'] .dawn-sun { animation: none; }
 @media (max-width: 1023px) {
   .dawn-hero { flex-direction: column; align-items: stretch; min-height: 0; }
   .dawn-copy { padding-block: 7rem 0; }
-  .dawn { --d: min(88vw, 30rem); position: relative; inset: auto; margin: 3rem auto 0; }
+  .dawn { --d: min(88vw, 30rem); position: relative; inset: auto; margin: 3rem auto 0; margin-bottom: 5.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .dawn-sun { animation: none; } }
-
-/* Mürettebat: telefonda yana kayar, genişte 5 sütun */
-.crew-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.5rem 1.25rem; }
-@media (max-width: 1023px) {
-  .crew-rail {
-    display: flex; gap: 0.875rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin-inline: -1.5rem; padding-inline: 1.5rem; scroll-padding-inline: 1.5rem;
-  }
-  .crew-rail > * { flex: 0 0 44vw; max-width: 14rem; scroll-snap-align: start; }
-}
 
 /* İkincil gezinme: altın değil, gövdeden bir ton güçlü yazı ve ok */
 .more-link {
@@ -556,7 +544,7 @@ html[data-intro='1'] .dawn-sun { animation: none; }
 .row-link:hover { opacity: 0.72; }
 
 /* Sayfa kabı: bütün iç sayfalar aynı genişlik, aynı baş ve son boşluğu */
-.page { max-width: 80rem; min-height: 100dvh; margin-inline: auto; padding: 6rem 1.25rem 7rem; }
+.page { overflow-x: clip; max-width: 80rem; min-height: 100dvh; margin-inline: auto; padding: 6rem 1.25rem 7rem; }
 @media (min-width: 640px) { .page { padding: 7.5rem 1.5rem 10rem; } }
 .crumb {
   display: inline-flex; align-items: center; min-height: 2.75rem;

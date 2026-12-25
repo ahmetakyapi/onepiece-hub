@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import Image from 'next/image'
+import Emblem from '@/components/brand/Emblem'
 import Link from '@/components/ui/Link'
 import CharacterPicker from '@/components/vs/CharacterPicker'
 import { ROSTER, STAT_KEYS, getFighter, shortName, statLabel } from '@/components/power/roster'
@@ -52,18 +53,20 @@ function buildRows(left: Character, right: Character): Row[] {
   return [...stats, ...bounty, abilities]
 }
 
-/** Portre, ad, değiştir. Metin görselin altında. */
-function Contender({ character, onChange }: { character: Character; onChange: () => void }) {
+/** Portre, ad, değiştir. Yeni seçilen kendi köşesinden girer, öndeki altın çerçeve alır. */
+function Contender({ character, side, leads, onChange }: { character: Character; side: Side; leads: boolean; onChange: () => void }) {
   const name = shortName(character)
   return (
-    <div className="min-w-0">
+    <div className={cn('card enter-side self-start', leads && 'shine !shadow-[0_0_0_4px_rgb(var(--sun))]')} style={{ '--from': side === 'left' ? '-60%' : '60%' } as React.CSSProperties}>
       <div className="still aspect-[4/5]">
-        <Image key={character.slug} src={getCharacterImage(character.slug)} alt="" fill priority sizes="(min-width: 1024px) 340px, 50vw" className="object-top" />
+        <Image src={getCharacterImage(character.slug)} alt="" fill priority sizes="(min-width: 1024px) 340px, 50vw" className="object-top" />
       </div>
-      <h2 className="mt-4 text-lg font-bold leading-snug text-pirate-text sm:text-2xl">
+      <div className="card-body">
+      <h2 className="text-lg font-bold leading-snug text-pirate-text sm:text-2xl">
         <Link href={`/characters/${character.slug}`} className="hover:underline hover:decoration-ink/30 hover:underline-offset-4">{name}</Link>
       </h2>
       <button type="button" onClick={onChange} aria-label={`${name} yerine başka karakter seç`} className="btn-ghost mt-3">Değiştir</button>
+      </div>
     </div>
   )
 }
@@ -72,10 +75,10 @@ function Contender({ character, onChange }: { character: Character; onChange: ()
 function Bar({ row, side }: { row: Row; side: Side }) {
   const leads = compare(row.left, row.right) === side
   return (
-    <span className={cn('flex h-1.5 overflow-hidden rounded-full bg-ink/10', side === 'left' && 'justify-end')}>
+    <span className={cn('flex h-2 overflow-hidden rounded-full bg-ink/10', side === 'left' && 'justify-end')}>
       <span
-        className={cn('h-full rounded-full transition-[width] duration-500 ease-out', leads ? 'bg-gold' : 'bg-pirate-muted/60')}
-        style={{ width: `${row.max ? (row[side] / row.max) * 100 : 0}%` }}
+        className={cn('grow-now h-full rounded-full transition-[width] duration-700 ease-out', leads ? 'bg-sun' : 'bg-pirate-dim')}
+        style={{ width: `${row.max ? (row[side] / row.max) * 100 : 0}%`, '--at': side === 'left' ? '100%' : '0%' } as React.CSSProperties}
       />
     </span>
   )
@@ -112,8 +115,9 @@ export default function VersusClient() {
         aria-label="Karşılaştırma"
         className="grid scroll-mt-24 grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-12"
       >
-        <Contender character={left} onChange={() => setPicking('left')} />
+        <Contender key={`l-${left.slug}`} character={left} side="left" leads={winner === 'left'} onChange={() => setPicking('left')} />
         <div className="order-last col-span-2 lg:order-none lg:col-span-1">
+          <Emblem key={`${left.slug}-${right.slug}`} name="swords" className="mx-auto mb-3 h-16 w-16" />
           <p role="status" className="text-center text-2xl font-bold text-pirate-text sm:text-[2rem] sm:leading-tight">{verdict}</p>
           <ul className="mt-6 space-y-4 lg:mt-7">
             {rows.map((row) => {
@@ -135,7 +139,7 @@ export default function VersusClient() {
           </ul>
           {!(l && r) && <p className="mt-6 text-sm text-pirate-muted">Güç puanı eksik olduğu için yalnız eldeki bilgiler karşılaştırıldı.</p>}
         </div>
-        <Contender character={right} onChange={() => setPicking('right')} />
+        <Contender key={`r-${right.slug}`} character={right} side="right" leads={winner === 'right'} onChange={() => setPicking('right')} />
       </section>
 
       <section aria-labelledby="hazir" className="mt-20 sm:mt-28">
@@ -143,18 +147,18 @@ export default function VersusClient() {
           <h2 id="hazir" className="text-2xl font-bold text-pirate-text sm:text-[2rem]">Merak Edilen Eşleşmeler</h2>
           <button type="button" onClick={shuffle} className="btn-ghost">Rastgele Eşleştir</button>
         </div>
-        <ul className="mt-6 grid gap-x-16 sm:mt-8 sm:grid-cols-2">
+        <ul className="fx-sides mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {MATCHUPS.map(([a, b]) => (
-            <li key={`${a}-${b}`} className="border-t border-ink/10">
+            <li key={`${a}-${b}`}>
               <button
                 type="button"
                 aria-pressed={left.slug === a && right.slug === b}
                 onClick={() => { setPair(a, b); resultRef.current?.scrollIntoView({ block: 'start' }) }}
-                className="row-link flex w-full items-center gap-4 py-4 text-left"
+                className="card flex h-full w-full items-center gap-4 p-4 text-left"
               >
                 <span aria-hidden className="flex flex-shrink-0 gap-2">
                   {[a, b].map((slug) => (
-                    <Image key={slug} src={getCharacterThumb(slug)} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover object-top" />
+                    <Image key={slug} src={getCharacterThumb(slug)} alt="" width={64} height={64} className="h-16 w-16 rounded-xl object-cover object-top" />
                   ))}
                 </span>
                 <span className="min-w-0 text-base font-semibold">{shortName(find(a))} ve {shortName(find(b))}</span>

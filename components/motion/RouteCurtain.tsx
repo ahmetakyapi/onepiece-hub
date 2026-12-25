@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Emblem, { emblemFor, type EmblemName } from '@/components/brand/Emblem'
 import { useRouter } from '@/hooks/useRouter'
 import { registerCurtain } from '@/lib/curtain'
 import {
@@ -16,7 +17,7 @@ import {
 
 /* ═══ Rota perdesi — sayfa geçişi ═════════════════════════════════════════
    Gezinme başlayınca tek katman kavisli üst kenarla aşağıdan yükselip
-   ekranı kapatır; ortada hedefin adı yazar.
+   ekranı kapatır; ortada hedefin çizimi kendini çizer, altında adı yazar.
    Ekran kapandığında asıl gezinme yapılır, yeni rota commit olunca katman
    yukarı çıkıp yeni sayfayı açar.
 
@@ -48,6 +49,7 @@ export default function RouteCurtain() {
   const pathname = usePathname()
   const [phase, setPhase] = useState<Phase>('idle')
   const [label, setLabel] = useState<RouteLabel>({ eyebrow: '', title: '' })
+  const [emblem, setEmblem] = useState<EmblemName>('ship')
   const phaseRef = useRef<Phase>('idle')
   const targetRef = useRef<string | null>(null)
   const pushTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -68,6 +70,7 @@ export default function RouteCurtain() {
   const cover = useCallback((url: URL, navigate: () => void) => {
     targetRef.current = url.pathname
     setLabel(getRouteLabel(url.pathname))
+    setEmblem(emblemFor(url.pathname))
     originalPrefetch(router, url.pathname + url.search)
     set('covering')
 
@@ -163,7 +166,7 @@ export default function RouteCurtain() {
       {visible && (
         <div className="fixed inset-0 z-[300]" aria-hidden key="curtain">
           <motion.div
-            className="absolute inset-x-0 -bottom-[10vh] -top-[10vh] bg-ocean-surface"
+            className="absolute inset-x-0 -bottom-[10vh] -top-[10vh] bg-[rgb(var(--wave-2))]"
             style={{
               borderTopLeftRadius: out ? 0 : '50% 10vh',
               borderTopRightRadius: out ? 0 : '50% 10vh',
@@ -175,14 +178,15 @@ export default function RouteCurtain() {
             transition={{ duration: out ? 0.6 : 0.45, ease: EASE_CURTAIN }}
             onAnimationComplete={onRevealDone}
           />
-          <motion.p
-            className="absolute inset-0 flex items-center justify-center px-6 text-center text-4xl font-bold tracking-[-0.03em] text-pirate-text sm:text-6xl"
+          <motion.div
+            className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-6 text-center text-4xl font-bold tracking-[-0.03em] text-pirate-text sm:text-6xl"
             initial={{ opacity: 0, y: 24 }}
             animate={out ? { opacity: 0, y: -60 } : { opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: EASE_REVEAL, delay: out ? 0 : 0.15 }}
           >
+            <Emblem name={emblem} className="curtain-art h-28 w-28 sm:h-36 sm:w-36" />
             {label.title}
-          </motion.p>
+          </motion.div>
         </div>
       )}
     </AnimatePresence>

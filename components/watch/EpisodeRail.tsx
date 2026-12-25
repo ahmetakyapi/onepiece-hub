@@ -53,7 +53,7 @@ export default function EpisodeRail({ arc, currentSlug, isWatched, watchedCount,
   }, [currentSlug])
 
   return (
-    <aside aria-label="Bölüm listesi">
+    <aside aria-label="Bölüm listesi" className="card p-3 pt-5">
       <div className="flex items-baseline justify-between gap-3 px-3">
         <h2 className="text-lg font-bold text-pirate-text">Bölümler</h2>
         <p className="text-sm tabular-nums text-pirate-muted">{watchedCount}/{arc.episodeCount} izlendi</p>
@@ -65,7 +65,7 @@ export default function EpisodeRail({ arc, currentSlug, isWatched, watchedCount,
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Bölüm ara"
           aria-label="Bölüm ara"
-          className="mt-3 h-11 w-full rounded-full bg-ocean-surface px-5 text-sm text-pirate-text placeholder:text-pirate-muted focus:outline-none focus:ring-2 focus:ring-gold/60"
+          className="mt-3 h-11 w-full rounded-full bg-ink/[0.07] px-5 text-sm text-pirate-text placeholder:text-pirate-muted focus:outline-none focus:ring-2 focus:ring-sun/60"
         />
       )}
       <div ref={listRef} className="scrollbar-thin mt-3 max-h-[min(60vh,34rem)] overflow-y-auto overscroll-contain" data-lenis-prevent>

@@ -46,6 +46,8 @@ const config: Config = {
         gold: {
           DEFAULT: token('--gold'),
         },
+        /* Dolgu altını: çubuk ve seçili nokta. Yazıda `gold` kullan. */
+        sun: token('--sun'),
         luffy: {
           DEFAULT: token('--luffy'),
         },

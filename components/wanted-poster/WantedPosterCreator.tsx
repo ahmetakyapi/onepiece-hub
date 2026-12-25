@@ -227,11 +227,11 @@ export default function WantedPosterCreator() {
   }
 
   const input =
-    'mt-2 h-12 w-full rounded-full bg-ocean-surface px-5 text-base text-pirate-text placeholder:text-pirate-muted focus:outline-none focus:ring-2 focus:ring-gold/60'
+    'mt-2 h-12 w-full rounded-full bg-ocean-surface px-5 text-base text-pirate-text placeholder:text-pirate-muted focus:outline-none focus:ring-2 focus:ring-sun/60'
 
   return (
     <main className="page">
-      <PageHero title="Ödül Afişini Hazırla" description="Bir yüz seç ya da fotoğrafını koy, ödülü sen belirle." />
+      <PageHero emblem="pen" title="Ödül Afişini Hazırla" description="Bir yüz seç ya da fotoğrafını koy, ödülü sen belirle." />
 
       <div className="grid gap-10 md:grid-cols-2 md:gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
         {/* Önizleme: telefonda da ilk sırada */}

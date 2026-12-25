@@ -9,9 +9,9 @@ export default function RelatedCharacters({ characters, title = 'İlgili Karakte
   if (characters.length === 0) return null
   return (
     <Section title={title}>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="fx-deal fx-row grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
         {characters.map((char) => (
-          <PortraitCard key={char.slug} slug={char.slug} name={char.name} line={char.epithet} sizes="(min-width: 1024px) 200px, (min-width: 640px) 33vw, 50vw" />
+          <div key={char.slug}><PortraitCard slug={char.slug} name={char.name} line={char.epithet} sizes="(min-width: 1024px) 200px, (min-width: 640px) 33vw, 50vw" /></div>
         ))}
       </div>
     </Section>

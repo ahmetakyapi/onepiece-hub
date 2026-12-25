@@ -12,14 +12,14 @@ export default function CharacterArcJourney({ firstArc, appearances }: Props) {
     .filter(({ arcs }) => arcs.length > 0)
 
   return (
-    <ol>
+    <ol className="fx-rise space-y-3">
       {groups.map(({ saga, arcs }) => (
-        <li key={saga.slug} className="grid border-t border-ink/10 py-3 lg:py-1.5 lg:grid-cols-[15rem_1fr] lg:gap-12">
+        <li key={saga.slug} className="card grid px-5 py-3 lg:grid-cols-[14rem_1fr] lg:items-center lg:gap-10">
           <h3 className="flex min-h-11 items-center text-base text-pirate-muted">{saga.name}</h3>
-          <ul className="flex flex-wrap gap-x-8">
+          <ul className="flex flex-wrap gap-2">
             {arcs.map((arc) => (
               <li key={arc.slug}>
-                <Link href={`/arcs/${arc.slug}`} className="row-link flex min-h-11 items-center gap-2 text-base font-semibold">
+                <Link href={`/arcs/${arc.slug}`} className="flex min-h-11 items-center gap-2 rounded-full bg-ink/[0.06] px-4 text-sm font-semibold text-pirate-text transition-colors duration-150 hover:bg-ink/[0.14]">
                   {arc.name}
                   {arc.slug === firstArc && <span className="text-sm font-normal text-pirate-muted">ilk görünüş</span>}
                 </Link>

@@ -7,9 +7,9 @@ type Stop = { href: string; name: string; image: string }
 /** Sayfa sonu: önceki ve sonraki durak. Küçük kapak, ad, yön oku. */
 export default function Neighbors({ label, prev, next }: { label: string; prev?: Stop; next?: Stop }) {
   return (
-    <nav aria-label={label} className="mt-20 flex justify-between gap-6 border-t border-ink/10 pt-8 sm:mt-28">
-      {prev ? <Item stop={prev} /> : <span />}
-      {next && <Item stop={next} forward />}
+    <nav aria-label={label} className="fx-sides mt-20 grid gap-3 sm:mt-28 sm:grid-cols-2 sm:gap-5">
+      <div className={prev ? undefined : 'hidden sm:block'}>{prev && <Item stop={prev} />}</div>
+      <div>{next && <Item stop={next} forward />}</div>
     </nav>
   )
 }
@@ -17,8 +17,8 @@ export default function Neighbors({ label, prev, next }: { label: string; prev?:
 function Item({ stop, forward }: { stop: Stop; forward?: boolean }) {
   const Arrow = forward ? ArrowRight : ArrowLeft
   return (
-    <Link href={stop.href} className={`flex min-w-0 items-center gap-4 ${forward ? 'flex-row-reverse text-right' : ''}`}>
-      <span className="still hidden h-20 w-20 flex-shrink-0 sm:block">
+    <Link href={stop.href} className={`card flex h-full items-center gap-5 p-3 pr-5 ${forward ? 'flex-row-reverse !pl-5 !pr-3 text-right' : ''}`}>
+      <span className="still block h-20 w-20 flex-shrink-0 !rounded-xl sm:h-24 sm:w-32">
         <Image src={stop.image} alt="" fill sizes="80px" className="object-top" />
       </span>
       <span className="min-w-0">

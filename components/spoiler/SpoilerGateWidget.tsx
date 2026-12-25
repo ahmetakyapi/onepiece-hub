@@ -99,7 +99,7 @@ export default function SpoilerGateWidget() {
                 <button
                   onClick={() => setEnabled(!enabled)}
                   className={`relative h-7 w-12 flex-shrink-0 rounded-full transition-colors ${
-                    enabled ? 'bg-gold' : 'bg-ink/20'
+                    enabled ? 'bg-sun' : 'bg-ink/20'
                   }`}
                   role="switch"
                   aria-checked={enabled}

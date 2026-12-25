@@ -9,7 +9,7 @@ export type RouteStop = { slug: string; name: string; tagline: string; image: st
   thumb: string; meta: string }
 
 /* Saga rotası. Solda adlar akar, sağda tek görsel sabit durur; ekranın
-   ortasına gelen ad koyulaşır ve görsel ona döner. Telefonda küçük kapaklı
+   ortasına gelen ad koyulaşır, yeni kapak alttan açılarak öncekini örter. Telefonda küçük kapaklı
    düz liste. Sticky'nin atalarında `overflow-hidden` olmamalı. */
 export default function SagaRoute({ stops }: { stops: RouteStop[] }) {
   const [active, setActive] = useState(0)
@@ -36,11 +36,11 @@ export default function SagaRoute({ stops }: { stops: RouteStop[] }) {
             <Link
               href={`/sagas/${s.slug}`}
               className={cn(
-                'group flex items-center gap-4 py-3 transition-colors duration-300 lg:block lg:py-5',
-                i === active ? 'lg:text-pirate-text' : 'lg:text-pirate-dim lg:hover:text-pirate-muted',
+                'group flex items-center gap-4 py-3 transition-[color,transform] duration-500 lg:block lg:py-5',
+                i === active ? 'lg:translate-x-4 lg:text-pirate-text' : 'lg:text-pirate-dim lg:hover:text-pirate-muted',
               )}
             >
-              <span className="still block h-[4.5rem] w-24 flex-shrink-0 lg:hidden">
+              <span className="still fx-wipe block h-[4.5rem] w-24 flex-shrink-0 lg:hidden">
                 <Image src={s.thumb} alt="" fill sizes="96px" />
               </span>
               <span className="min-w-0">
@@ -65,7 +65,8 @@ export default function SagaRoute({ stops }: { stops: RouteStop[] }) {
                 fill
                 loading="lazy"
                 sizes="640px"
-                className={cn('object-[50%_25%] !transition-opacity !duration-500', i === active ? 'opacity-100' : 'opacity-0')}
+                style={{ clipPath: i <= active ? 'inset(0)' : 'inset(100% 0 0 0)', scale: i === active ? 1 : 1.12, transition: 'clip-path 0.8s cubic-bezier(0.76,0,0.24,1), scale 1.1s cubic-bezier(0.16,1,0.3,1)' }}
+                className="object-[50%_25%]"
               />
             ))}
           </div>

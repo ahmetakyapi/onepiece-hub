@@ -20,7 +20,7 @@ export default function SearchField({ value, onChange, label, autoFocus, classNa
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-12 w-full rounded-full bg-ocean-surface pl-12 pr-5 text-base text-pirate-text placeholder:text-pirate-muted focus:outline-none focus:ring-2 focus:ring-gold/60"
+        className="h-12 w-full rounded-full bg-ocean-surface pl-12 pr-5 text-base text-pirate-text placeholder:text-pirate-muted focus:outline-none focus:ring-2 focus:ring-sun/60"
       />
     </div>
   )

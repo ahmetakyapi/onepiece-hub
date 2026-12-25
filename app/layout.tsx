@@ -9,6 +9,7 @@ import { ClientLayout } from '@/components/layout/ClientLayout'
 import { SITE_STATS } from '@/lib/constants/stats'
 import '@/lib/env'
 import './globals.css'
+import './cards.css'
 
 /* Tek yazı ailesi: Manrope. */
 const manrope = Manrope({

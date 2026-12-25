@@ -1,8 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import FruitArt from '@/components/devil-fruits/FruitArt'
-import FruitRow from '@/components/devil-fruits/FruitRow'
+import FruitCard from '@/components/devil-fruits/FruitCard'
 import { TYPE_ORDER } from '@/components/devil-fruits/fruit-text'
 import NoResults from '@/components/related/NoResults'
 import SearchField from '@/components/related/SearchField'
@@ -10,7 +9,7 @@ import { tidy } from '@/components/related/format'
 import { DEVIL_FRUIT_TYPE_INFO, DEVIL_FRUITS } from '@/lib/constants/devil-fruits'
 import { matchesSearch } from '@/lib/utils'
 
-/** Türüne göre meyveler: solda türün çizimi ve tanımı, sağda satırlar. */
+/** Türüne göre meyveler: solda türün adı ve tanımı, sağda kartlar. */
 export default function FruitExplorer() {
   const [search, setSearch] = useState('')
 
@@ -37,15 +36,15 @@ export default function FruitExplorer() {
       <div className="mt-14 space-y-16 sm:mt-20 sm:space-y-24">
         {groups.map(({ type, info, fruits }) => (
           <section key={type} aria-label={info.label} className="grid gap-6 lg:grid-cols-[17rem_1fr] lg:gap-16">
-            <div className="flex items-start gap-5 self-start lg:sticky lg:top-24 lg:block">
-              <div className="still aspect-square w-24 flex-shrink-0 lg:w-40"><FruitArt type={type} seed={type.replace(' ', '-')} /></div>
-              <div>
-                <h2 className="text-2xl font-bold leading-tight text-pirate-text lg:mt-5">{info.label}</h2>
+            <div className="self-start lg:sticky lg:top-24">
+                            <div>
+                <h2 className="text-2xl font-bold leading-tight text-pirate-text sm:text-[2rem]">{info.label}</h2>
+                <p className="mt-1 text-base tabular-nums text-pirate-muted">{fruits.length} meyve</p>
                 <p className="mt-2 text-base text-pirate-muted">{tidy(info.description).split(/(?<=\.)\s/)[0]}</p>
               </div>
             </div>
-            <ul className="grid content-start gap-x-12 sm:grid-cols-2">
-              {fruits.map((fruit) => <FruitRow key={fruit.slug} fruit={fruit} />)}
+            <ul className="fx-grow fx-row grid content-start grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+              {fruits.map((fruit) => <li key={fruit.slug}><FruitCard fruit={fruit} /></li>)}
             </ul>
           </section>
         ))}

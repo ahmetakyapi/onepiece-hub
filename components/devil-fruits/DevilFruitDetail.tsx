@@ -1,6 +1,6 @@
 import FavoriteButton from '@/components/ui/FavoriteButton'
 import FruitArt from '@/components/devil-fruits/FruitArt'
-import FruitRow from '@/components/devil-fruits/FruitRow'
+import FruitCard from '@/components/devil-fruits/FruitCard'
 import { shortUser, splitFruitName } from '@/components/devil-fruits/fruit-text'
 import DetailHero from '@/components/related/DetailHero'
 import PortraitCard from '@/components/related/PortraitCard'
@@ -45,15 +45,15 @@ export default function DevilFruitDetail({ fruit }: { fruit: DevilFruitEntry }) 
       />
 
       <Section title="Neler Yapabilir?">
-        <div className={user ? 'grid gap-14 lg:grid-cols-[1fr_16rem] lg:gap-24' : ''}>
-          <ul>
-            {fruit.abilities.map((ability) => <li key={ability} className="border-t border-ink/10 py-4 text-lg text-pirate-text">{tidy(ability)}</li>)}
+        <div className={user ? 'grid gap-8 lg:grid-cols-[1fr_16rem] lg:gap-10' : ''}>
+          <ul className="fx-rise grid content-start gap-3">
+            {fruit.abilities.map((ability) => <li key={ability} className="card px-5 py-4 text-lg text-pirate-text">{tidy(ability)}</li>)}
           </ul>
-          {user && <PortraitCard slug={user.slug} name={user.name} line="Kullanıcısı" sizes="256px" className="w-44 lg:w-full" />}
+          {user && <PortraitCard slug={user.slug} name={user.name} line="Kullanıcısı" sizes="256px" className="w-44 self-start lg:w-full" />}
         </div>
-        <dl className="mt-14">
+        <dl className="fx-sides mt-8 space-y-3">
           {notes.map((n) => (
-            <div key={n.title} className="grid gap-2 border-t border-ink/10 py-6 lg:grid-cols-[15rem_1fr] lg:gap-12">
+            <div key={n.title} className="card card-pad grid gap-2 lg:grid-cols-[13rem_1fr] lg:gap-10">
               <dt className="text-base text-pirate-muted">{n.title}</dt>
               <dd className="max-w-2xl text-base text-pirate-text">{tidy(n.text ?? '')}</dd>
             </div>
@@ -62,8 +62,8 @@ export default function DevilFruitDetail({ fruit }: { fruit: DevilFruitEntry }) 
       </Section>
 
       <Section title="Diğer Meyveler">
-        <ul className="grid gap-x-16 sm:grid-cols-2">
-          {similarFruits(fruit).map((f) => <FruitRow key={f.slug} fruit={f} />)}
+        <ul className="fx-grow fx-row grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+          {similarFruits(fruit).map((f) => <li key={f.slug}><FruitCard fruit={f} /></li>)}
         </ul>
       </Section>
     </main>

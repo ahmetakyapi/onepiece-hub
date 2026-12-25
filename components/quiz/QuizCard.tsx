@@ -14,13 +14,15 @@ type Props = {
 
 function QuizCard({ slug, name, questionCount, best }: Props) {
   return (
-    <Link href={`/quiz/${slug}`} className="block min-w-0">
+    <Link href={`/quiz/${slug}`} className="card h-full">
       <span className="still block aspect-[16/10]">
         <Image src={getArcThumb(slug)} alt="" fill sizes="(min-width: 1024px) 24vw, 45vw" />
       </span>
-      <span className="mt-3 block text-base font-semibold leading-snug text-pirate-text">{name}</span>
+      <span className="card-body">
+      <span className="block text-base font-semibold leading-snug sm:text-lg">{name}</span>
       <span className="mt-0.5 block text-sm tabular-nums text-pirate-muted">
         {best ? `En iyi skorun ${best.score}/${best.totalQ}` : `${questionCount} soru`}
+      </span>
       </span>
     </Link>
   )

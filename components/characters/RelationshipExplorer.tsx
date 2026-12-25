@@ -39,9 +39,9 @@ export default function RelationshipExplorer() {
         })}
       </div>
 
-      <section aria-live="polite" className="mt-12 border-t border-ink/10 pt-10">
+      <section aria-live="polite" className="mt-10">
         <h2 className="mb-6 text-2xl font-bold text-pirate-text sm:text-[2rem] sm:leading-tight">{person?.name}</h2>
-        <BondList bonds={getBonds(selected)} />
+        <BondList key={selected} bonds={getBonds(selected)} />
       </section>
     </>
   )

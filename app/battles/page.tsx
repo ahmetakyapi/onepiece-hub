@@ -4,7 +4,7 @@ import PageHero from '@/components/wiki/PageHero'
 export default function BattlesPage() {
   return (
     <main className="page">
-      <PageHero title="Savaşlar" description="Kim kazandı, neyi değiştirdi. Hikâyedeki sırasıyla." />
+      <PageHero emblem="swords" title="Savaşlar" description="Kim kazandı, neyi değiştirdi. Hikâyedeki sırasıyla." />
       <BattleBoard />
     </main>
   )

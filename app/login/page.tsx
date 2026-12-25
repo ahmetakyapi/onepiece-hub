@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
+import Words from '@/components/motion/Words'
 import { useRouter } from '@/hooks/useRouter'
 import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/lib/utils'
@@ -19,7 +20,7 @@ const CAPTAINS: Record<CrewAffiliationId, string> = {
 }
 
 const INPUT =
-  'h-12 w-full rounded-xl bg-ocean-surface px-4 text-base text-pirate-text placeholder:text-pirate-muted focus:outline-none focus:ring-2 focus:ring-gold/60'
+  'h-12 w-full rounded-xl bg-ink/[0.07] px-4 text-base text-pirate-text placeholder:text-pirate-muted focus:outline-none focus:ring-2 focus:ring-sun/60'
 
 /** Giriş sonrası dönülecek yol. Yalnız site içi adres kabul edilir. */
 function getReturnPath(): string {
@@ -73,8 +74,8 @@ export default function LoginPage() {
   return (
     <main className="page">
       <div className="mx-auto grid max-w-md gap-16 pt-6 lg:max-w-none lg:grid-cols-2 lg:items-center lg:gap-24">
-        <section className="mx-auto w-full max-w-md">
-          <h1 className="text-4xl font-bold text-pirate-text sm:text-5xl">{isRegister ? 'Tayfaya Katıl' : 'Tekrar Hoş Geldin'}</h1>
+        <section className="card mx-auto w-full max-w-lg p-6 sm:p-10">
+          <h1 className="text-4xl font-bold text-pirate-text sm:text-5xl"><Words key={String(isRegister)} text={isRegister ? 'Tayfaya Katıl' : 'Tekrar Hoş Geldin'} /></h1>
           <p className="mt-3 text-lg text-pirate-muted">
             {isRegister ? 'Kullanıcı adı ve şifre yeter, e-posta istemiyoruz.' : 'Giriş yap, kaldığın bölümden devam et.'}
           </p>
@@ -149,7 +150,7 @@ export default function LoginPage() {
                       key={c.id}
                       className={cn(
                         'cursor-pointer rounded-2xl border-2 p-1.5 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold',
-                        active ? 'border-gold' : 'border-transparent hover:bg-ink/[0.05]',
+                        active ? 'border-sun' : 'border-transparent hover:bg-ink/[0.05]',
                       )}
                     >
                       <input type="radio" name="crew" value={c.id} checked={active} onChange={() => setCrewPick(c.id)} className="sr-only" />
@@ -187,8 +188,8 @@ export default function LoginPage() {
             </button>
           </p>
         </section>
-        <div aria-hidden className="still hidden h-[38rem] lg:block">
-          <Image src={getCharacterImage('ace')} alt="" fill sizes="600px" className="object-top" />
+        <div key={isRegister ? crewPick : 'ace'} aria-hidden className="still swap-in hidden h-[38rem] lg:block">
+          <Image src={getCharacterImage(isRegister ? CAPTAINS[crewPick] : 'ace')} alt="" fill sizes="600px" className="object-top" />
         </div>
       </div>
     </main>

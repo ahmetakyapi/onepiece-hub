@@ -29,15 +29,15 @@ export default function SagaDetail({ saga, arcs, debuts, prev, next }: Props) {
 
       <section aria-labelledby="rota">
         <h2 id="rota" className="text-2xl font-bold text-pirate-text sm:text-[2rem]">Arc&apos;lar</h2>
-        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
-          {arcs.map((arc) => <ArcCard key={arc.slug} arc={arc} />)}
+        <div className="fx-rise fx-row mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+          {arcs.map((arc) => <div key={arc.slug}><ArcCard arc={arc} className="h-full" /></div>)}
         </div>
       </section>
 
       <Section title="Neler Oldu?">
-        <ol>
+        <ol className="fx-sides space-y-3 sm:space-y-4">
           {arcs.map((arc) => (
-            <li key={arc.slug} className="grid gap-3 border-t border-ink/10 py-7 lg:grid-cols-[15rem_1fr] lg:gap-12">
+            <li key={arc.slug} className="card card-pad grid gap-3 lg:grid-cols-[15rem_1fr] lg:gap-12">
               <h3 className="text-lg font-semibold text-pirate-text">{arc.name}</h3>
               <ul className="max-w-2xl space-y-2 text-base text-pirate-muted">
                 {arc.keyEvents.slice(0, 3).map((e) => <li key={e}>{e}</li>)}
@@ -49,8 +49,8 @@ export default function SagaDetail({ saga, arcs, debuts, prev, next }: Props) {
 
       {debuts.length > 0 && (
         <Section title="İlk Kez Burada Tanıştık">
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
-            {debuts.map((c) => <PortraitCard key={c.slug} slug={c.slug} name={c.name} line={c.epithet} sizes="(min-width: 1024px) 200px, 45vw" />)}
+          <div className="fx-deal fx-row grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+            {debuts.map((c) => <div key={c.slug}><PortraitCard slug={c.slug} name={c.name} line={c.epithet} sizes="(min-width: 1024px) 200px, 45vw" /></div>)}
           </div>
         </Section>
       )}

@@ -25,7 +25,7 @@ export default function LaunchStage({ cover, arcSlug, sourceUrl, available, laun
   return (
     <div>
       <div className="scene-dark still aspect-[16/10] sm:aspect-video">
-        <Image src={cover} alt="" fill priority sizes="(min-width: 1024px) 860px, 100vw" className="object-[50%_25%]" />
+        <Image src={cover} alt="" fill priority sizes="(min-width: 1024px) 860px, 100vw" className="launch-cover object-[50%_25%]" />
         <div aria-hidden className="absolute inset-0 bg-black/55" />
         <div className="absolute inset-0 flex items-center justify-center p-5">
           {!available ? (
@@ -41,7 +41,7 @@ export default function LaunchStage({ cover, arcSlug, sourceUrl, available, laun
               <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost !bg-black/50">Tekrar Aç</a>
             </div>
           ) : (
-            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" onClick={onLaunch} className="btn-gold !min-h-[3.25rem] !px-7 !text-base">
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" onClick={onLaunch} className="btn-gold launch !min-h-[3.25rem] !px-7 !text-base">
               <Play className="h-4 w-4 fill-current" />
               Bölümü İzle
             </a>

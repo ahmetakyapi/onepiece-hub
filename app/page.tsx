@@ -3,20 +3,22 @@ import { ArrowRight } from 'lucide-react'
 import Link from '@/components/ui/Link'
 import HomeHero from '@/components/home/HomeHero'
 import SagaRoute, { type RouteStop } from '@/components/home/SagaRoute'
-import PortraitCard from '@/components/related/PortraitCard'
+import BountyTheatre, { type Wanted } from '@/components/home/BountyTheatre'
+import FruitArt from '@/components/devil-fruits/FruitArt'
+import LinkCard from '@/components/related/LinkCard'
 import SeriesStatus from '@/components/series/SeriesStatus'
 import { ARCS, getArcsBySaga } from '@/lib/constants/arcs'
 import { getCharacterBySlug } from '@/lib/constants/characters'
-import { getArcImage, getArcThumb, getCharacterImage } from '@/lib/constants/images'
+import { getArcImage, getArcThumb, getCharacterImage, getCharacterThumb } from '@/lib/constants/images'
 import { SAGA_META } from '@/lib/constants/saga-meta'
 import { SAGAS } from '@/lib/constants/sagas'
 import { ANIME_EQUIVALENT } from '@/lib/constants/series-status'
 import { SITE_STATS } from '@/lib/constants/stats'
 import { parseBounty } from '@/lib/utils'
 
-/* Ana sayfa: sahne, rota, mürettebat, ödüller, ansiklopedi, serinin bugünü.
-   Her bölümde tek düşünce ve tek çıkış. Sunucuda çizilir; istemciye yalnız
-   hero ile saga rotası gider. */
+/* Ana sayfa: sahne, süre, rota, mürettebat, ödüller, ansiklopedi, serinin bugünü.
+   Her bölümün kendi hareketi var; sunucuda çizilir, istemciye kahraman, saga
+   rotası ve ödül sahnesi gider. */
 
 const animeHours = Math.round((ANIME_EQUIVALENT.episodes * ANIME_EQUIVALENT.minutesPerEpisode) / 60)
 
@@ -38,20 +40,23 @@ const CREW: readonly (readonly [slug: string, role: string])[] = [
   ['chopper', 'Doktor'], ['robin', 'Arkeolog'], ['franky', 'Gemi ustası'], ['brook', 'Müzisyen'], ['jinbe', 'Dümenci'],
 ]
 
-const WANTED = ['roger', 'whitebeard', 'kaido', 'shanks', 'luffy'].flatMap((slug) => {
+const WANTED: Wanted[] = ['roger', 'whitebeard', 'kaido', 'shanks', 'luffy'].flatMap((slug) => {
   const c = getCharacterBySlug(slug)
-  return c?.bounty ? [{ slug, name: c.name.split(' (')[0], bounty: parseBounty(c.bounty).toLocaleString('tr-TR') }] : []
+  if (!c?.bounty) return []
+  const amount = parseBounty(c.bounty)
+  return [{ slug, name: c.name.split(' (')[0], bounty: amount.toLocaleString('tr-TR'), amount, image: getCharacterImage(slug), thumb: getCharacterThumb(slug) }]
 })
-const LUFFY = WANTED[WANTED.length - 1]
 
 const WIKI = [
-  { href: '/devil-fruits', title: 'Şeytan Meyveleri', text: `${SITE_STATS.devilFruits} meyve, kimde olduğu ve ne yaptığı` },
   { href: '/world', title: 'Dünya Haritası', text: `${SITE_STATS.locations} durak, tek harita` },
   { href: '/haki', title: 'Haki', text: 'Üç türü ve ustaları' },
   { href: '/battles', title: 'Savaşlar', text: 'Kim kazandı, neyi değiştirdi' },
   { href: '/timeline', title: 'Zaman Çizelgesi', text: 'Kayıp yüzyıldan bugüne' },
   { href: '/quiz', title: 'Quiz', text: `${SITE_STATS.quizzes} arc için bilgini sına` },
 ] as const
+
+/* Meyve kartındaki üç çizim, türü birbirinden ayrı */
+const FRUITS = [['Paramecia', 'gomu'], ['Logia', 'mera'], ['Mythical Zoan', 'nika']] as const
 
 function Head({ title, text, href, cta }: { title: string; text?: string; href?: string; cta?: string }) {
   return (
@@ -73,10 +78,22 @@ export default function Home() {
       <HomeHero firstEpisodeHref={`/arcs/${first.slug}/${first.episodes[0].slug}`} />
 
       <div className="mx-auto max-w-7xl px-5 sm:px-6">
-        <p className="reveal max-w-4xl py-28 text-2xl font-semibold leading-snug tracking-[-0.02em] text-pirate-muted sm:py-40 sm:text-[2.5rem] sm:leading-[1.25]">
-          Anime bugüne kadar {animeHours} saat. Filler&apos;lar ve tekrarlar çıkınca aynı hikâye{' '}
-          <span className="text-pirate-text">{SITE_STATS.runtimeHours} saat sürüyor.</span>
-        </p>
+        <section className="max-w-4xl pb-28 pt-16 sm:pb-40 sm:pt-24">
+          <h2 className="reveal text-3xl font-bold text-pirate-text sm:text-[2.75rem] sm:leading-[1.1]">Aynı hikâye, yarı yolda bitiyor.</h2>
+          <dl className="mt-10 space-y-7">
+            {[['Anime', animeHours, 'bg-pirate-dim'], ["Filler'sız hali", SITE_STATS.runtimeHours, 'bg-sun']].map(([label, hours, fill]) => (
+              <div key={label}>
+                <div className="flex items-baseline justify-between text-lg">
+                  <dt className="text-pirate-muted">{label}</dt>
+                  <dd className="text-2xl font-bold tabular-nums text-pirate-text sm:text-3xl">{hours} saat</dd>
+                </div>
+                <div aria-hidden className="mt-3 h-4 rounded-full bg-ink/10">
+                  <div className={`fx-bar h-full rounded-full ${fill}`} style={{ width: `${(Number(hours) / animeHours) * 100}%` }} />
+                </div>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <section>
           <Head title="Rota" text="On saga, baştan sona sırayla." href="/arcs" cta={`${SITE_STATS.arcs} Arc'ın Tamamı`} />
@@ -85,52 +102,46 @@ export default function Home() {
 
         <section className="pt-28 sm:pt-40">
           <Head title="Hasır Şapkalar" href="/characters" cta="Bütün Karakterler" />
-          <div className="crew-rail mt-10">
+          <ul className="crew-fan mt-10" aria-label="Mürettebat">
             {CREW.map(([slug, role]) => {
               const c = getCharacterBySlug(slug)
-              return c && <PortraitCard key={slug} slug={slug} name={c.name} line={role} sizes="(min-width: 1024px) 230px, 44vw" />
-            })}
-          </div>
-        </section>
-
-        <section className="grid items-center gap-12 pt-28 sm:pt-40 lg:grid-cols-[minmax(0,24rem)_1fr] lg:gap-24">
-          <Link href="/characters/luffy" aria-label={`${LUFFY.name}, ödül ${LUFFY.bounty} Berry`} className="poster-paper mx-auto block w-full max-w-[19rem] rounded-sm p-4 lg:max-w-none lg:p-5">
-            <p className="pb-2 text-center text-5xl font-extrabold tracking-[0.08em] lg:text-6xl">WANTED</p>
-            <div className="relative aspect-[4/4.2] overflow-hidden border-2 border-current/60">
-              <Image src={getCharacterImage('luffy')} alt="" fill sizes="384px" className="object-cover object-top sepia-[0.35]" />
-            </div>
-            <p className="mt-3 text-center text-sm font-bold tracking-wide">DEAD OR ALIVE</p>
-            <p className="text-center text-2xl font-extrabold leading-tight lg:text-3xl">{LUFFY.name}</p>
-            <p className="mt-1 text-center text-xl font-extrabold tabular-nums lg:text-2xl">{LUFFY.bounty}</p>
-          </Link>
-          <div>
-            <Head title="En Yüksek Ödüller" href="/bounties" cta="Sıralamanın Tamamı" />
-            <ol className="mt-8">
-              {WANTED.map((w) => (
-                <li key={w.slug} className="border-t border-ink/10">
-                  <Link href={`/characters/${w.slug}`} className="row-link flex items-baseline justify-between gap-4 py-5">
-                    <span className="text-lg font-semibold sm:text-xl">{w.name}</span>
-                    <span className="text-base tabular-nums text-pirate-muted sm:text-lg">{w.bounty}</span>
+              return c && (
+                <li key={slug}>
+                  <Link href={`/characters/${slug}`} aria-label={`${c.name}, ${role}`} className="card">
+                    <Image src={getCharacterImage(slug)} alt="" fill sizes="(min-width: 1024px) 480px, 232px" className="object-cover object-top" />
+                    <span className="who">
+                      <span className="block text-xl font-bold leading-tight sm:text-2xl">{c.name.split(' (')[0]}</span>
+                      <span className="mt-1 block text-base opacity-80">{role}</span>
+                    </span>
                   </Link>
                 </li>
-              ))}
-            </ol>
-          </div>
+              )
+            })}
+          </ul>
+        </section>
+
+        <section className="pt-28 sm:pt-40">
+          <BountyTheatre list={WANTED}>
+            <Head title="En Yüksek Ödüller" href="/bounties" cta="Sıralamanın Tamamı" />
+          </BountyTheatre>
         </section>
 
         <section className="pt-28 sm:pt-40">
           <Head title="Merak Ettiğin" text="Bölüm arasında aklına takılan her şey. Spoiler kalkanı izlemediğin yerleri gizler." href="/explore" cta="Hepsini Keşfet" />
-          <ul className="mt-10 grid gap-x-16 sm:grid-cols-2">
-            {WIKI.map((w) => (
-              <li key={w.href} className="border-t border-ink/10">
-                <Link href={w.href} className="row-link group flex items-center justify-between gap-4 py-6">
-                  <span>
-                    <span className="block text-lg font-semibold sm:text-xl">{w.title}</span>
-                    <span className="mt-1 block text-base text-pirate-muted">{w.text}</span>
-                  </span>
-                  <ArrowRight aria-hidden className="h-5 w-5 flex-shrink-0 text-pirate-dim transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
-              </li>
+          <ul className="fx-grow fx-row mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            <li className="col-span-2">
+              <Link href="/devil-fruits" className="card fruit flex h-full min-h-[13rem] flex-col">
+                <span className="grid flex-1 grid-cols-3">
+                  {FRUITS.map(([type, seed]) => <span key={seed} className="relative block min-h-[9.5rem]"><FruitArt type={type} seed={seed} /></span>)}
+                </span>
+                <span className="card-body !px-6 !pb-6 !pt-0">
+                  <span className="block text-2xl font-bold leading-tight sm:text-3xl">Şeytan Meyveleri</span>
+                  <span className="mt-1.5 block text-base text-pirate-muted">{SITE_STATS.devilFruits} meyve, kimde olduğu ve ne yaptığı</span>
+                </span>
+              </Link>
+            </li>
+            {WIKI.map((w, i) => (
+              <li key={w.href} className={i === 0 ? 'col-span-2' : ''}><LinkCard {...w} wide={i === 0} /></li>
             ))}
           </ul>
         </section>

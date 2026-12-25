@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function PowerPage() {
   return (
     <main className="page">
-      <PageHero title="Güç Sıralaması" description="En güçlüden başlayarak bütün kadro." />
+      <PageHero emblem="bars" title="Güç Sıralaması" description="En güçlüden başlayarak bütün kadro." />
       <PowerLeaderboard />
       <nav aria-label="İlgili sayfalar" className="mt-16 flex flex-wrap gap-x-10 sm:mt-24">
         <Link href="/power-ranking" className="more-link">Tek Karakteri İncele<ArrowRight aria-hidden /></Link>

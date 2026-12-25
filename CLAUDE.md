@@ -60,35 +60,51 @@ Env: `DATABASE_URL`, `AUTH_SECRET` (`openssl rand -base64 32`),
   Header, Footer, Preloader, RouteCurtain, CommandPalette, MobileBottomNav vb.
   `components/layout/ClientLayout.tsx`'te. Yeni sayfa bunları import etmez.
 
-## Tema — "Sakin Arşiv" (Aralık 2026)
+## Tema — "Gündüz Denizi / Gece Seferi" (25 Aralık 2026)
 
-Önceki sürüm kalabalık bulundu (sahibinin sözü: "görsel olarak çok karmaşık").
-Kural: her ekranın tek işi, tek kahramanı, tek altın butonu var. Yeni bir şey
-eklemeden önce neyin çıkacağına bak. Dark "gece seferi" varsayılan, light
-"gündüz seferi" parşömen zemin.
+Sahibinin iki sözü birlikte geçerli: ilk sürüm "çok karmaşık" bulundu, onu
+izleyen kartsız ve hareketsiz sürüm "çok beyaz", yeterince interaktif değil.
+Kural: ekran canlı, düzen sakin. Her sayfanın **bir** imza hareketi ve tek altın
+butonu var. Dark (varsayılan) kat kat gece laciverti; light açık gök mavisi,
+beyaz ya da krem zemin YOK.
 
-### Yüzey ve ritim
+### Kart ve ritim
 
-- **Kart yok, satır var.** Kutu, cam, gölge, degrade, parıltı ve orb kullanılmaz.
-  Ayrım boşlukla ve `border-ink/10` ince çizgiyle yapılır. `bg-ocean-surface`
-  yalnız giriş alanı, harita ve yüzen katmanda; `shadow-float` yalnız yüzen
-  katmanda (menü, pencere, bildirim).
-- **Altın** yalnız üç yerde: ekrandaki tek birincil buton, ilerleme çubuğu,
-  kazanan ya da seçili nokta. İkincil gezinme `.more-link` (gövde rengi + ok).
-- **Görsel dili `.still`**: kapak ve portreler aynı tona çekilir, üzerine
-  gelince kendi rengine döner. Metin görselin ÜSTÜNE binmez, altında durur.
+- **İçerik kartta durur**: `app/cards.css` → `.card` (zemin, ince iç çizgi,
+  imleci izleyen ışık, tıklanıyorsa yükselme), `.tilt` portre ve afişte eğilme,
+  `.card-body` / `.card-pad` iç boşluk, `.swap` üzerine gelince dönen alt satır.
+  Düz metin ve form açıklaması karta girmez. Cam, degrade zemin, orb yok.
+- İmleç konumunu tek dinleyici yazar: `components/motion/CardLight.tsx`.
+  Karta kendi `onPointerMove`unu ekleme.
+- `shadow-float` yalnız yüzen katmanda; kart gölgesi yalnız üzerine gelince.
+- **Altın dolgu `bg-sun`** (çubuk, seçili nokta, çizim), **altın yazı
+  `text-gold`** (light'ta koyu). Dolguda `bg-gold` kullanma.
+- **Metin görselin üstüne binmez**; tek istisna ana sayfadaki `.crew-fan`.
+- Her sayfanın çizimi `brand/Emblem.tsx`te, rota eşlemesi `emblemFor()`:
+  sayfa başı, rota perdesi ve `related/LinkCard` aynı çizimi kullanır. Yeni
+  sayfada üçü birden buradan beslenir.
 - **Süzgeç** `related/SearchField` + `related/FilterChip` (`FilterSelect`);
   yan yana çip dizisi yapma. Sonuç yoksa `related/NoResults`.
-- Sayfa kabı `.page`; başı `wiki/PageHero` (liste) ya da `related/DetailHero`
-  (karakter, mürettebat, meyve); bölüm `related/Section`; önceki/sonraki
-  `related/Neighbors`; portre kartı `related/PortraitCard`; iskelet
-  `ui/Skeleton`.
+- Sayfa kabı `.page`; başı `wiki/PageHero` (liste, `emblem`) ya da
+  `related/DetailHero`; bölüm `related/Section`; önceki/sonraki
+  `related/Neighbors`; portre kartı `related/PortraitCard`; iskelet `ui/Skeleton`.
+
+### Sayfa imzaları
+
+Ana sayfa kayan deniz, mürettebat yelpazesi ve değişen afiş (`BountyTheatre`) ·
+Sagalar üst üste binen kart (`.saga-stack`) · Karakterler dağıtılan kart
+(`.fx-deal`) · Mürettebat ve quiz dönen kart (`.fx-flip`) · Meyveler ısırılıp
+kullanıcısını gösterir (`.fruit`) · Savaşlar çarpışan iki taraf
+(`battles/Clash`) · Ödüller sallanan afiş (`.pinned`) · Harita yelken açan gemi ·
+Zaman çizelgesi ve rehber dolan çizgi (`.fx-line`) · Haki kuvvet efekti
+(`HakiAura`) · Teknikler kılıç izi (`.slash-card`) · Güç podyum ve yer
+değiştiren satırlar · Başarımlar ışık geçişi (`.shine`).
 
 ### Ana sayfa (`app/page.tsx`, server component)
 
-`HomeHero` (Shanks ile Luffy silueti, güneş kaydırınca batar: `DawnScene`,
-`.dawn*`) → tek cümlelik süre karşılaştırması → Rota (`SagaRoute`) → Hasır
-Şapkalar → ödül afişi + sıralama → ansiklopedi satırları → seri durumu.
+`HomeHero` (Shanks ile Luffy silueti, kaydırınca batan güneş, `motion/Sea`) →
+süre çubukları → Rota (`SagaRoute`) → Hasır Şapkalar → ödül sahnesi →
+ansiklopedi kartları → seri durumu.
 
 ### Token mimarisi — anlamadan renk değiştirme
 
@@ -146,10 +162,15 @@ Orkestrasyon `lib/motion.ts` (`EASE_CURTAIN`, `EASE_REVEAL`, açılış durumu, 
 etiketleri); bileşenler `components/motion/*`; pencere varyantları
 `lib/variants.ts`. Hepsi `prefers-reduced-motion`'da kapalı.
 
-- **Azı yeter**: bir ekranda tek an oynar (kahraman güneşi, sayfa başının
-  `.page-rise` girişi). Kaydırınca beliren içerik CSS ile `.reveal`
-  (`animation-timeline: view()`, desteklenmeyen yerde düz görünür); Framer
-  `whileInView` ekleme. Tam sayfa ekran görüntüsünde bu öğeler boş çıkar.
+- **Kaydırınca gelen gruplar CSS**: kaba `.fx-rise|deal|flip|grow|swing|sides`
+  yaz, çocuklar `animation-timeline: view()` ile gelir; `.fx-row` aynı satırı art
+  arda getirir. Tek öğe: `.fx-left|right|bar|wipe`. Desteklenmeyen tarayıcıda
+  içerik düz görünür. Framer `whileInView` ekleme. Tam sayfa ekran görüntüsünde
+  bu öğeler boş çıkar, önce kaydır.
+- **Giriş `translate/rotate/scale`, üzerine gelme `transform`** ile yazılır:
+  giriş bitince değerini tutar, aynı özelliği kullanırlarsa kart bir daha kalkmaz.
+- **Kırpma `overflow: clip`**, `hidden` değil: `hidden` kaydırma kabı yaratır ve
+  içindeki `view()` sayfa yerine o kutuyu izler.
 - **Hareket azaltma**: `ClientLayout` → `MotionConfig reducedMotion="user"`
   (Framer transform'ları anında biter). Bileşende `initial={reduced ? false :
   …}` YAZMA — sunucu `reduced`ı bilmez, her sayfada hydration uyarısı

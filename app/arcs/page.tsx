@@ -16,6 +16,10 @@ import { matchesSearch } from '@/lib/utils'
 
 const GROUPS = SAGAS.map((saga) => ({ saga, arcs: getArcsBySaga(saga.slug) }))
 
+/* Dörtlü ızgarada satır boş kalmasın: artan arc'lar ilk kartları iki sütuna yayar */
+const isWide = (i: number, total: number) => i < (4 - (total % 4)) % 4
+const span = (i: number, total: number) => (total === 1 ? 'col-span-2 lg:col-span-4 lg:[&_.still]:aspect-[7/2]' : isWide(i, total) ? 'col-span-2' : undefined)
+
 export default function ArcsPage() {
   const [search, setSearch] = useState('')
   const { watchedCount } = useWatchedEpisodes()
@@ -30,7 +34,7 @@ export default function ArcsPage() {
 
   return (
     <main className="page">
-      <PageHero
+      <PageHero emblem="ship"
         title="Arc'lar"
         description="Hikâyenin bütün durakları, izleme sırasıyla."
         meta={`${SITE_STATS.arcs} arc, ${SITE_STATS.episodes} bölüm, ${formatRuntime()}`}
@@ -47,9 +51,9 @@ export default function ArcsPage() {
               </h2>
               <p className="text-base text-pirate-muted">{SAGA_META[saga.slug]?.tagline}</p>
             </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
-              {arcs.map((arc) => (
-                <ArcCard key={arc.slug} arc={arc} watched={watchedCount(arc.episodes.map((e) => e.slug))} />
+            <div className="fx-rise fx-row grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              {arcs.map((arc, i) => (
+                <div key={arc.slug} className={span(i, arcs.length)}><ArcCard arc={arc} watched={watchedCount(arc.episodes.map((e) => e.slug))} className="h-full" wide={isWide(i, arcs.length)} /></div>
               ))}
             </div>
           </section>

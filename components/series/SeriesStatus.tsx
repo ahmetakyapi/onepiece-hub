@@ -29,11 +29,11 @@ export default function SeriesStatus() {
           arc&apos;ının sonuna kadar izleyebilirsin.
         </p>
       </div>
-      <dl className="mt-12 grid gap-10 sm:grid-cols-3 sm:gap-12">
+      <dl className="fx-rise fx-row mt-12 grid gap-3 sm:grid-cols-3 sm:gap-5">
         {TRACKS.map((t) => {
           const next = nextLabel(t)
           return (
-            <div key={t.label}>
+            <div key={t.label} className="card card-pad">
               <dt className="text-base text-pirate-muted">{t.label}</dt>
               <dd className="mt-2">
                 <p className="text-2xl font-bold tabular-nums tracking-[-0.02em] text-pirate-text">{t.current}</p>

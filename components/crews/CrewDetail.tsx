@@ -43,16 +43,16 @@ export default function CrewDetail({ crew }: { crew: Crew }) {
 
       <Section title="Kadro">
         {pictured.length > 0 && (
-          <div className="mb-12 grid grid-cols-2 gap-x-4 gap-y-8 last:mb-0 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-5">
+          <div className="fx-flip fx-row mb-5 grid grid-cols-2 gap-3 last:mb-0 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
             {pictured.map((m) => (
-              <PortraitCard key={m.name} slug={m.slug} name={shortMember(m.name)} line={tidy(m.role)} sizes="(min-width: 1024px) 240px, (min-width: 640px) 33vw, 50vw" />
+              <div key={m.name}><PortraitCard slug={m.slug} name={shortMember(m.name)} line={tidy(m.role)} sizes="(min-width: 1024px) 240px, (min-width: 640px) 33vw, 50vw" /></div>
             ))}
           </div>
         )}
         {others.length > 0 && (
-          <ul className="grid gap-x-16 sm:grid-cols-2">
+          <ul className="fx-sides grid gap-3 sm:grid-cols-2">
             {others.map((m) => (
-              <li key={m.name} className="flex items-baseline justify-between gap-6 border-t border-ink/10 py-4">
+              <li key={m.name} className="card flex items-baseline justify-between gap-6 px-5 py-4">
                 {m.slug
                   ? <Link href={`/characters/${m.slug}`} className="row-link -my-3 py-3 text-base font-semibold">{shortMember(m.name)}</Link>
                   : <span className="text-base font-semibold text-pirate-text">{m.name}</span>}
@@ -64,14 +64,14 @@ export default function CrewDetail({ crew }: { crew: Crew }) {
       </Section>
 
       <Section title="Tarihçe">
-        <div className="grid gap-14 lg:grid-cols-2 lg:gap-24">
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="max-w-[42rem] space-y-5 text-lg leading-relaxed text-pirate-muted">
             {toParagraphs(crew.history, 2).map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
           </div>
           <div>
             <h3 className="text-lg font-semibold text-pirate-text">Yaptıkları</h3>
-            <ul className="mt-4">
-              {crew.achievements.map((text) => <li key={text} className="border-t border-ink/10 py-4 text-base text-pirate-text">{tidy(text)}</li>)}
+            <ul className="fx-right mt-4 space-y-2.5">
+              {crew.achievements.map((text) => <li key={text} className="card px-5 py-4 text-base text-pirate-text">{tidy(text)}</li>)}
             </ul>
           </div>
         </div>

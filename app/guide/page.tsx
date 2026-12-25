@@ -52,7 +52,7 @@ const QUESTIONS = [
 export default function GuidePage() {
   return (
     <main className="page">
-        <PageHero
+        <PageHero emblem="route"
           title="İzleme Rehberi"
           description="Nerede kaldığını seç, sıradakini gösterelim."
         />
@@ -60,11 +60,11 @@ export default function GuidePage() {
         <RoutePlanner />
 
         <Section title="Bitirince Nereden Devam?" note={`Son güncelleme: ${formatDate(STATUS_AS_OF)}.`}>
-          <dl>
+          <dl className="fx-rise fx-row grid gap-3 sm:gap-5 lg:grid-cols-3">
             {AFTER.map((step) => (
-              <div key={step.title} className="grid gap-1 border-t border-ink/10 py-6 lg:grid-cols-[12rem_1fr] lg:gap-12">
-                <dt className="text-lg font-semibold text-pirate-text">{step.title}</dt>
-                <dd className="max-w-2xl text-base text-pirate-muted">
+              <div key={step.title} className="card card-pad">
+                <dt className="text-xl font-bold text-pirate-text">{step.title}</dt>
+                <dd className="mt-2 text-base text-pirate-muted">
                   <span className="text-pirate-text">{step.where}.</span> {step.text}
                 </dd>
               </div>
@@ -73,14 +73,14 @@ export default function GuidePage() {
         </Section>
 
         <Section title="Sık Sorulanlar">
-          <div className="max-w-3xl">
+          <div className="fx-rise max-w-3xl space-y-3">
             {QUESTIONS.map((item) => (
-              <details key={item.q} className="group border-t border-ink/10">
+              <details key={item.q} className="card group px-5">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold text-pirate-text [&::-webkit-details-marker]:hidden">
                   {item.q}
                   <ChevronDown aria-hidden className="h-5 w-5 flex-shrink-0 text-pirate-muted transition-transform duration-200 group-open:rotate-180" />
                 </summary>
-                <p className="pb-6 text-base text-pirate-muted">{item.a}</p>
+                <p className="after-title pb-5 text-base text-pirate-muted">{item.a}</p>
               </details>
             ))}
           </div>

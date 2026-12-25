@@ -1,9 +1,10 @@
 import Image from 'next/image'
 import Link from '@/components/ui/Link'
-import { getCharacterImage } from '@/lib/constants/images'
+import { getCharacterImage, getCharacterThumb } from '@/lib/constants/images'
+import HakiAura from './HakiAura'
 import { HAKI_LEVELS, type HakiType } from './haki-data'
 
-/** Bir haki türü: portre, ne yaptığı, ileri formları, kimlerin hangi seviyede kullandığı. */
+/** Bir haki türü: kuvveti üstünde oynayan portre, ne yaptığı, ileri formları, kimlerin hangi seviyede kullandığı. */
 export default function HakiSection({ haki }: { haki: HakiType }) {
   const levels = HAKI_LEVELS
     .map((level) => ({ ...level, users: haki.users.filter((u) => u.level === level.id) }))
@@ -11,8 +12,9 @@ export default function HakiSection({ haki }: { haki: HakiType }) {
 
   return (
     <section aria-labelledby={haki.id} className="grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-20">
-      <div className="still aspect-[4/3] self-start lg:sticky lg:top-24 lg:aspect-[4/5]">
+      <div className="still fx-left aspect-[4/3] self-start lg:sticky lg:top-24 lg:aspect-[4/5]">
         <Image src={getCharacterImage(haki.hero)} alt="" fill sizes="(min-width: 1024px) 480px, 100vw" className="object-top" />
+        <HakiAura id={haki.id} />
       </div>
       <div>
         <h2 id={haki.id} className="text-3xl font-bold leading-tight text-pirate-text sm:text-[2.75rem]">{haki.meaning}</h2>
@@ -21,9 +23,9 @@ export default function HakiSection({ haki }: { haki: HakiType }) {
         <p className="mt-4 text-base leading-relaxed text-pirate-muted">{haki.howItWorks}</p>
 
         <h3 className="mt-12 text-lg font-semibold text-pirate-text">İleri Formlar</h3>
-        <dl className="mt-3">
+        <dl className="fx-rise mt-4 space-y-3">
           {haki.advancedForms.map((form) => (
-            <div key={form.name} className="border-t border-ink/10 py-4 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-6">
+            <div key={form.name} className="card px-5 py-4 sm:grid sm:grid-cols-[10rem_1fr] sm:gap-6">
               <dt className="text-base font-semibold text-pirate-text">{form.name}</dt>
               <dd className="mt-1 text-base text-pirate-muted sm:mt-0">{form.description}</dd>
             </div>
@@ -32,16 +34,16 @@ export default function HakiSection({ haki }: { haki: HakiType }) {
 
         <h3 className="mt-10 text-lg font-semibold text-pirate-text">Kullananlar</h3>
         <p className="mt-1 text-base text-pirate-muted">{haki.rarity}. İlk görünüm: {haki.firstSeen}.</p>
-        <dl className="mt-3">
+        <dl className="mt-4 space-y-5">
           {levels.map((level) => (
-            <div key={level.id} className="border-t border-ink/10 py-4 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-6">
+            <div key={level.id}>
               <dt className="text-base font-semibold text-pirate-text">{level.label}</dt>
-              <dd className="mt-1 text-base leading-loose text-pirate-muted sm:mt-0 sm:leading-relaxed">
-                {level.users.map((u, i) => (
-                  <span key={u.slug}>
-                    {i > 0 && ', '}
-                    <Link href={`/characters/${u.slug}`} className="py-1.5 underline decoration-ink/20 underline-offset-4 transition-colors duration-150 hover:text-pirate-text">{u.name}</Link>
-                  </span>
+              <dd className="fx-grow mt-2.5 flex flex-wrap gap-2">
+                {level.users.map((u) => (
+                  <Link key={u.slug} href={`/characters/${u.slug}`} className="card flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-semibold">
+                    <Image src={getCharacterThumb(u.slug)} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover object-top" />
+                    {u.name}
+                  </Link>
                 ))}
               </dd>
             </div>

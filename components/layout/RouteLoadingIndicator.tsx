@@ -95,7 +95,7 @@ export default function RouteLoadingIndicator() {
             aria-hidden
           >
             <motion.div
-              className="h-full w-1/3 rounded-full bg-gold"
+              className="h-full w-1/3 rounded-full bg-sun"
               initial={{ x: '-120%' }}
               animate={{ x: '360%' }}
               transition={{ duration: 1.05, repeat: Infinity, ease: 'easeInOut' }}

@@ -186,7 +186,7 @@ export default function QuizClient({ arcSlug }: { arcSlug: string }) {
       <main className="page">
         <div className="mx-auto max-w-4xl">
           <Link href={`/arcs/${arc.slug}`} className="crumb">{arc.name}</Link>
-          <header className="page-rise mt-4 grid items-center gap-8 sm:grid-cols-[1fr_16rem] sm:gap-14">
+          <header className="card page-rise mt-4 grid p-6 sm:p-10 items-center gap-8 sm:grid-cols-[1fr_16rem] sm:gap-14">
             <div className="order-last sm:order-none">
               <h1 ref={resultRef} tabIndex={-1} className="text-[2.5rem] font-bold leading-[1.05] tabular-nums text-pirate-text focus-visible:!outline-none sm:text-6xl">
                 {questions.length} Soruda {score} Doğru
@@ -204,15 +204,15 @@ export default function QuizClient({ arcSlug }: { arcSlug: string }) {
               )}
               {saveState === 'saved' && <p className="mt-5 text-sm text-pirate-muted">Skorun kaydedildi.</p>}
             </div>
-            <div className="still aspect-[16/10] sm:aspect-[4/5]">
+            <div className="still shine swap-in aspect-[16/10] !rounded-2xl sm:aspect-[4/5]">
               <Image src={getCharacterImage(rank.face)} alt="" fill priority className="object-[50%_10%]" sizes="(min-width: 640px) 16rem, 100vw" />
             </div>
           </header>
 
           <Section title="Cevapların">
-            <ol>
+            <ol className="fx-rise space-y-3">
               {questions.map((q, i) => (
-                <li key={q.question} className="flex gap-4 border-t border-ink/10 py-5">
+                <li key={q.question} className="card flex gap-4 px-5 py-4">
                   {results[i]
                     ? <Check aria-label="Doğru" className="mt-0.5 h-5 w-5 flex-shrink-0 text-haki-deep" />
                     : <X aria-label="Yanlış" className="mt-0.5 h-5 w-5 flex-shrink-0 text-luffy" />}
@@ -248,21 +248,21 @@ export default function QuizClient({ arcSlug }: { arcSlug: string }) {
           aria-valuemin={0}
           aria-valuemax={questions.length}
           aria-valuenow={answers.length}
-          className="mt-3 h-1 overflow-hidden rounded-full bg-ink/10"
+          className="mt-3 h-2 overflow-hidden rounded-full bg-ink/10"
         >
-          <span className="block h-full rounded-full bg-gold transition-[width] duration-300" style={{ width: `${(answers.length / questions.length) * 100}%` }} />
+          <span className="block h-full rounded-full bg-sun transition-[width] duration-300" style={{ width: `${(answers.length / questions.length) * 100}%` }} />
         </div>
         <div className="mt-4 flex items-baseline justify-between gap-4 text-sm text-pirate-muted">
           <h1 className="font-medium tracking-normal">{arc.name} Quizi</h1>
           <p className="tabular-nums">{currentQ + 1}/{questions.length}</p>
         </div>
 
-        <div key={currentQ} className="page-rise">
+        <div key={currentQ} className="quiz-in">
           <h2 ref={questionRef} tabIndex={-1} className="mt-10 scroll-mt-28 text-[1.75rem] font-bold leading-tight text-pirate-text focus-visible:!outline-none sm:mt-14 sm:text-4xl sm:leading-tight">
             {question.question}
           </h2>
 
-          <div className="mt-8 grid gap-3">
+          <div className="quiz-in mt-8 grid gap-3">
             {question.options.map((option, i) => {
               const right = answered && i === question.correctIndex
               const wrong = answered && i === selected && !right
@@ -272,11 +272,12 @@ export default function QuizClient({ arcSlug }: { arcSlug: string }) {
                   type="button"
                   onClick={() => handleSelect(i)}
                   disabled={answered}
+                  style={{ '--i': i + 1 } as React.CSSProperties}
                   className={cn(
-                    'flex min-h-[3.75rem] items-center gap-4 rounded-2xl px-5 py-3 text-left transition-[background-color,opacity] duration-150',
-                    !answered && 'bg-ocean-surface hover:bg-ocean-elevated',
-                    right && 'bg-haki/20',
-                    wrong && 'bg-luffy/20',
+                    'flex min-h-[3.75rem] items-center gap-4 rounded-2xl px-5 py-3 text-left transition-[background-color,opacity,translate] duration-200',
+                    !answered && 'bg-ocean-surface hover:translate-x-2 hover:bg-ocean-elevated active:scale-[0.98]',
+                    right && 'is-right bg-haki/25',
+                    wrong && 'is-wrong bg-luffy/25',
                     answered && !right && !wrong && 'bg-ocean-surface opacity-50',
                   )}
                 >

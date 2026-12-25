@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function TechniquesPage() {
   return (
     <main className="page">
-      <PageHero title="Teknikler" description="Gear formlarından kılıç stillerine, kim neyi kullanıyor." />
+      <PageHero emblem="slash" title="Teknikler" description="Gear formlarından kılıç stillerine, kim neyi kullanıyor." />
       <TechniqueList techniques={TECHNIQUES} />
     </main>
   )

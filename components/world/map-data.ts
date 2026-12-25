@@ -93,8 +93,9 @@ export const JOURNEY_ORDER = [
   'egghead',
 ]
 
-export function generateJourneyPath(): string {
-  const points = JOURNEY_ORDER.map((slug) => MAP_POSITIONS[slug]).filter(Boolean)
+/** `until`: yalnız o durağa kadar olan parça */
+export function generateJourneyPath(until = JOURNEY_ORDER.length): string {
+  const points = JOURNEY_ORDER.slice(0, until + 1).map((slug) => MAP_POSITIONS[slug]).filter(Boolean)
   if (points.length < 2) return ''
 
   let d = `M ${points[0].x},${points[0].y}`

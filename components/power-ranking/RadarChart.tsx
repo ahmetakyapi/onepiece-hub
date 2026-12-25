@@ -35,7 +35,7 @@ export default function RadarChart({ name, stats }: { name: string; stats: Power
           </text>
         )
       })}
-      <polygon points={ring((i) => stats[STAT_KEYS[i]])} fill="rgb(var(--gold) / 0.18)" stroke="rgb(var(--gold))" strokeWidth="2" strokeLinejoin="round" />
+      <polygon className="draw-now" points={ring((i) => stats[STAT_KEYS[i]])} fill="rgb(var(--gold) / 0.18)" stroke="rgb(var(--gold))" strokeWidth="2" strokeLinejoin="round" />
     </svg>
   )
 }

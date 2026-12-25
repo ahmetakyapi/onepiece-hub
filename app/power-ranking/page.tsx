@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function PowerRankingPage() {
   return (
     <main className="page">
-      <PageHero title="Güç Analizi" description="Bir karakterin altı özelliği, tek grafikte." />
+      <PageHero emblem="radar" title="Güç Analizi" description="Bir karakterin altı özelliği, tek grafikte." />
       <PowerRankingClient />
       <nav aria-label="İlgili sayfalar" className="mt-16 flex flex-wrap gap-x-10 sm:mt-24">
         <Link href="/power" className="more-link">Bütün Sıralama<ArrowRight aria-hidden /></Link>

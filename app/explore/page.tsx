@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { ArrowRight } from 'lucide-react'
-import Link from '@/components/ui/Link'
+import LinkCard from '@/components/related/LinkCard'
+import Section from '@/components/related/Section'
 import PageHero from '@/components/wiki/PageHero'
 import { SITE_STATS } from '@/lib/constants/stats'
 import RandomTrio from './RandomTrio'
@@ -53,28 +53,15 @@ const GROUPS = [
 export default function ExplorePage() {
   return (
     <main className="page">
-      <PageHero title="Keşfet" description="Merak ettiğin şeyden başla." />
+      <PageHero emblem="compass" title="Keşfet" description="Merak ettiğin şeyden başla." />
       <RandomTrio />
-      <div className="mt-20 sm:mt-28">
-        {GROUPS.map((g) => (
-          <section key={g.title} className="grid gap-2 border-t border-ink/10 py-8 lg:grid-cols-[20rem_1fr] lg:gap-12 lg:py-10">
-            <h2 className="text-2xl font-bold text-pirate-text lg:py-2">{g.title}</h2>
-            <ul className="grid gap-x-12 sm:grid-cols-2">
-              {g.links.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="row-link group flex items-center justify-between gap-4 py-3">
-                    <span>
-                      <span className="block text-lg font-semibold">{l.title}</span>
-                      <span className="block text-base text-pirate-muted">{l.text}</span>
-                    </span>
-                    <ArrowRight aria-hidden className="h-5 w-5 flex-shrink-0 text-pirate-dim transition-transform duration-200 group-hover:translate-x-1" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      {GROUPS.map((g) => (
+        <Section key={g.title} title={g.title}>
+          <ul className="fx-grow fx-row grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {g.links.map((l) => <li key={l.href}><LinkCard {...l} /></li>)}
+          </ul>
+        </Section>
+      ))}
     </main>
   )
 }

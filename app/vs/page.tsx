@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function VsPage() {
   return (
     <main className="page">
-      <PageHero title="Kim Daha Güçlü?" description="İki karakter seç, sonucu gör." />
+      <PageHero emblem="swords" title="Kim Daha Güçlü?" description="İki karakter seç, sonucu gör." />
       <VersusClient />
     </main>
   )

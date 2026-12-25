@@ -128,7 +128,7 @@ export default function ProfilePage() {
   if (!user || !data) {
     return (
       <main className="page">
-        <PageHero title="Önce Giriş Yap" description="Profilin hesabınla açılır.">
+        <PageHero emblem="anchor" title="Önce Giriş Yap" description="Profilin hesabınla açılır.">
           <Link href="/login?from=/profile" className="btn-gold">Giriş Yap</Link>
         </PageHero>
       </main>
@@ -194,8 +194,8 @@ export default function ProfilePage() {
 
       {watched.size > 0 && (
         <div className="mt-8">
-          <div aria-hidden className="h-1 overflow-hidden rounded-full bg-ink/10">
-            <div className="h-full rounded-full bg-gold" style={{ width: `${Math.min(100, (watched.size / SITE_STATS.episodes) * 100)}%` }} />
+          <div aria-hidden className="h-2.5 overflow-hidden rounded-full bg-ink/10">
+            <div className="grow-now h-full rounded-full bg-sun" style={{ width: `${Math.min(100, (watched.size / SITE_STATS.episodes) * 100)}%` }} />
           </div>
           <p className="mt-3 text-base tabular-nums text-pirate-muted">{summary}</p>
         </div>
@@ -203,10 +203,10 @@ export default function ProfilePage() {
 
       {others.length > 0 && (
         <Section title="Yarım Kalanlar">
-          <ul className="grid gap-x-16 md:grid-cols-2">
+          <ul className="fx-sides grid gap-3 sm:gap-4 md:grid-cols-2">
             {others.map(({ arc, seen, next }) => (
-              <li key={arc.slug} className="border-t border-ink/10">
-                <Link href={`/arcs/${arc.slug}/${next?.slug ?? ''}`} className="row-link flex items-center gap-4 py-4">
+              <li key={arc.slug}>
+                <Link href={`/arcs/${arc.slug}/${next?.slug ?? ''}`} className="card flex items-center gap-4 p-5">
                   <span className="min-w-0 flex-1">
                     <span className="block text-lg font-semibold leading-snug">{arc.name}</span>
                     <span className="block text-base text-pirate-muted">Sırada bölüm {next?.number}</span>
@@ -221,15 +221,17 @@ export default function ProfilePage() {
 
       {favorites.length > 0 && (
         <Section title="Favorilerin">
-          <ul className="grid grid-cols-3 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-x-5 lg:grid-cols-6">
+          <ul className="fx-deal fx-row grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
             {favorites.map((f) => (
               <li key={f.href} className="min-w-0">
-                <Link href={f.href} className="block">
+                <Link href={f.href} className="card tilt h-full">
                   <span className="still block aspect-[4/5]">
                     {f.image ? <Image src={f.image} alt="" fill className="object-top" sizes="(min-width: 1024px) 190px, 33vw" /> : f.art}
                   </span>
-                  <span className="mt-3 block text-base font-semibold leading-snug text-pirate-text">{f.name}</span>
+                  <span className="card-body">
+                  <span className="block text-base font-semibold leading-snug">{f.name}</span>
                   <span className="mt-0.5 block text-sm text-pirate-muted">{f.kind}</span>
+                  </span>
                 </Link>
               </li>
             ))}

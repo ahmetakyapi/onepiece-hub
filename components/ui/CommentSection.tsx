@@ -126,7 +126,7 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
               aria-label="Yorum yaz"
               maxLength={MAX_LENGTH}
               rows={3}
-              className="w-full resize-none rounded-2xl bg-ocean-surface px-5 py-4 text-base text-pirate-text placeholder:text-pirate-muted/80 focus:outline-none focus:ring-2 focus:ring-gold/60"
+              className="w-full resize-none rounded-2xl bg-ocean-surface px-5 py-4 text-base text-pirate-text placeholder:text-pirate-muted/80 focus:outline-none focus:ring-2 focus:ring-sun/60"
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSubmit()
               }}

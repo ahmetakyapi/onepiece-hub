@@ -71,7 +71,7 @@ export default function CharacterDetail({ character }: { character: Character })
             {toParagraphs(character.backstory).map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
           </div>
           {power && (
-            <aside>
+            <aside className="card card-pad self-start">
               <h3 className="mb-5 flex items-baseline justify-between text-lg font-semibold text-pirate-text">
                 Genel Güç
                 <span className="tabular-nums">{power.overall}<span className="text-base font-normal text-pirate-muted"> / 100</span></span>
@@ -84,9 +84,9 @@ export default function CharacterDetail({ character }: { character: Character })
       </Section>
 
       <Section title="Yetenekleri">
-        <div>
+        <div className="fx-rise space-y-3 sm:space-y-4">
           {devilFruit && (
-            <div className="grid gap-3 border-t border-ink/10 py-7 lg:grid-cols-[15rem_1fr] lg:gap-12">
+            <div className="card card-pad grid gap-3 lg:grid-cols-[13rem_1fr] lg:gap-10">
               <h3 className="text-base text-pirate-muted">{DEVIL_FRUIT_TYPE_INFO[devilFruit.type]?.label ?? devilFruit.type} meyvesi</h3>
               <div className="max-w-2xl">
                 <p className="text-lg font-semibold text-pirate-text">{devilFruit.name}</p>
@@ -96,7 +96,7 @@ export default function CharacterDetail({ character }: { character: Character })
             </div>
           )}
           {groupAbilities(character.abilities).map(([category, abilities]) => (
-            <div key={category} className="grid gap-3 border-t border-ink/10 py-7 lg:grid-cols-[15rem_1fr] lg:gap-12">
+            <div key={category} className="card card-pad grid gap-3 lg:grid-cols-[13rem_1fr] lg:gap-10">
               <h3 className="text-base text-pirate-muted">{category}</h3>
               <dl className="grid gap-x-12 gap-y-7 sm:grid-cols-2">
                 {abilities.map((ability) => (
