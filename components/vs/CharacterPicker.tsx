@@ -46,7 +46,7 @@ export default function CharacterPicker({ title, disabledSlug, onSelect, onClose
       onClose={onClose}
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
       data-lenis-prevent
-      className="sheet m-auto h-[min(42rem,88dvh)] w-[min(44rem,calc(100vw-1.5rem))] max-w-none overflow-hidden rounded-[1.25rem] bg-ocean-deep p-0 text-pirate-text backdrop:bg-black/70"
+      className="sheet m-auto h-[min(42rem,88dvh)] w-[min(44rem,calc(100vw-1.5rem))] max-w-none overflow-hidden rounded-2xl bg-ocean-deep p-0 text-pirate-text backdrop:bg-black/70"
     >
       <div className="flex h-full flex-col">
         <div className="p-4 sm:p-5">

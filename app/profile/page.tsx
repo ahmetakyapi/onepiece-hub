@@ -166,7 +166,7 @@ export default function ProfilePage() {
     <main className="page">
       <header className="page-rise flex flex-wrap items-end justify-between gap-x-8 gap-y-2 pb-10 pt-6 sm:pb-12 sm:pt-10">
         <div className="min-w-0">
-          <h1 className="break-words text-[2.5rem] font-bold leading-[1.05] text-pirate-text sm:text-6xl"><Words text={user.name || user.username} /></h1>
+          <h1 className="break-words title-page"><Words text={user.name || user.username} /></h1>
           <p className="mt-3 text-base text-pirate-muted">@{user.username}{affiliation && `, ${affiliation.name} tayfası`}</p>
         </div>
         <button type="button" onClick={logout} className="inline-flex min-h-11 items-center press text-base font-semibold text-luffy"><span className="link-line">Çıkış Yap</span></button>
@@ -179,7 +179,7 @@ export default function ProfilePage() {
             <Image src={getArcImage(resume.arc.slug)} alt="" fill priority className="object-[50%_25%]" sizes="(min-width: 768px) 720px, 100vw" />
           </div>
           <div className="flex flex-col justify-center p-6 sm:p-10">
-            <h2 className="text-2xl font-bold leading-tight text-pirate-text sm:text-[2rem]">{resume.next.title}</h2>
+            <h2 className="title-section">{resume.next.title}</h2>
             <p className="mt-2 text-base tabular-nums text-pirate-muted">{resume.arc.name}, bölüm {resume.next.number}/{resume.arc.episodes.length}</p>
             <Link href={`/arcs/${resume.arc.slug}/${resume.next.slug}`} className="btn-gold mt-7 self-start">
               <Play className="h-4 w-4 fill-current" />
@@ -205,7 +205,7 @@ export default function ProfilePage() {
 
       {others.length > 0 && (
         <Section title="Yarım Kalanlar">
-          <ul className="fx-sides grid gap-3 sm:gap-4 md:grid-cols-2">
+          <ul className="fx-sides grid gap-3 sm:gap-5 md:grid-cols-2">
             {others.map(({ arc, seen, next }) => (
               <li key={arc.slug}>
                 <Link href={`/arcs/${arc.slug}/${next?.slug ?? ''}`} className="card flex items-center gap-4 p-5">
@@ -223,7 +223,7 @@ export default function ProfilePage() {
 
       {favorites.length > 0 && (
         <Section title="Favorilerin">
-          <ul className="fx-deal fx-row grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
+          <ul className="fx-deal fx-row grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5 lg:grid-cols-6">
             {favorites.map((f) => (
               <li key={f.href} className="min-w-0">
                 <Link href={f.href} className="card tilt h-full">
@@ -239,7 +239,7 @@ export default function ProfilePage() {
             ))}
           </ul>
           {favorites.length < known.length && (
-            <button type="button" onClick={() => setAllFavorites(true)} className="btn-ghost mt-10">Daha Fazla Göster</button>
+            <button type="button" onClick={() => setAllFavorites(true)} className="btn-ghost mx-auto mt-12 flex">Daha Fazla Göster</button>
           )}
         </Section>
       )}

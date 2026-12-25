@@ -36,14 +36,14 @@ const MAP_LOCATIONS: MapLocation[] = [...LOCATIONS].sort((a, b) => step(a.slug) 
 export default function WorldPage() {
   return (
     <main className="page">
-      <PageHero emblem="compass" title="Dünya Haritası" description="Hasır Şapkalar'ın Foosha'dan bugüne izlediği yol." />
+      <PageHero emblem="compass" title="Dünya Haritası" meta={`${MAP_LOCATIONS.length} durak`} description="Hasır Şapkalar'ın Foosha'dan bugüne izlediği yol." />
       <WorldMap locations={MAP_LOCATIONS} />
 
       <Section title="Denizler">
         <dl className="fx-sides grid gap-3 sm:gap-5 md:grid-cols-2">
           {SEAS.map((s) => (
             <div key={s.slug} className="card card-pad">
-              <dt className="text-lg font-semibold text-pirate-text">{s.name}</dt>
+              <dt className="title-card">{s.name}</dt>
               <dd className="mt-1.5 text-base text-pirate-muted">{tidy(s.description)}</dd>
             </div>
           ))}

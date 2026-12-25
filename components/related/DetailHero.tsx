@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { ArrowLeft } from 'lucide-react'
+import Crumb from '@/components/related/Crumb'
 import Words from '@/components/motion/Words'
 import Link from '@/components/ui/Link'
 
@@ -23,10 +23,7 @@ type Props = {
 export default function DetailHero({ title, subtitle, description, facts, image, art, back, actions }: Props) {
   return (
     <header>
-      <Link href={back.href} className="crumb gap-2">
-        <ArrowLeft aria-hidden className="h-4 w-4" />
-        {back.label}
-      </Link>
+      <Crumb href={back.href}>{back.label}</Crumb>
       <div className="mt-4 grid gap-8 md:grid-cols-[5fr_7fr] md:items-center md:gap-16">
         <div data-tilt className="card swap-in aspect-[4/5] max-h-[38rem] w-full">
           <span className="still absolute inset-0 block">
@@ -34,7 +31,7 @@ export default function DetailHero({ title, subtitle, description, facts, image,
           </span>
         </div>
         <div>
-          <h1 className="text-[2.5rem] font-bold leading-[1.05] text-pirate-text sm:text-6xl"><Words text={title} /></h1>
+          <h1 className="title-page"><Words text={title} /></h1>
           <div className="after-title">
           {subtitle && <p className="mt-3 text-xl text-pirate-muted sm:text-2xl">{subtitle}</p>}
           {description && <p className="mt-6 max-w-xl text-lg leading-relaxed text-pirate-text/90">{description}</p>}

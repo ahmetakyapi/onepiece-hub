@@ -14,6 +14,7 @@ export default function SagasPage() {
     <main className="page">
         <PageHero emblem="book"
           title="Sagalar"
+          meta={`${SAGAS.length} saga, ${SITE_STATS.arcs} arc`}
           description="Her saganın kendi dünyası, düşmanı ve havası var. Hangisinden başlayacağını seç."
         />
         <SagaShowcase />

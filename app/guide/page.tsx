@@ -63,7 +63,7 @@ export default function GuidePage() {
           <dl className="fx-rise fx-row grid gap-3 sm:gap-5 lg:grid-cols-3">
             {AFTER.map((step) => (
               <div key={step.title} className="card mark card-pad">
-                <dt className="text-xl font-bold text-pirate-text">{step.title}</dt>
+                <dt className="title-card">{step.title}</dt>
                 <dd className="mt-2 text-base text-pirate-muted">
                   <span className="text-pirate-text">{step.where}.</span> {step.text}
                 </dd>

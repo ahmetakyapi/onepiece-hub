@@ -128,7 +128,7 @@ export default function Header() {
               <AnimatePresence>
                 {wikiOpen && (
                   <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute left-1/2 top-full z-10 mt-2 w-[44rem] -translate-x-[62%] xl:-translate-x-1/2">
-                    <div className="unroll grid grid-cols-[1fr_15rem] gap-4 rounded-3xl bg-ocean-surface p-4 shadow-float">
+                    <div className="unroll grid grid-cols-[1fr_15rem] gap-4 rounded-2xl bg-ocean-surface p-4 shadow-float">
                       <Glide className="cascade grid grid-cols-2 content-start gap-x-2">
                         {WIKI_LINKS.map((link) => (
                           <Link

@@ -75,7 +75,7 @@ export default function LoginPage() {
     <main className="page">
       <div className="mx-auto grid max-w-md gap-16 pt-6 lg:max-w-none lg:grid-cols-2 lg:items-center lg:gap-24">
         <section className="card mx-auto w-full max-w-lg p-6 sm:p-10">
-          <h1 className="text-4xl font-bold text-pirate-text sm:text-5xl"><Words key={String(isRegister)} text={isRegister ? 'Tayfaya Katıl' : 'Tekrar Hoş Geldin'} /></h1>
+          <h1 className="title-lead"><Words key={String(isRegister)} text={isRegister ? 'Tayfaya Katıl' : 'Tekrar Hoş Geldin'} /></h1>
           <p className="mt-3 text-lg text-pirate-muted">
             {isRegister ? 'Kullanıcı adı ve şifre yeter, e-posta istemiyoruz.' : 'Giriş yap, kaldığın bölümden devam et.'}
           </p>
@@ -127,7 +127,7 @@ export default function LoginPage() {
                 onClick={() => setShowPassword((v) => !v)}
                 aria-pressed={showPassword}
                 aria-label="Şifreyi göster"
-                className="ico absolute right-1 top-1 flex h-10 w-11 items-center justify-center rounded-lg text-pirate-muted transition-colors hover:text-pirate-text"
+                className="ico absolute right-1 top-1 flex h-10 w-11 items-center justify-center rounded-xl text-pirate-muted transition-colors hover:text-pirate-text"
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -154,7 +154,7 @@ export default function LoginPage() {
                       )}
                     >
                       <input type="radio" name="crew" value={c.id} checked={active} onChange={() => setCrewPick(c.id)} className="sr-only" />
-                      <span className="relative block h-16 overflow-hidden rounded-lg sm:h-20">
+                      <span className="relative block h-16 overflow-hidden rounded-xl sm:h-20">
                         <Image src={getCharacterThumb(CAPTAINS[c.id])} alt="" fill className="object-cover object-[50%_8%]" sizes="9rem" />
                       </span>
                       <span className="mt-1.5 block text-xs font-semibold text-pirate-text sm:text-sm">{c.name}</span>

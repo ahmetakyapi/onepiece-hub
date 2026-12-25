@@ -60,14 +60,14 @@ export default function SpoilerGateWidget() {
                 initial="hidden"
                 animate="visible"
                 exit="hidden"
-                className="pointer-events-auto my-auto flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-ocean-surface shadow-float"
+                className="pointer-events-auto my-auto flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-ocean-surface shadow-float"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="spoiler-gate-title"
               >
               <div className="flex shrink-0 items-start justify-between gap-4 px-6 pt-6 short:pt-3">
                 <div>
-                  <h2 id="spoiler-gate-title" className="text-xl font-bold text-pirate-text">Spoiler Kalkanı</h2>
+                  <h2 id="spoiler-gate-title" className="title-card">Spoiler Kalkanı</h2>
                   <p className="mt-1 text-base text-pirate-muted short:hidden">Son izlediğin arc&apos;ı seç, sonrası gizlensin.</p>
                 </div>
                 <button

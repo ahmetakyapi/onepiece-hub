@@ -193,6 +193,18 @@ time, kbd, .tabular-nums {
 @layer components {
 
   /* ── Düğmeler: ekranda tek altın düğme, ikincisi düz yüzey ──────────── */
+  /* Başlık basamakları: sayfa > sahne > bölüm > grup > kart */
+  .title-page { font-size: 2.5rem; line-height: 1.05; font-weight: 700; color: rgb(var(--pirate-text)); }
+  .title-lead { font-size: 1.875rem; line-height: 1.15; font-weight: 700; color: rgb(var(--pirate-text)); }
+  .title-section { font-size: 1.5rem; line-height: 1.25; font-weight: 700; color: rgb(var(--pirate-text)); }
+  .title-group { font-size: 1.5rem; line-height: 1.25; font-weight: 700; color: rgb(var(--pirate-text)); }
+  .title-card { font-size: 1.125rem; line-height: 1.375; font-weight: 600; color: rgb(var(--pirate-text)); }
+  @media (min-width: 640px) {
+    .title-page { font-size: 3.75rem; }
+    .title-lead { font-size: 2.75rem; line-height: 1.1; }
+    .title-section { font-size: 2rem; }
+  }
+
   .btn-gold, .btn-ghost {
     display: inline-flex;
     align-items: center;

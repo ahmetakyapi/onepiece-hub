@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import Crumb from '@/components/related/Crumb'
 import Words from '@/components/motion/Words'
 import Link from '@/components/ui/Link'
 import { useRouter } from '@/hooks/useRouter'
@@ -117,10 +118,7 @@ export default function WatchPageClient({ arc, episode, prevEpisode, nextEpisode
 
   return (
     <main className="page">
-      <Link href={`/arcs/${arc.slug}`} className="crumb gap-2">
-        <ArrowLeft aria-hidden className="h-4 w-4" />
-        {arc.name}
-      </Link>
+      <Crumb href={`/arcs/${arc.slug}`}>{arc.name}</Crumb>
 
       <div className="mt-2 grid gap-14 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
         <div className="min-w-0">
@@ -134,7 +132,7 @@ export default function WatchPageClient({ arc, episode, prevEpisode, nextEpisode
             next={next}
           />
 
-          <h1 className="mt-8 text-3xl font-bold leading-tight text-pirate-text sm:text-[2.75rem] sm:leading-[1.1]"><Words text={episode.title} /></h1>
+          <h1 className="mt-8 title-lead"><Words text={episode.title} /></h1>
           <p className="mt-3 text-base tabular-nums text-pirate-muted">Bölüm {episode.number}, {episode.duration}</p>
           {episode.summary && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-pirate-text/90">{episode.summary}</p>}
 

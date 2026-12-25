@@ -14,7 +14,7 @@ export default function LocationPanel({ location, onPrev, onNext }: Props) {
     <article aria-live="polite" className="card card-pad after-title self-start md:grid md:grid-cols-2 md:gap-x-10 xl:block">
       <div className="mb-5 flex items-start justify-between gap-4 md:col-span-2">
         <div>
-          <h2 className="text-2xl font-bold leading-tight text-pirate-text">{location.name}</h2>
+          <h2 className="title-group">{location.name}</h2>
           <p className="mt-1 text-base text-pirate-muted">
             {TYPE_LABELS[location.type]}, {location.seaName}<br />
             Tehlike: {DANGER_LABELS[location.danger]}

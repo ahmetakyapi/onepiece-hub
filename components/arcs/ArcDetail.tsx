@@ -1,10 +1,11 @@
 'use client'
 
 import Image from 'next/image'
-import { ArrowLeft, Check, Play } from 'lucide-react'
+import { Check, Play } from 'lucide-react'
+import Crumb from '@/components/related/Crumb'
 import Link from '@/components/ui/Link'
 import PageHero from '@/components/wiki/PageHero'
-import Clash from '@/components/battles/Clash'
+import BattleCard from '@/components/battles/BattleCard'
 import Neighbors from '@/components/related/Neighbors'
 import Section from '@/components/related/Section'
 import CommentSection from '@/components/ui/CommentSection'
@@ -39,7 +40,7 @@ export default function ArcDetailClient({ arc }: { arc: Arc }) {
 
   return (
     <main className="page">
-      <Link href={`/sagas/${arc.saga}`} className="crumb gap-2"><ArrowLeft aria-hidden className="h-4 w-4" />{getSagaName(arc.saga)} Saga</Link>
+      <Crumb href={`/sagas/${arc.saga}`}>{getSagaName(arc.saga)} Saga</Crumb>
 
       <PageHero
         title={arc.name}
@@ -63,7 +64,7 @@ export default function ArcDetailClient({ arc }: { arc: Arc }) {
       <div className="grid gap-14 lg:grid-cols-[1fr_19rem] lg:gap-12">
         <section aria-labelledby="bolumler" className="min-w-0">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 id="bolumler" className="fx-left text-2xl font-bold text-pirate-text sm:text-[2rem]">Bölümler</h2>
+            <h2 id="bolumler" className="fx-left title-section">Bölümler</h2>
             {watched > 0 && <p className="text-base tabular-nums text-pirate-muted">{watched}/{arc.episodeCount} izlendi</p>}
           </div>
           {watched > 0 && (
@@ -108,7 +109,7 @@ export default function ArcDetailClient({ arc }: { arc: Arc }) {
           )}
           {cast.length > 0 && (
             <section className="card card-pad">
-              <h2 className="text-lg font-bold text-pirate-text">Sahnede</h2>
+              <h2 className="title-card">Sahnede</h2>
               <ul className="fx-rise mt-3 grid grid-cols-2 gap-x-4 lg:grid-cols-1">
                 {cast.slice(0, 8).map((c) => (
                   <li key={c.slug}>
@@ -131,7 +132,7 @@ export default function ArcDetailClient({ arc }: { arc: Arc }) {
           </div>
           {arc.keyEvents.length > 0 && (
             <>
-              <h3 className="mt-12 text-lg font-bold text-pirate-text">Dönüm Noktaları</h3>
+              <h3 className="mt-12 title-card">Dönüm Noktaları</h3>
               <ol className="fx-sides mt-4 grid gap-3 md:grid-cols-2">
                 {arc.keyEvents.map((event) => <li key={event} className="card mark px-5 py-4 text-base">{event}</li>)}
               </ol>
@@ -145,13 +146,7 @@ export default function ArcDetailClient({ arc }: { arc: Arc }) {
           <ul className="grid gap-3 sm:grid-cols-2 sm:gap-5">
             {battles.map((b) => (
               <li key={b.slug}>
-                <Link href="/battles" className="card h-full">
-                  <Clash battle={b} sizes="(min-width: 640px) 360px, 60vw" />
-                  <span className="block p-5">
-                    <span className="block text-lg font-semibold">{b.name}</span>
-                    <span className="mt-1 line-clamp-2 text-base text-pirate-muted">{b.significance}</span>
-                  </span>
-                </Link>
+                <BattleCard battle={b} />
               </li>
             ))}
           </ul>

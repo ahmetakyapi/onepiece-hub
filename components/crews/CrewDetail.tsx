@@ -43,7 +43,7 @@ export default function CrewDetail({ crew }: { crew: Crew }) {
 
       <Section title="Kadro">
         {pictured.length > 0 && (
-          <div className="fx-flip fx-row mb-5 grid grid-cols-2 gap-3 last:mb-0 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+          <div className="fx-flip fx-row mb-5 grid grid-cols-2 gap-3 last:mb-0 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
             {pictured.map((m) => (
               <div key={m.name}><PortraitCard slug={m.slug} name={shortMember(m.name)} line={tidy(m.role)} sizes="(min-width: 1024px) 240px, (min-width: 640px) 33vw, 50vw" /></div>
             ))}
@@ -69,7 +69,7 @@ export default function CrewDetail({ crew }: { crew: Crew }) {
             {toParagraphs(crew.history, 2).map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-pirate-text">Yaptıkları</h3>
+            <h3 className="title-card">Yaptıkları</h3>
             <ul className="fx-right mt-4 space-y-2.5">
               {crew.achievements.map((text) => <li key={text} className="card mark px-5 py-4 text-base text-pirate-text">{tidy(text)}</li>)}
             </ul>

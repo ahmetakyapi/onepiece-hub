@@ -205,3 +205,6 @@ li:hover > span > kbd { translate: 0 -2px; }
 @keyframes eater-pass { 0%, 42% { clip-path: circle(0% at 50% 58%); } 54%, 72% { clip-path: circle(110% at 50% 58%); } 84%, 100% { clip-path: circle(0% at 50% 58%); } }
 
 @media (prefers-reduced-motion: reduce) { .hero-emblem { transform: none; } }
+
+/* Tarayıcının mavi temizleme işareti paletin dışında kalıyordu */
+input[type='search']::-webkit-search-cancel-button { filter: grayscale(1); cursor: pointer; }

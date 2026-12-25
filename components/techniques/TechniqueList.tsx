@@ -1,13 +1,13 @@
 'use client'
 
-import Image from 'next/image'
 import { memo, useDeferredValue, useMemo, useState } from 'react'
+import PersonChip from '@/components/related/PersonChip'
+import MoreButton from '@/components/related/MoreButton'
+import FilterBar from '@/components/related/FilterBar'
 import Sift from '@/components/motion/Sift'
 import { FilterSelect } from '@/components/related/FilterChip'
 import NoResults from '@/components/related/NoResults'
-import SearchField from '@/components/related/SearchField'
 import Link from '@/components/ui/Link'
-import { getCharacterThumb } from '@/lib/constants/images'
 import { matchesSearch } from '@/lib/utils'
 import type { Technique } from './technique-data'
 
@@ -19,17 +19,14 @@ const TechniqueCard = memo(function TechniqueCard({ technique }: { technique: Te
   return (
     <article className="card slash-card card-pad flex h-full flex-col">
       <p className="text-sm text-pirate-muted">{technique.category}</p>
-      <h2 className="mt-1 text-xl font-bold leading-snug text-pirate-text">{technique.name}</h2>
+      <h2 className="mt-1 title-card">{technique.name}</h2>
       <p className="mb-5 mt-2 text-base text-pirate-muted">{technique.description}</p>
       <div className="mt-auto flex flex-wrap gap-2">
         {technique.href ? (
           <Link href={technique.href} className={`${CHIP} !pl-3.5`}>{technique.users.length} karakter</Link>
         ) : (
           technique.users.map((u) => (
-            <Link key={u.slug} href={`/characters/${u.slug}`} className={CHIP}>
-              <Image src={getCharacterThumb(u.slug)} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover object-top" />
-              {u.name}
-            </Link>
+            <PersonChip key={u.slug} slug={u.slug} name={u.name} />
           ))
         )}
       </div>
@@ -59,25 +56,27 @@ export default function TechniqueList({ techniques }: { techniques: Technique[] 
   )
 
   const pick = (value: string) => { setCategory(value); setLimit(PAGE_SIZE) }
+  const reset = () => { pick(''); setQuery('') }
 
   return (
     <>
-      <div className="mb-10 flex flex-col gap-3 sm:mb-14 sm:flex-row">
-        <SearchField value={query} onChange={setQuery} label="Teknik ya da karakter ara" className="flex-none sm:flex-1" />
-        <FilterSelect label="Teknik türü" value={category} onChange={pick} options={options} />
-      </div>
-      <p role="status" className="sr-only">{list.length} teknik</p>
+      <FilterBar
+        search={{ value: query, onChange: setQuery, label: 'Teknik ya da karakter ara' }}
+        result={`${list.length} teknik`}
+        active={Boolean(category || query)}
+        onReset={reset}
+      >
+        <FilterSelect label="Teknik türü" value={category} onChange={pick} options={options} className="flex-1 sm:flex-none" />
+      </FilterBar>
 
       {list.length === 0 ? (
-        <NoResults title="Bu adla bir teknik yok" onReset={() => { pick(''); setQuery('') }} />
+        <NoResults title="Bu adla bir teknik yok" onReset={reset} />
       ) : (
         <Sift as="ul" sift={list.slice(0, limit).map((t) => t.id).join()} className="fx-sides grid gap-3 sm:gap-5 md:grid-cols-2">
           {list.slice(0, limit).map((t) => <li key={t.id}><TechniqueCard technique={t} /></li>)}
         </Sift>
       )}
-      {list.length > limit && (
-        <button type="button" onClick={() => setLimit((n) => n + PAGE_SIZE)} className="btn-ghost mx-auto mt-12 flex">Daha Fazla Göster</button>
-      )}
+      <MoreButton left={list.length - limit} onClick={() => setLimit((n) => n + PAGE_SIZE)} />
     </>
   )
 }

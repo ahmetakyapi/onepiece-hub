@@ -13,7 +13,7 @@ export default function NotFound() {
         </div>
         <div className="cascade">
           <Emblem name="compass" className="mb-6 h-24 w-24 text-pirate-text" />
-          <h1 className="text-[2.5rem] font-bold leading-[1.05] text-pirate-text sm:text-6xl"><Words text="Rotadan Çıktın" /></h1>
+          <h1 className="title-page"><Words text="Rotadan Çıktın" /></h1>
           <p className="mt-4 max-w-md text-lg leading-relaxed text-pirate-muted">
             Bu adreste bir ada yok. Zoro&apos;yu takip ettiysen normal, o da düz yolda kaybolur.
           </p>

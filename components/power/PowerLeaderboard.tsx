@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import Image from 'next/image'
+import GroupHead from '@/components/related/GroupHead'
 import Link from '@/components/ui/Link'
 import { FilterSelect } from '@/components/related/FilterChip'
 import { tidy } from '@/components/related/format'
@@ -52,7 +53,7 @@ export default function PowerLeaderboard() {
               </span>
               <span className="block p-3 sm:p-6">
                 <span className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-base font-bold sm:text-2xl">{shortName(character)}</span>
+                  <span className="text-sm font-bold leading-tight [overflow-wrap:anywhere] sm:truncate sm:text-2xl">{shortName(character)}</span>
                   <span className="hidden text-2xl font-bold tabular-nums text-gold sm:block">{statValue(power, sort)}</span>
                 </span>
                 <span className="mt-0.5 block text-sm text-pirate-muted sm:text-base">{i + 1}. sırada</span>
@@ -62,10 +63,10 @@ export default function PowerLeaderboard() {
         ))}
       </ol>
 
-      <div className="mt-12 space-y-14 sm:mt-16 sm:space-y-20">
+      <div className="mt-16 space-y-16 sm:mt-24 sm:space-y-24">
         {groups.map((group) => (
           <section key={group.label} aria-label={group.label} className="grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-12">
-            <h2 className="fx-left self-start text-2xl font-bold leading-tight text-pirate-text lg:sticky lg:top-24">{group.label}</h2>
+            <div className="self-start lg:sticky lg:top-24"><GroupHead title={group.label} note={`${group.rows.length} karakter`} /></div>
             <ol className="min-w-0 space-y-2.5">
               {group.rows.map(({ fighter, rank }) => {
                 const { character, power } = fighter

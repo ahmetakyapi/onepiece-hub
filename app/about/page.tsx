@@ -25,7 +25,7 @@ const FACTS = [
 export default function AboutPage() {
   return (
     <main className="page">
-      <PageHero emblem="book"
+      <PageHero emblem="bottle"
         title="Hakkında"
         description={`One Piece'i Türkçe, düzenli ve filler'sız takip etmek için: ${SITE_STATS.arcs} arc, ${SITE_STATS.episodes} bölüm, ${SITE_STATS.characters} karakter ve kaldığın yeri tutan bir defter.`}
       >
@@ -34,12 +34,12 @@ export default function AboutPage() {
       <dl className="fx-sides grid gap-3 sm:gap-5 md:grid-cols-2">
         {FACTS.map((f) => (
           <div key={f.title} className="card mark card-pad">
-            <dt className="text-xl font-semibold text-pirate-text">{f.title}</dt>
+            <dt className="title-card">{f.title}</dt>
             <dd className="mt-2 text-base text-pirate-muted">{f.text}</dd>
           </div>
         ))}
         <div className="card card-pad md:col-span-2">
-          <dt className="text-xl font-semibold text-pirate-text">Kim yapıyor?</dt>
+          <dt className="title-card">Kim yapıyor?</dt>
           <dd className="text-lg text-pirate-muted">
             <a href="https://github.com/ahmetakyapi" target="_blank" rel="noopener noreferrer" className="link-line is-set text-pirate-text">ahmetakyapi</a>
           </dd>

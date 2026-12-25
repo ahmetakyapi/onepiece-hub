@@ -123,7 +123,7 @@ export function FilterSelect({ label, value, onChange, options, className }: {
           aria-label={label}
           data-lenis-prevent
           onPointerDown={(e) => e.preventDefault()}
-          className={cn('unroll scrollbar-thin absolute top-full mt-2 max-h-80 w-max min-w-full max-w-[min(18rem,calc(100vw-2.5rem))] overflow-y-auto overscroll-contain rounded-3xl bg-ocean-surface p-2 shadow-float', right ? 'right-0' : 'left-0')}
+          className={cn('unroll scrollbar-thin absolute top-full mt-2 max-h-80 w-max min-w-full max-w-[min(18rem,calc(100vw-2.5rem))] overflow-y-auto overscroll-contain rounded-2xl bg-ocean-surface p-2 shadow-float', right ? 'right-0' : 'left-0')}
         >
           <Glide follow={false} className="cascade">
             {options.map((o, i) => (

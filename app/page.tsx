@@ -62,7 +62,7 @@ function Head({ title, text, href, cta }: { title: string; text?: string; href?:
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
       <div className="fx-left max-w-xl">
-        <h2 className="text-3xl font-bold text-pirate-text sm:text-[2.75rem] sm:leading-[1.1]">{title}</h2>
+        <h2 className="title-lead">{title}</h2>
         {text && <p className="mt-3 text-base text-pirate-muted sm:text-lg">{text}</p>}
       </div>
       {href && <Link href={href} className="more-link">{cta}<ArrowRight /></Link>}
@@ -79,7 +79,7 @@ export default function Home() {
 
       <div className="mx-auto max-w-7xl px-5 sm:px-6">
         <section className="max-w-4xl pb-28 pt-16 sm:pb-40 sm:pt-24">
-          <h2 className="reveal text-3xl font-bold text-pirate-text sm:text-[2.75rem] sm:leading-[1.1]">Aynı hikâye, yarı yolda bitiyor.</h2>
+          <h2 className="reveal title-lead">Aynı hikâye, yarı yolda bitiyor.</h2>
           <dl className="mt-10 space-y-7">
             {[['Anime', animeHours, 'bg-pirate-dim'], ["Filler'sız hali", SITE_STATS.runtimeHours, 'bg-sun']].map(([label, hours, fill]) => (
               <div key={label}>

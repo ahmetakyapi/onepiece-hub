@@ -58,7 +58,7 @@ export default function EpisodeRail({ arc, currentSlug, isWatched, watchedCount,
   return (
     <aside aria-label="Bölüm listesi" className="card p-3 pt-5">
       <div className="flex items-baseline justify-between gap-3 px-3">
-        <h2 className="text-lg font-bold text-pirate-text">Bölümler</h2>
+        <h2 className="title-card">Bölümler</h2>
         <p className="text-sm tabular-nums text-pirate-muted">{watchedCount}/{arc.episodeCount} izlendi</p>
       </div>
       <div aria-hidden className="mx-3 mt-3 h-1.5 overflow-clip rounded-full bg-ink/10">

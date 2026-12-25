@@ -60,13 +60,13 @@ export default function RandomTrio() {
   return (
     <section aria-labelledby="random-title">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="random-title" className="fx-left text-2xl font-bold text-pirate-text sm:text-[2rem]">Şansına Bırak</h2>
+        <h2 id="random-title" className="fx-left title-section">Şansına Bırak</h2>
         <button type="button" onClick={shuffle} className="btn-ghost">
           <Shuffle className="h-4 w-4" />
           Karıştır
         </button>
       </div>
-      <ul key={round} aria-live="polite" className="flip-in mt-6 grid grid-cols-3 gap-3 [perspective:70rem] sm:mt-8 sm:gap-6">
+      <ul key={round} aria-live="polite" className="flip-in mt-6 grid grid-cols-3 gap-3 [perspective:70rem] sm:mt-8 sm:gap-5">
         {picks.map((p, i) => (
           <li key={p.href} style={{ '--i': i } as React.CSSProperties}>
             <Link href={p.href} className="card tilt h-full">

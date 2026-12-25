@@ -25,7 +25,7 @@ export default function RelationshipExplorer() {
         {PEOPLE.map((c) => {
           const active = c.slug === selected
           return (
-            <button key={c.slug} type="button" aria-pressed={active} aria-label={c.name} onClick={() => setSelected(c.slug)} className="w-20 flex-shrink-0 rounded-lg pb-1 pt-1.5">
+            <button key={c.slug} type="button" aria-pressed={active} aria-label={c.name} onClick={() => setSelected(c.slug)} className="w-20 flex-shrink-0 rounded-xl pb-1 pt-1.5">
               <Image
                 src={getCharacterThumb(c.slug)}
                 alt=""
@@ -40,7 +40,7 @@ export default function RelationshipExplorer() {
       </div>
 
       <section aria-live="polite" className="mt-10">
-        <h2 className="mb-6 text-2xl font-bold text-pirate-text sm:text-[2rem] sm:leading-tight">{person?.name}</h2>
+        <h2 className="mb-6 title-section">{person?.name}</h2>
         <BondList key={selected} bonds={getBonds(selected)} />
       </section>
     </>

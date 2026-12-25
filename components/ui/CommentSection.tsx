@@ -113,7 +113,7 @@ export default function CommentSection({ targetType, targetSlug }: Props) {
 
   return (
     <section aria-labelledby="comments-title">
-      <h2 id="comments-title" className="fx-left mb-6 text-2xl font-bold text-pirate-text sm:text-[2rem]">
+      <h2 id="comments-title" className="fx-left mb-6 title-section">
         Yorumlar
         {comments.length > 0 && <span className="stat-number ml-2.5 text-pirate-muted">{comments.length}</span>}
       </h2>

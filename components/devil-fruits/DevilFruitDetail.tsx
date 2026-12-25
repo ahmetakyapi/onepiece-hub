@@ -62,7 +62,7 @@ export default function DevilFruitDetail({ fruit }: { fruit: DevilFruitEntry }) 
       </Section>
 
       <Section title="Diğer Meyveler">
-        <ul className="fx-grow fx-row grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+        <ul className="fx-grow fx-row grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6">
           {similarFruits(fruit).map((f) => <li key={f.slug}><FruitCard fruit={f} /></li>)}
         </ul>
       </Section>

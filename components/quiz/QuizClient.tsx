@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Check, Volume2, VolumeX, X } from 'lucide-react'
+import Crumb from '@/components/related/Crumb'
 import Link from '@/components/ui/Link'
 import PageHero from '@/components/wiki/PageHero'
 import Section from '@/components/related/Section'
@@ -185,10 +186,10 @@ export default function QuizClient({ arcSlug }: { arcSlug: string }) {
     return (
       <main className="page">
         <div className="mx-auto max-w-4xl">
-          <Link href={`/arcs/${arc.slug}`} className="crumb">{arc.name}</Link>
+          <Crumb href={`/arcs/${arc.slug}`}>{arc.name}</Crumb>
           <header className="card page-rise mt-4 grid p-6 sm:p-10 items-center gap-8 sm:grid-cols-[1fr_16rem] sm:gap-14">
             <div className="order-last sm:order-none">
-              <h1 ref={resultRef} tabIndex={-1} className="text-[2.5rem] font-bold leading-[1.05] tabular-nums text-pirate-text focus-visible:!outline-none sm:text-6xl">
+              <h1 ref={resultRef} tabIndex={-1} className="title-page tabular-nums focus-visible:!outline-none">
                 {questions.length} Soruda {score} Doğru
               </h1>
               <p className="mt-4 text-lg leading-relaxed text-pirate-muted sm:text-xl sm:leading-relaxed">Rütben {rank.label}. {rank.line}</p>
@@ -199,7 +200,7 @@ export default function QuizClient({ arcSlug }: { arcSlug: string }) {
               {saveState === 'guest' && (
                 <p className="mt-5 text-sm text-pirate-muted">
                   Skorun kaydedilmedi.{' '}
-                  <Link href={`/login?from=${encodeURIComponent(`/quiz/${arc.slug}`)}`} className="-my-3 inline-block py-3 font-semibold text-pirate-text underline underline-offset-4">Giriş yap</Link>
+                  <Link href={`/login?from=${encodeURIComponent(`/quiz/${arc.slug}`)}`} className="-my-3 inline-block py-3 font-semibold text-pirate-text"><span className="link-line is-set">Giriş yap</span></Link>
                 </p>
               )}
               {saveState === 'saved' && <p className="mt-5 text-sm text-pirate-muted">Skorun kaydedildi.</p>}
@@ -236,8 +237,8 @@ export default function QuizClient({ arcSlug }: { arcSlug: string }) {
     <main className="page">
       <div className="mx-auto max-w-2xl">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/quiz" className="crumb">Quizler</Link>
-          <button type="button" onClick={toggleSound} aria-pressed={soundOn} aria-label="Ses efektleri" className="-mr-3 flex h-11 w-11 items-center justify-center rounded-full text-pirate-muted transition-colors hover:text-pirate-text">
+          <Crumb href="/quiz">Quizler</Crumb>
+          <button type="button" onClick={toggleSound} aria-pressed={soundOn} aria-label="Ses efektleri" className="ico -mr-3 flex h-11 w-11 items-center justify-center rounded-full text-pirate-muted transition-colors hover:text-pirate-text">
             {soundOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
           </button>
         </div>
@@ -284,7 +285,7 @@ export default function QuizClient({ arcSlug }: { arcSlug: string }) {
                   <span aria-hidden className="flex w-5 flex-shrink-0 justify-center text-base text-pirate-muted">
                     {right ? <Check className="h-5 w-5 text-haki-deep" /> : wrong ? <X className="h-5 w-5 text-luffy" /> : LETTERS[i]}
                   </span>
-                  <span className="text-lg font-semibold leading-snug text-pirate-text">{option}</span>
+                  <span className="title-card">{option}</span>
                 </button>
               )
             })}

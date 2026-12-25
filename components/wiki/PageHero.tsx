@@ -20,7 +20,7 @@ type PageHeroProps = {
 export default function PageHero({ title, description, meta, emblem, image, transitionName, children }: PageHeroProps) {
   const text = (
     <div className={image ? '' : 'max-w-2xl'}>
-      <h1 className="text-[2.5rem] font-bold leading-[1.05] text-pirate-text sm:text-6xl"><Words text={title} /></h1>
+      <h1 className="title-page"><Words text={title} /></h1>
       <div className="after-title">
         {meta && <p className="mt-4 text-base tabular-nums text-pirate-muted">{meta}</p>}
         {description && <p className="mt-4 max-w-xl text-lg leading-relaxed text-pirate-muted sm:text-xl sm:leading-relaxed">{description}</p>}
@@ -31,9 +31,9 @@ export default function PageHero({ title, description, meta, emblem, image, tran
 
   if (!image) {
     return (
-      <header data-parallax className="flex items-center justify-between gap-6 pb-10 pt-6 sm:pb-14 sm:pt-8">
+      <header data-parallax className="flex items-start justify-between gap-6 pb-10 pt-6 sm:min-h-[17rem] sm:pb-14 sm:pt-12">
         {text}
-        {emblem && <Emblem name={emblem} className="hero-emblem h-20 w-20 flex-shrink-0 self-start sm:h-44 sm:w-44 lg:mr-10 lg:h-52 lg:w-52" />}
+        {emblem && <Emblem name={emblem} className="hero-emblem h-20 w-20 flex-shrink-0 sm:-mt-4 sm:h-44 sm:w-44 lg:mr-10" />}
       </header>
     )
   }

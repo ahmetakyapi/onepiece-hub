@@ -35,7 +35,7 @@ export default function BattleSheet({ battle, onClose }: { battle: Battle; onClo
     <Sheet label={title} onClose={onClose}>
       <Clash battle={battle} sizes="(min-width: 640px) 450px, 60vw" now />
       <div className="p-5 sm:p-10">
-        <h2 className="text-2xl font-bold leading-tight sm:text-[2rem]">{title}</h2>
+        <h2 className="title-section">{title}</h2>
         <p className="mt-2 text-base text-pirate-muted">
           {arcName(battle)}
           {battle.episodes && `, animede ${battle.episodes.toLocaleLowerCase('tr-TR')}`}. {winnerText(battle)}.

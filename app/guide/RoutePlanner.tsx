@@ -39,7 +39,7 @@ export default function RoutePlanner() {
               <input type="radio" name="route" value={c.id} checked={route === c.id} onChange={() => setRoute(c.id)} className="peer sr-only" />
               <span aria-hidden className="mt-1 h-5 w-5 flex-shrink-0 rounded-full border-2 border-pirate-dim transition-[border-width,border-color] duration-300 peer-checked:border-[6px] peer-checked:border-sun" />
               <span>
-                <span className="block text-lg font-semibold text-pirate-text">{c.title}</span>
+                <span className="block title-card">{c.title}</span>
                 <span className="mt-0.5 block text-base text-pirate-muted">{c.text}</span>
               </span>
             </label>
@@ -50,7 +50,7 @@ export default function RoutePlanner() {
       <section className="fx-line-scope mt-16 sm:mt-20" aria-labelledby="route-title">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
-            <h2 id="route-title" className="fx-left text-2xl font-bold text-pirate-text sm:text-[2rem]">Rotan</h2>
+            <h2 id="route-title" className="fx-left title-section">Rotan</h2>
             <p className="mt-2 text-base tabular-nums text-pirate-muted" aria-live="polite">
               {episodes} bölüm, yaklaşık {hours(seconds)}.
             </p>

@@ -268,7 +268,7 @@ export default function WantedPosterCreator() {
                     onClick={() => pickCharacter(c)}
                     aria-pressed={active}
                     aria-label={c.name}
-                    className={cn('rounded-[1.25rem]', active && 'ring-2 ring-pirate-text')}
+                    className={cn('rounded-2xl', active && 'ring-2 ring-pirate-text')}
                   >
                     <span className="still block aspect-square">
                       <Image src={getCharacterThumb(c.slug)} alt="" fill className="object-top" sizes="120px" />

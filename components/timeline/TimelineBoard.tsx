@@ -3,10 +3,11 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
+import GroupHead from '@/components/related/GroupHead'
+import FilterBar from '@/components/related/FilterBar'
 import Sift from '@/components/motion/Sift'
 import { FilterSelect } from '@/components/related/FilterChip'
 import NoResults from '@/components/related/NoResults'
-import SearchField from '@/components/related/SearchField'
 import Link from '@/components/ui/Link'
 import { getCharacterImage } from '@/lib/constants/images'
 import { matchesSearch } from '@/lib/utils'
@@ -20,7 +21,7 @@ function EventRow({ event }: { event: TimelineEvent }) {
       <span aria-hidden className="fx-dot absolute left-0 top-7 h-[1.125rem] w-[1.125rem] rounded-full border-4 border-ocean-deep bg-sun" />
       <div className="card mark card-pad">
         <p className="text-base font-semibold tabular-nums text-gold">{event.year}</p>
-        <h3 className="mt-1 text-lg font-semibold leading-snug text-pirate-text">
+        <h3 className="mt-1 title-card">
           {event.arc ? (
             <Link href={`/arcs/${event.arc.slug}`} className="row-link group -my-2 inline-flex items-center gap-2 py-2">
               {event.title}
@@ -42,8 +43,7 @@ function EraSection({ era, events }: { era: Era; events: TimelineEvent[] }) {
           <Image src={getCharacterImage(era.hero)} alt="" fill sizes="(min-width: 1024px) 240px, 80px" className="object-top" />
         </div>
         <div>
-          <h2 id={`era-${era.id}`} className="text-2xl font-bold leading-tight text-pirate-text">{era.name}</h2>
-          <p className="mt-1 text-base text-pirate-muted">{era.span}</p>
+          <GroupHead id={`era-${era.id}`} title={era.name} note={era.span} />
         </div>
       </header>
       <div className="relative">
@@ -66,19 +66,23 @@ export default function TimelineBoard() {
     () => TIMELINE.filter((e) => (!era || e.era === era) && matchesSearch(search, e.title, e.description, e.year, e.arc?.name)),
     [era, search],
   )
+  const reset = () => { setEra(''); setQuery('') }
 
   return (
     <>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <SearchField value={query} onChange={setQuery} label="Olay ya da karakter ara" className="flex-none sm:flex-1" />
-        <FilterSelect label="Dönem" value={era} onChange={setEra} options={ERA_OPTIONS} />
-      </div>
-      <p role="status" className="sr-only">{events.length} olay</p>
+      <FilterBar
+        search={{ value: query, onChange: setQuery, label: 'Olay ya da karakter ara' }}
+        result={`${events.length} olay`}
+        active={Boolean(era || query)}
+        onReset={reset}
+      >
+        <FilterSelect label="Dönem" value={era} onChange={setEra} options={ERA_OPTIONS} className="flex-1 sm:flex-none" />
+      </FilterBar>
 
       {events.length === 0 ? (
-        <NoResults title="Böyle bir olay yok" onReset={() => { setEra(''); setQuery('') }} />
+        <NoResults title="Böyle bir olay yok" onReset={reset} />
       ) : (
-        <div className="mt-14 space-y-16 sm:mt-20 sm:space-y-24">
+        <div className="space-y-16 sm:space-y-24">
           {ERAS.map((e) => {
             const own = events.filter((t) => t.era === e.id)
             return own.length > 0 && <EraSection key={e.id} era={e} events={own} />

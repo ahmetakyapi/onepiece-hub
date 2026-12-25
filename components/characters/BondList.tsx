@@ -6,7 +6,7 @@ import { getCharacterThumb } from '@/lib/constants/images'
 /** Bağ listesi: küçük portre, ad, bağın türü. */
 export default function BondList({ bonds }: { bonds: Bond[] }) {
   return (
-    <ul className="fx-grow flip-in grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+    <ul className="fx-grow flip-in grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
       {bonds.map((b) => (
         <li key={b.slug}>
           <Link href={`/characters/${b.slug}`} className="card flex h-full items-center gap-3 p-3 sm:gap-4 sm:p-4">

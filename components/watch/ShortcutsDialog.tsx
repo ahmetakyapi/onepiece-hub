@@ -36,10 +36,10 @@ export default function ShortcutsDialog({ onClose }: Props) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="shortcuts-title"
-          className="pointer-events-auto w-full max-w-md rounded-3xl bg-ocean-surface p-6 shadow-float"
+          className="pointer-events-auto w-full max-w-md rounded-2xl bg-ocean-surface p-6 shadow-float"
         >
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 id="shortcuts-title" className="text-xl font-bold text-pirate-text">Klavye Kısayolları</h2>
+            <h2 id="shortcuts-title" className="title-card">Klavye Kısayolları</h2>
             <button
               ref={closeRef}
               type="button"

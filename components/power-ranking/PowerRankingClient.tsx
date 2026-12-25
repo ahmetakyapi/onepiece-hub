@@ -26,7 +26,7 @@ export default function PowerRankingClient() {
           <Image src={getCharacterImage(slug)} alt="" fill priority sizes="(min-width: 768px) 500px, 100vw" className="object-cover object-top" />
         </div>
         <div className="card card-pad">
-          <h2 className="text-2xl font-bold text-pirate-text sm:text-[2rem]">
+          <h2 className="title-section">
             <Link href={`/characters/${slug}`} className="link-line">{name}</Link>
           </h2>
           <p role="status" className="mt-1 text-base tabular-nums text-pirate-muted">

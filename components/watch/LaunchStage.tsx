@@ -29,7 +29,7 @@ export default function LaunchStage({ cover, arcSlug, sourceUrl, available, laun
         <div aria-hidden className="absolute inset-0 bg-black/55" />
         <div className="absolute inset-0 flex items-center justify-center p-5">
           {!available ? (
-            <p className="max-w-sm text-center text-lg font-semibold text-pirate-text">
+            <p className="max-w-sm text-center title-card">
               Bu bölüm {PLAYER_SOURCE.name}&apos;de henüz yayında değil. Gelince buradan açılacak.
             </p>
           ) : launched && next ? (

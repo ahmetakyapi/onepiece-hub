@@ -53,7 +53,7 @@ const GROUPS = [
 export default function ExplorePage() {
   return (
     <main className="page">
-      <PageHero emblem="compass" title="Keşfet" description="Merak ettiğin şeyden başla." />
+      <PageHero emblem="spyglass" title="Keşfet" description="Merak ettiğin şeyden başla." />
       <RandomTrio />
       {GROUPS.map((g) => (
         <Section key={g.title} title={g.title}>

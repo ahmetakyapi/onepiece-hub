@@ -139,6 +139,35 @@ const ART = {
       <g className="e-swing"><path className="e-fill" d="M72 26V8l16 6-16 7" fill={RED} /></g>
     </>
   ),
+  scales: (
+    <>
+      <path className="e-line" pathLength={1} d="M48 14v70M32 84h32" />
+      <g className="e-swing">
+        <path className="e-line" pathLength={1} d="M16 26h64M20 26 8 54M20 26l12 28M76 26 64 54M76 26l12 28" />
+        <path className="e-fill" d="M6 54h28c-1 9-7 13-14 13S7 63 6 54Z" fill={SUN} />
+        <path className="e-fill" d="M62 54h28c-1 9-7 13-14 13s-13-4-14-13Z" fill={SUN} />
+      </g>
+      <circle cx="48" cy="14" r="5" fill={RED} />
+    </>
+  ),
+  spyglass: (
+    <g className="e-swing">
+      <path className="e-fill" d="M10 56 34 42l12 21-24 14Z" fill={SUN} stroke="none" />
+      <path className="e-line" pathLength={1} d="M10 56 34 42l12 21-24 14ZM37 45l22-13 9 16-22 13M62 35l17-10 6 11-17 10" />
+      <path className="e-line" pathLength={1} d="M50 60 38 88M52 59l14 29" />
+    </g>
+  ),
+  bottle: (
+    <>
+      <g className="e-bob">
+        <path className="e-fill" d="M40 36h20l4 26H36Z" fill={SUN} stroke="none" />
+        <path className="e-line" pathLength={1} d="M42 10h14v14c0 6 14 8 14 22v22c0 5-3 8-8 8H36c-5 0-8-3-8-8V46c0-14 14-16 14-22Z" />
+        <path className="e-line" pathLength={1} d="M42 46h15M41 54h16" />
+        <path className="e-fill" d="M43 5h12v8H43Z" fill={RED} />
+      </g>
+      <path className="e-line" pathLength={1} d="M6 87q10-6 21 0t21 0 21 0 21 0" />
+    </>
+  ),
   anchor: (
     <g className="e-swing">
       <circle className="e-fill" cx="48" cy="18" r="8" fill={SUN} />
@@ -152,9 +181,9 @@ export type EmblemName = keyof typeof ART
 /** Sayfa yolundan çizim: perde ve kartlar aynı eşlemeyi okur. */
 const BY_ROUTE: Record<string, EmblemName> = {
   arcs: 'ship', sagas: 'book', characters: 'hat', crews: 'flag', bounties: 'poster', power: 'bars',
-  'devil-fruits': 'fruit', haki: 'rings', techniques: 'slash', vs: 'swords', battles: 'swords', world: 'compass',
+  'devil-fruits': 'fruit', haki: 'rings', techniques: 'slash', vs: 'scales', battles: 'swords', world: 'compass',
   timeline: 'hourglass', quiz: 'question', achievements: 'medal', 'power-ranking': 'radar',
-  'wanted-poster': 'pen', guide: 'route', explore: 'compass', about: 'book', login: 'anchor', profile: 'anchor',
+  'wanted-poster': 'pen', guide: 'route', explore: 'spyglass', about: 'bottle', login: 'anchor', profile: 'anchor',
 }
 export const emblemFor = (path: string): EmblemName => BY_ROUTE[path.split('/')[1] ?? ''] ?? 'ship'
 

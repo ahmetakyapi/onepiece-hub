@@ -264,7 +264,7 @@ export default function CommandPalette() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-ocean-surface shadow-float pointer-events-auto flex max-h-[85vh] w-full flex-col overflow-hidden rounded-3xl sm:max-w-xl"
+            className="bg-ocean-surface shadow-float pointer-events-auto flex max-h-[85vh] w-full flex-col overflow-hidden rounded-2xl sm:max-w-xl"
           >
             <div className="field flex items-center gap-3 border-b border-ink/10 px-4 py-3.5 sm:px-5 sm:py-4">
               <Search className="h-4 w-4 flex-shrink-0 text-pirate-muted sm:h-5 sm:w-5" />

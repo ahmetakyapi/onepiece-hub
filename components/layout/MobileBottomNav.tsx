@@ -3,19 +3,22 @@
 import Link from '@/components/ui/Link'
 import Glide from '@/components/motion/Glide'
 import { usePathname } from 'next/navigation'
-import { Home, Compass, Users, Globe, User } from 'lucide-react'
+import { Compass, Home, Map, User, Users } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 
+/* Her sayfa bir sekmeye ait: sayfa hangisindeyse o sekme seçili kalır */
 const TABS = [
-  { href: '/', icon: Home, label: 'Ana Sayfa' },
-  { href: '/arcs', icon: Compass, label: "Arc'lar" },
-  { href: '/characters', icon: Users, label: 'Karakter' },
-  { href: '/world', icon: Globe, label: 'Dünya' },
+  { href: '/', icon: Home, label: 'Ana Sayfa', owns: [''] },
+  { href: '/arcs', icon: Map, label: "Arc'lar", owns: ['arcs', 'sagas', 'guide'] },
+  { href: '/characters', icon: Users, label: 'Karakter', owns: ['characters', 'crews'] },
+  { href: '/explore', icon: Compass, label: 'Keşfet', owns: null },
 ]
+const ACCOUNT = ['login', 'profile']
 
-function isActive(pathname: string, href: string) {
-  if (href === '/') return pathname === '/'
-  return pathname.startsWith(href)
+function ownerOf(pathname: string) {
+  const root = pathname.split('/')[1] ?? ''
+  if (ACCOUNT.includes(root)) return null
+  return (TABS.find((t) => t.owns?.includes(root)) ?? TABS[3]).href
 }
 
 export default function MobileBottomNav() {
@@ -24,6 +27,7 @@ export default function MobileBottomNav() {
 
   const profileHref = user ? '/profile' : '/login'
 
+  const owner = ownerOf(pathname)
   const tabs = [...TABS, { href: profileHref, icon: User, label: user ? 'Profil' : 'Giriş' }]
 
   return (
@@ -34,14 +38,14 @@ export default function MobileBottomNav() {
     >
       <Glide follow={false} className="dock flex items-center justify-around px-1 py-1">
         {tabs.map(({ href, icon: Icon, label }) => {
-          const active = isActive(pathname, href)
+          const active = href === (owner ?? profileHref)
           return (
             <Link
               key={href}
               href={href}
               data-g
               data-on={active}
-              aria-current={active ? 'page' : undefined}
+              aria-current={active ? (pathname === href ? 'page' : 'true') : undefined}
               className={`flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-1 text-xs transition-colors ${active ? 'font-semibold text-pirate-text' : 'font-medium text-pirate-muted'}`}
             >
               <Icon aria-hidden className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} />

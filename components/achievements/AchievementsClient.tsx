@@ -88,7 +88,7 @@ export default function AchievementsClient() {
 
   return (
     <main className="page">
-      <PageHero emblem="medal" title="Başarımlar" description={earned.length > 0 ? `${badges.length} rozetten ${earned.length} tanesi sende.` : `İzledikçe açılan ${badges.length} rozet.`}>
+      <PageHero emblem="medal" title="Başarımlar" meta={`${badges.length} rozet`} description={earned.length > 0 ? `${earned.length} tanesi sende.` : 'İzledikçe, quiz çözdükçe ve yorum yazdıkça açılırlar.'}>
         {!loading && !user && (
           <>
             <Link href="/login?from=/achievements" className="btn-gold">Giriş Yap</Link>

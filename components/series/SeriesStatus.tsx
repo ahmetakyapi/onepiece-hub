@@ -20,7 +20,7 @@ export default function SeriesStatus() {
   return (
     <section className="pb-28 pt-28 sm:pb-40 sm:pt-40">
       <div className="max-w-xl">
-        <h2 className="fx-left text-3xl font-bold text-pirate-text sm:text-[2.75rem] sm:leading-[1.1]">Seri Nerede?</h2>
+        <h2 className="fx-left title-lead">Seri Nerede?</h2>
         <p className="mt-3 text-base text-pirate-muted sm:text-lg">
           Hikâye {SERIES_STATUS.currentArcName} adasında sürüyor. Buradan{' '}
           <Link href={`/arcs/${WATCHABLE_THROUGH.arcSlug}`} className="font-semibold text-pirate-text underline decoration-ink/25 underline-offset-4 hover:decoration-current">

@@ -83,10 +83,19 @@ beyaz ya da krem zemin YOK.
 - Her sayfanın çizimi `brand/Emblem.tsx`te, rota eşlemesi `emblemFor()`:
   sayfa başı, rota perdesi ve `related/LinkCard` aynı çizimi kullanır. Yeni
   sayfada üçü birden buradan beslenir.
-- **Süzgeç** `related/SearchField` + `related/FilterChip` (`FilterSelect`);
-  yan yana çip dizisi yapma. Sonuç yoksa `related/NoResults`.
+- **Süzgeç satırı hep `related/FilterBar`**: arama, `FilterSelect`ler, kalan sonuç
+  sayısı ve Temizle. Yan yana çip dizisi yapma. Sonuç yoksa `related/NoResults`,
+  liste uzunsa `related/MoreButton`.
   `FilterSelect` kendi açılır listemiz (klavye, harfle atlama); yerel `<select>`
   canlandırılamadığı için kullanılmaz.
+- **Başlık basamakları** `globals.css`: `.title-page` (60px) > `.title-lead` (44) >
+  `.title-section` (32) > `.title-group` (24) > `.title-card` (18). Elle
+  `text-2xl font-bold` yazma. Liste içi grup başı `related/GroupHead`.
+- Liste sayfasının `PageHero` `meta`sı eleman sayısını yazar. Köşe iki boy:
+  kart ve pencere `rounded-2xl`, iç öğe `rounded-xl`. Kart ızgarası `gap-3 sm:gap-5`.
+- Geri dönüş `related/Crumb`, yüzlü karakter bağlantısı `related/PersonChip`,
+  savaş kartı `battles/BattleCard` (`/battles#slug` pencereyi açar).
+- Telefon alt çubuğunda her sayfa bir sekmeye aittir (`MobileBottomNav` → `owns`).
 - Sayfa kabı `.page`; başı `wiki/PageHero` (liste, `emblem`) ya da
   `related/DetailHero`; bölüm `related/Section`; önceki/sonraki
   `related/Neighbors`; portre kartı `related/PortraitCard`; iskelet `ui/Skeleton`.
@@ -110,8 +119,8 @@ Yeni parça aşağıdakilerden birini kullanır, yalnız renk değiştiren hover
 Ana sayfa kayan deniz, mürettebat yelpazesi ve değişen afiş (`BountyTheatre`) ·
 Sagalar üst üste binen kart (`.saga-stack`) · Karakterler dağıtılan kart
 (`.fx-deal`) · Mürettebat ve quiz dönen kart (`.fx-flip`) · Meyveler ısırılıp
-kullanıcısını gösterir (`.fruit`) · Savaşlar çarpışan iki taraf
-(`battles/Clash`) · Ödüller sallanan afiş (`.pinned`) · Harita yelken açan gemi ·
+kullanıcısını gösterir (`.fruit`) · Savaşlar yandan dalan rakip
+(`battles/Clash`; iki eğik kesik birden kaymaz, kare düşürür) · Ödüller sallanan afiş (`.pinned`) · Harita yelken açan gemi ·
 Zaman çizelgesi ve rehber dolan çizgi (`.fx-line`) · Haki kuvvet efekti
 (`HakiAura`) · Teknikler kılıç izi (`.slash-card`) · Güç podyum ve yer
 değiştiren satırlar · Başarımlar ışık geçişi (`.shine`).

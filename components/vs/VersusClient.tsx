@@ -117,8 +117,8 @@ export default function VersusClient() {
       >
         <Contender key={`l-${left.slug}`} character={left} side="left" leads={winner === 'left'} onChange={() => setPicking('left')} />
         <div className="order-last col-span-2 lg:order-none lg:col-span-1">
-          <Emblem key={`${left.slug}-${right.slug}`} name="swords" className="mx-auto mb-3 h-16 w-16" />
-          <p role="status" className="text-center text-2xl font-bold text-pirate-text sm:text-[2rem] sm:leading-tight">{verdict}</p>
+          <Emblem key={`${left.slug}-${right.slug}`} name="scales" className="mx-auto mb-3 h-16 w-16" />
+          <p role="status" className="text-center title-section">{verdict}</p>
           <ul className="mt-6 space-y-4 lg:mt-7">
             {rows.map((row) => {
               const lead = compare(row.left, row.right)
@@ -144,7 +144,7 @@ export default function VersusClient() {
 
       <section aria-labelledby="hazir" className="mt-20 sm:mt-28">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="hazir" className="fx-left text-2xl font-bold text-pirate-text sm:text-[2rem]">Merak Edilen Eşleşmeler</h2>
+          <h2 id="hazir" className="fx-left title-section">Merak Edilen Eşleşmeler</h2>
           <button type="button" onClick={shuffle} className="btn-ghost">Rastgele Eşleştir</button>
         </div>
         <ul className="fx-sides mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">

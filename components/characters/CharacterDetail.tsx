@@ -72,7 +72,7 @@ export default function CharacterDetail({ character }: { character: Character })
           </div>
           {power && (
             <aside className="card card-pad self-start">
-              <h3 className="mb-5 flex items-baseline justify-between text-lg font-semibold text-pirate-text">
+              <h3 className="mb-5 flex items-baseline justify-between title-card">
                 Genel Güç
                 <span className="tabular-nums">{power.overall}<span className="text-base font-normal text-pirate-muted"> / 100</span></span>
               </h3>
@@ -89,7 +89,7 @@ export default function CharacterDetail({ character }: { character: Character })
             <div className="card card-pad grid gap-3 lg:grid-cols-[13rem_1fr] lg:gap-10">
               <h3 className="text-base text-pirate-muted">{DEVIL_FRUIT_TYPE_INFO[devilFruit.type]?.label ?? devilFruit.type} meyvesi</h3>
               <div className="max-w-2xl">
-                <p className="text-lg font-semibold text-pirate-text">{devilFruit.name}</p>
+                <p className="title-card">{devilFruit.name}</p>
                 <p className="mt-1 text-base text-pirate-muted">{tidy(devilFruit.description)}</p>
                 {fruitPage && <Link href={`/devil-fruits/${fruitPage.slug}`} className="more-link mt-1">Meyveyi İncele <ArrowRight aria-hidden /></Link>}
               </div>
@@ -101,7 +101,7 @@ export default function CharacterDetail({ character }: { character: Character })
               <dl className="grid gap-x-12 gap-y-7 sm:grid-cols-2">
                 {abilities.map((ability) => (
                   <div key={ability.name} className="mark">
-                    <dt className="text-lg font-semibold text-pirate-text">{ability.name}</dt>
+                    <dt className="title-card">{ability.name}</dt>
                     <dd className="mt-1 text-base text-pirate-muted">{tidy(ability.description)}</dd>
                   </div>
                 ))}
