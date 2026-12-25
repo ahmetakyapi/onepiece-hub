@@ -47,13 +47,13 @@ export default function DevilFruitDetail({ fruit }: { fruit: DevilFruitEntry }) 
       <Section title="Neler Yapabilir?">
         <div className={user ? 'grid gap-8 lg:grid-cols-[1fr_16rem] lg:gap-10' : ''}>
           <ul className="fx-rise grid content-start gap-3">
-            {fruit.abilities.map((ability) => <li key={ability} className="card px-5 py-4 text-lg text-pirate-text">{tidy(ability)}</li>)}
+            {fruit.abilities.map((ability) => <li key={ability} className="card mark px-5 py-4 text-lg text-pirate-text">{tidy(ability)}</li>)}
           </ul>
           {user && <PortraitCard slug={user.slug} name={user.name} line="Kullanıcısı" sizes="256px" className="w-44 self-start lg:w-full" />}
         </div>
         <dl className="fx-sides mt-8 space-y-3">
           {notes.map((n) => (
-            <div key={n.title} className="card card-pad grid gap-2 lg:grid-cols-[13rem_1fr] lg:gap-10">
+            <div key={n.title} className="card mark card-pad grid gap-2 lg:grid-cols-[13rem_1fr] lg:gap-10">
               <dt className="text-base text-pirate-muted">{n.title}</dt>
               <dd className="max-w-2xl text-base text-pirate-text">{tidy(n.text ?? '')}</dd>
             </div>

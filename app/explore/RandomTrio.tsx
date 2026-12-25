@@ -60,7 +60,7 @@ export default function RandomTrio() {
   return (
     <section aria-labelledby="random-title">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="random-title" className="text-2xl font-bold text-pirate-text sm:text-[2rem]">Şansına Bırak</h2>
+        <h2 id="random-title" className="fx-left text-2xl font-bold text-pirate-text sm:text-[2rem]">Şansına Bırak</h2>
         <button type="button" onClick={shuffle} className="btn-ghost">
           <Shuffle className="h-4 w-4" />
           Karıştır

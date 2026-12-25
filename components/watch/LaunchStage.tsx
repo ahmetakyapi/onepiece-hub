@@ -50,7 +50,7 @@ export default function LaunchStage({ cover, arcSlug, sourceUrl, available, laun
       </div>
       <p aria-live="polite" className="mt-3 text-sm text-pirate-muted">
         {!available ? (
-          <Link href={`/arcs/${arcSlug}`} className="underline decoration-ink/25 underline-offset-4 hover:text-pirate-text">Beklerken arc&apos;ın hikâyesini oku</Link>
+          <Link href={`/arcs/${arcSlug}`} className="link-line is-set hover:text-pirate-text">Beklerken arc&apos;ın hikâyesini oku</Link>
         ) : launched ? (
           'Bölüm yan sekmede açıldı ve izlendi olarak işaretlendi.'
         ) : (

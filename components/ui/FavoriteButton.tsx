@@ -15,6 +15,7 @@ export default function FavoriteButton({ targetType, targetSlug, className = '' 
   const { user } = useAuth()
   const [favorited, setFavorited] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [burst, setBurst] = useState(false)
 
   useEffect(() => {
     if (!user) return
@@ -36,7 +37,7 @@ export default function FavoriteButton({ targetType, targetSlug, className = '' 
   const toggle = async () => {
     if (loading) return
     setLoading(true)
-
+    setBurst(!favorited)
     setFavorited((prev) => !prev)
 
     try {
@@ -69,13 +70,14 @@ export default function FavoriteButton({ targetType, targetSlug, className = '' 
     <button
       type="button"
       onClick={toggle}
-      className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-ink/[0.08] transition-colors duration-150 hover:bg-ink/[0.14] ${favorited ? 'text-luffy' : 'text-pirate-text'} ${className}`}
+      data-burst={burst}
+      className={`ico heart flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-ink/[0.08] transition-colors duration-150 hover:bg-ink/[0.14] ${favorited ? 'text-luffy' : 'text-pirate-text'} ${className}`}
       aria-pressed={favorited}
       aria-label={favorited ? 'Favorilerden kaldır' : 'Favorilere ekle'}
     >
       <Heart
         className={`h-5 w-5 ${favorited ? 'fill-luffy' : ''}`}
-        style={favorited ? { animation: 'heart-burst 0.5s ease-out' } : undefined}
+        style={burst ? { animation: 'heart-burst 0.5s ease-out' } : undefined}
       />
     </button>
   )

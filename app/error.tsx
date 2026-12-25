@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect } from 'react'
+import Emblem from '@/components/brand/Emblem'
+import Words from '@/components/motion/Words'
 import Link from '@/components/ui/Link'
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -9,8 +11,9 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   }, [error])
 
   return (
-    <main className="page flex flex-col justify-center">
-      <h1 className="text-[2.5rem] font-bold leading-[1.05] text-pirate-text sm:text-6xl">Fırtınaya Yakalandık</h1>
+    <main className="page cascade flex flex-col justify-center">
+      <Emblem name="ship" className="mb-6 h-32 w-32 text-pirate-text" />
+      <h1 className="text-[2.5rem] font-bold leading-[1.05] text-pirate-text sm:text-6xl"><Words text="Fırtınaya Yakalandık" /></h1>
       <p className="mt-4 max-w-md text-lg leading-relaxed text-pirate-muted">
         Sayfa açılırken bir hata oluştu. Tekrar dene, olmazsa ana sayfadan devam et.
       </p>

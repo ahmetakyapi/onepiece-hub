@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import Words from '@/components/motion/Words'
 import Link from '@/components/ui/Link'
 import { useRouter } from '@/hooks/useRouter'
 import { getGlobalEpisodeNumber } from '@/lib/constants/arcs'
@@ -133,18 +134,18 @@ export default function WatchPageClient({ arc, episode, prevEpisode, nextEpisode
             next={next}
           />
 
-          <h1 className="mt-8 text-3xl font-bold leading-tight text-pirate-text sm:text-[2.75rem] sm:leading-[1.1]">{episode.title}</h1>
+          <h1 className="mt-8 text-3xl font-bold leading-tight text-pirate-text sm:text-[2.75rem] sm:leading-[1.1]"><Words text={episode.title} /></h1>
           <p className="mt-3 text-base tabular-nums text-pirate-muted">Bölüm {episode.number}, {episode.duration}</p>
           {episode.summary && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-pirate-text/90">{episode.summary}</p>}
 
           <div className="mt-8 flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => toggle(episode.slug, arc.slug)} aria-pressed={currentIsWatched} className="btn-ghost">
-              <Check className={`h-4 w-4 ${currentIsWatched ? 'text-gold' : 'text-pirate-muted'}`} />
+              <Check key={String(currentIsWatched)} className={`pop h-4 w-4 ${currentIsWatched ? 'text-gold' : 'text-pirate-muted'}`} />
               {currentIsWatched ? 'İzlendi' : 'İzledim'}
             </button>
             <div className="ml-auto flex items-center">
               {prevEpisode && (
-                <Link href={`/arcs/${arc.slug}/${prevEpisode.slug}`} className="more-link px-3">Önceki</Link>
+                <Link href={`/arcs/${arc.slug}/${prevEpisode.slug}`} className="more-link px-3"><ArrowLeft aria-hidden />Önceki</Link>
               )}
               {next && (
                 <Link href={next.href} className="more-link pl-3">
@@ -159,7 +160,7 @@ export default function WatchPageClient({ arc, episode, prevEpisode, nextEpisode
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <EpisodeRail arc={arc} currentSlug={episode.slug} isWatched={isWatched} watchedCount={watched} globalNumberOf={globalNumberOf} />
           <button type="button" onClick={() => setShortcutsOpen(true)} className="mt-4 hidden min-h-11 text-sm text-pirate-muted transition-colors hover:text-pirate-text lg:block">
-            Klavye kısayolları
+            <span className="link-line">Klavye kısayolları</span>
           </button>
         </div>
       </div>

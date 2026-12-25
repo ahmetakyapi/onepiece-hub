@@ -3,8 +3,12 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import Image from 'next/image'
 import { AnimatePresence, motion } from 'framer-motion'
+import Emblem from '@/components/brand/Emblem'
+import Glide from '@/components/motion/Glide'
 import { useRouter } from '@/hooks/useRouter'
 import {
+  ArrowRight,
+  X,
   Search,
   Users,
   Compass,
@@ -262,7 +266,7 @@ export default function CommandPalette() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="bg-ocean-surface shadow-float pointer-events-auto flex max-h-[85vh] w-full flex-col overflow-hidden rounded-3xl sm:max-w-xl"
           >
-            <div className="flex items-center gap-3 border-b border-ink/10 px-4 py-3.5 sm:px-5 sm:py-4">
+            <div className="field flex items-center gap-3 border-b border-ink/10 px-4 py-3.5 sm:px-5 sm:py-4">
               <Search className="h-4 w-4 flex-shrink-0 text-pirate-muted sm:h-5 sm:w-5" />
               <input
                 ref={inputRef}
@@ -278,11 +282,9 @@ export default function CommandPalette() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Kapat"
-                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-pirate-border/40 bg-ocean-surface/60 text-pirate-muted transition-colors hover:text-pirate-text sm:hidden"
+                className="ico flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-pirate-muted sm:hidden"
               >
-                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                  <path d="M18 6L6 18M6 6l12 12" />
-                </svg>
+                <X className="h-5 w-5" />
               </button>
               <kbd className="hidden rounded-md bg-ink/10 px-2 py-0.5 text-xs font-medium text-pirate-muted sm:block">
                 Esc
@@ -292,6 +294,7 @@ export default function CommandPalette() {
             <div ref={listRef} className="flex-1 overflow-y-auto scrollbar-thin">
               {results.length === 0 ? (
                 <div className="px-5 py-10 text-center">
+                  <Emblem name="compass" className="mx-auto mb-4 h-20 w-20 text-pirate-text" />
                   <p className="text-sm text-pirate-muted">
                     &ldquo;{query}&rdquo; için sonuç yok
                   </p>
@@ -300,9 +303,9 @@ export default function CommandPalette() {
                   </p>
                 </div>
               ) : (
-                <div className="p-2">
+                <Glide follow={false} className="p-2">
                   {groups.map((group) => (
-                    <div key={group.kind} className="mb-1 last:mb-0">
+                    <div key={group.kind} className="cascade mb-1 last:mb-0">
                       <p className="px-3 pb-1 pt-3 text-sm text-pirate-muted">{KIND_LABELS[group.kind]}</p>
                       {group.items.map(({ result: r, index: i }) => {
                         const Icon = r.icon
@@ -311,11 +314,11 @@ export default function CommandPalette() {
                           <button
                             key={`${r.kind}-${r.href}`}
                             data-idx={i}
-                            onMouseEnter={() => setActive(i)}
+                            data-g
+                            data-on={isActive}
+                            onMouseMove={() => { if (!isActive) setActive(i) }}
                             onClick={() => go(r.href)}
-                            className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
-                              isActive ? 'bg-ink/[0.08]' : ''
-                            }`}
+                            className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left"
                           >
                             <div
                               className={`relative flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl ${
@@ -324,13 +327,11 @@ export default function CommandPalette() {
                             >
                               {r.image
                                 ? <Image src={r.image} alt="" fill sizes="44px" className="object-cover object-top" />
-                                : <Icon className={`h-5 w-5 text-pirate-muted`} />}
+                                : <Icon className="h-5 w-5 text-pirate-muted" />}
                             </div>
                             <div className="min-w-0 flex-1">
                               <p
-                                className={`truncate text-base font-semibold ${
-                                  'text-pirate-text'
-                                }`}
+                                className="truncate text-base font-semibold text-pirate-text"
                               >
                                 {r.label}
                               </p>
@@ -340,12 +341,13 @@ export default function CommandPalette() {
                                 </p>
                               )}
                             </div>
+                            <ArrowRight aria-hidden className={`h-5 w-5 flex-shrink-0 text-gold transition-[translate,opacity] duration-300 ${isActive ? '' : '-translate-x-3 opacity-0'}`} />
                           </button>
                         )
                       })}
                     </div>
                   ))}
-                </div>
+                </Glide>
               )}
             </div>
 

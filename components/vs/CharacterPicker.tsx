@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { X } from 'lucide-react'
+import Sift from '@/components/motion/Sift'
 import SearchField from '@/components/related/SearchField'
 import { ROSTER, getFighter, shortName } from '@/components/power/roster'
 import { CHARACTERS } from '@/lib/constants/characters'
@@ -45,13 +46,13 @@ export default function CharacterPicker({ title, disabledSlug, onSelect, onClose
       onClose={onClose}
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
       data-lenis-prevent
-      className="m-auto h-[min(42rem,88dvh)] w-[min(44rem,calc(100vw-1.5rem))] max-w-none overflow-hidden rounded-[1.25rem] bg-ocean-deep p-0 text-pirate-text backdrop:bg-black/70"
+      className="sheet m-auto h-[min(42rem,88dvh)] w-[min(44rem,calc(100vw-1.5rem))] max-w-none overflow-hidden rounded-[1.25rem] bg-ocean-deep p-0 text-pirate-text backdrop:bg-black/70"
     >
       <div className="flex h-full flex-col">
         <div className="p-4 sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-4">
             <h2 className="text-xl font-bold">{title}</h2>
-            <button type="button" onClick={onClose} aria-label="Kapat" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-pirate-muted transition-colors hover:text-pirate-text">
+            <button type="button" onClick={onClose} aria-label="Kapat" className="ico -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-pirate-muted transition-colors hover:text-pirate-text">
               <X aria-hidden className="h-5 w-5" />
             </button>
           </div>
@@ -61,10 +62,10 @@ export default function CharacterPicker({ title, disabledSlug, onSelect, onClose
           {results.length === 0 ? (
             <p className="py-10 text-base text-pirate-muted">Bu ada uyan karakter yok.</p>
           ) : (
-            <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5">
+            <Sift as="ul" sift={results.map((c) => c.slug).join()} className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5">
               {results.map((c) => (
                 <li key={c.slug}>
-                  <button type="button" disabled={c.slug === disabledSlug} onClick={() => onSelect(c)} className="w-full text-left disabled:cursor-default disabled:opacity-40">
+                  <button type="button" disabled={c.slug === disabledSlug} onClick={() => onSelect(c)} className="press w-full text-left disabled:cursor-default disabled:opacity-40">
                     <span className="still block aspect-[4/5] !rounded-xl">
                       <Image src={getCharacterThumb(c.slug)} alt="" fill sizes="130px" className="object-top" />
                     </span>
@@ -72,7 +73,7 @@ export default function CharacterPicker({ title, disabledSlug, onSelect, onClose
                   </button>
                 </li>
               ))}
-            </ul>
+            </Sift>
           )}
         </div>
       </div>

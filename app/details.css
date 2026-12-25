@@ -1,0 +1,207 @@
+/* ═══ Menüler ve küçük parçalar ════════════════════════════════════════════
+   `cards.css` sayfayı, burası parmağın değdiği her şeyi canlandırır: menü,
+   liste, pencere, düğme, bağlantı, form. Menülerin ortak dili kayan zemindir
+   (`components/motion/Glide.tsx`). Yalnız transform, opaklık ve kırpma. */
+
+/* ── Kayan zemin ───────────────────────────────────────────────────────── */
+.glide { position: relative; }
+.glide-pill {
+  position: absolute !important; left: 0; top: 0; z-index: 0; border-radius: 1rem; opacity: 0; pointer-events: none;
+  background: rgb(var(--ink) / 0.09);
+  transition: translate 0.42s var(--ease-out-expo), width 0.42s var(--ease-out-expo), height 0.42s var(--ease-out-expo), opacity 0.2s ease;
+}
+.glide-round > .glide-pill { border-radius: 999px; }
+.glide [data-g] { position: relative; z-index: 1; }
+
+/* Açılan listede satırlar art arda gelir */
+.cascade > :not(.glide-pill) { animation: cascade 0.5s var(--ease-out-expo) backwards; }
+@keyframes cascade { from { opacity: 0; translate: 0 18px; } }
+.cascade > :nth-child(2) { animation-delay: 25ms; }
+.cascade > :nth-child(3) { animation-delay: 50ms; }
+.cascade > :nth-child(4) { animation-delay: 75ms; }
+.cascade > :nth-child(5) { animation-delay: 100ms; }
+.cascade > :nth-child(6) { animation-delay: 125ms; }
+.cascade > :nth-child(7) { animation-delay: 150ms; }
+.cascade > :nth-child(8) { animation-delay: 175ms; }
+.cascade > :nth-child(9) { animation-delay: 200ms; }
+.cascade > :nth-child(n + 10) { animation-delay: 225ms; }
+
+/* Yelken gibi yukarıdan açılan yüzey */
+.unroll { animation: unroll 0.45s var(--ease-out-expo) backwards; transform-origin: 50% 0; }
+@keyframes unroll { from { opacity: 0; clip-path: inset(0 0 100% 0 round 1.5rem); translate: 0 -10px; } to { clip-path: inset(-4rem -4rem -5rem -4rem round 1.5rem); } }
+.roll-in { animation: roll-in 0.4s var(--ease-out-expo); }
+@keyframes roll-in { from { translate: 0 110%; } }
+
+/* ── Üst menü ──────────────────────────────────────────────────────────── */
+.voyage { position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: rgb(var(--sun)); transform-origin: 0 50%; scale: 0 1; }
+@supports (animation-timeline: scroll()) {
+  .voyage { animation: voyage linear both; animation-timeline: scroll(root); }
+}
+@keyframes voyage { from { scale: 0 1; } to { scale: 1 1; } }
+.brand svg { transition: rotate 0.9s var(--ease-out-expo); }
+.brand:is(:hover, :focus-visible) svg { rotate: 180deg; }
+
+.burger { position: relative; display: block; width: 1.375rem; height: 0.75rem; }
+.burger i { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: translate 0.35s var(--ease-out-expo), rotate 0.35s var(--ease-out-expo), width 0.35s var(--ease-out-expo); }
+.burger i:first-child { top: 0; }
+.burger i:last-child { bottom: 0; width: 65%; }
+[aria-expanded='true'] > .burger i { width: 100%; }
+[aria-expanded='true'] > .burger i:first-child { translate: 0 5px; rotate: 45deg; }
+[aria-expanded='true'] > .burger i:last-child { translate: 0 -5px; rotate: -45deg; }
+
+.menu-open { animation: menu-open 0.65s var(--ease-smooth); }
+@keyframes menu-open { from { clip-path: circle(0% at calc(100% - 2.5rem) 2rem); } to { clip-path: circle(150% at calc(100% - 2.5rem) 2rem); } }
+.menu-link { transition: translate 0.35s var(--ease-out-expo), color 0.2s ease; }
+.menu-link:is(:hover, :active, [aria-current]) { translate: 0.5rem 0; }
+
+/* Güneş batar, ay doğar */
+.sky { position: relative; display: block; width: 1.25rem; height: 1.25rem; overflow: clip; border-radius: 50%; }
+.sky > svg { position: absolute; inset: 0; transition: translate 0.55s var(--ease-out-expo), rotate 0.55s var(--ease-out-expo); }
+.sky > svg[data-away='true'] { translate: 0 130%; rotate: -90deg; }
+
+/* Tema, düğmeden yayılan daireyle değişir */
+html[data-theme-wipe]::view-transition-old(root) { animation: none; }
+html[data-theme-wipe]::view-transition-new(root) { animation: theme-wipe 0.75s var(--ease-smooth) both; }
+html[data-theme-wipe] * { view-transition-name: none !important; }
+html[data-theme-wipe] { view-transition-name: root; }
+@keyframes theme-wipe { from { clip-path: circle(0% at var(--tx) var(--ty)); } to { clip-path: circle(150% at var(--tx) var(--ty)); } }
+
+/* ── Alt çubuk ─────────────────────────────────────────────────────────── */
+.dock .glide-pill { border-radius: 1.125rem; background: rgb(var(--sun) / 0.2); }
+.dock a svg { transition: translate 0.4s var(--ease-out-expo), scale 0.4s var(--ease-out-expo); }
+.dock a:active svg { scale: 0.8; }
+.dock a[aria-current] svg { animation: hop 0.55s var(--ease-out-expo); }
+@keyframes hop { 35% { translate: 0 -7px; scale: 1.18; } }
+
+/* ── Düğme ve bağlantı ─────────────────────────────────────────────────── */
+.press { transition-property: color, background-color, scale; }
+.press:active { scale: 0.94; }
+:where(.btn-gold, .btn-ghost) { position: relative; }
+.btn-gold:not(.launch), .btn-ghost { overflow: clip; }
+.btn-gold:not(.launch)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%); transform: translateX(-110%); pointer-events: none; }
+.btn-ghost { isolation: isolate; }
+.btn-ghost::before { content: ''; position: absolute; z-index: -1; inset: 0; background: rgb(var(--ink) / 0.1); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.45s var(--ease-out-expo); }
+.btn-gold > svg, .btn-ghost > svg { transition: translate 0.35s var(--ease-out-expo), scale 0.35s var(--ease-out-expo); }
+@media (hover: hover) {
+  .btn-gold:not(.launch):hover::after { transform: translateX(110%); transition: transform 0.7s var(--ease-out-expo); }
+  .btn-ghost:hover::before { transform: scaleX(1); transform-origin: 0 50%; }
+  :is(.btn-gold, .btn-ghost):hover > .lucide-arrow-right { translate: 4px 0; }
+  :is(.btn-gold, .btn-ghost):hover > .lucide-play { scale: 1.25; }
+}
+
+/* Simge düğmeleri kendi işini anlatır */
+.ico svg { transition: rotate 0.45s var(--ease-out-expo), scale 0.45s var(--ease-out-expo), translate 0.3s var(--ease-out-expo); }
+.ico:active { scale: 0.88; }
+.ico:is(:hover, :focus-visible) svg { scale: 1.14; }
+.ico:is(:hover, :focus-visible) .lucide-x { rotate: 90deg; }
+.ico:is(:hover, :focus-visible) .lucide-search { rotate: -14deg; }
+.ico:is(:hover, :focus-visible) .lucide-arrow-left { translate: -3px 0; scale: 1; }
+.ico:is(:hover, :focus-visible) .lucide-arrow-right { translate: 3px 0; scale: 1; }
+.ico:is(:hover, :focus-visible) .lucide-trash-2 { animation: wrong-shake 0.4s ease; }
+
+/* Metin bağlantısı: çizgi soldan çekilir */
+.link-line { background: linear-gradient(rgb(var(--sun)), rgb(var(--sun))) 0 100% / 0 2px no-repeat; transition: background-size 0.45s var(--ease-out-expo), color 0.2s ease; padding-bottom: 2px; }
+.link-line.is-set { background-image: linear-gradient(rgb(var(--sun)), rgb(var(--sun))), linear-gradient(rgb(var(--ink) / 0.25), rgb(var(--ink) / 0.25)); background-size: 0 2px, 100% 1px; background-position: 0 100%, 0 100%; }
+.link-line:is(:hover, :focus-visible), a:hover > .link-line { background-size: 100% 2px; }
+.link-line.is-set:is(:hover, :focus-visible) { background-size: 100% 2px, 100% 1px; }
+.more-link:active { scale: 0.96; }
+.more-link .lucide-arrow-left, .crumb svg { transition: translate 0.35s var(--ease-out-expo); }
+.crumb:is(:hover, :focus-visible) svg { translate: -5px 0; }
+
+/* Liste bağlantısı: önüne altın çizgi gelir, yazı yana kayar */
+.slide { position: relative; }
+.slide::before { content: ''; position: absolute; left: 0; top: 50%; width: 0.75rem; height: 2px; margin-top: -1px; border-radius: 2px; background: rgb(var(--sun)); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.35s var(--ease-out-expo); }
+.slide > span { display: inline-block; transition: transform 0.35s var(--ease-out-expo); }
+.slide:is(:hover, :focus-visible)::before { transform: none; }
+.slide:is(:hover, :focus-visible) > span { transform: translateX(1.25rem); }
+
+.row-link { transition: translate 0.35s var(--ease-out-expo); }
+.row-link:is(:hover, :focus-visible) { translate: 6px 0; }
+.row-link img, .chip img, .card img.rounded-full { transition: scale 0.4s var(--ease-out-expo), rotate 0.4s var(--ease-out-expo); }
+:is(.row-link, .chip, a.card):is(:hover, :focus-visible) img.rounded-full { scale: 1.12; rotate: -6deg; }
+.chip { background: rgb(var(--ink) / 0.06); transition: translate 0.35s var(--ease-out-expo), background-color 0.2s ease, box-shadow 0.2s ease; }
+.chip:is(:hover, :focus-visible) { translate: 0 -3px; background: rgb(var(--ink) / 0.12); box-shadow: inset 0 0 0 1.5px rgb(var(--sun)); }
+.chip:active { scale: 0.95; }
+
+/* Okunan bilgi: üzerine gelince yanında altın kenar uzar */
+.mark { position: relative; }
+.mark::before { content: ''; position: absolute; left: -0.875rem; top: 0.375rem; bottom: 0.375rem; width: 3px; border-radius: 3px; background: rgb(var(--sun)); transform: scaleY(0); transform-origin: 50% 0; transition: transform 0.45s var(--ease-out-expo); }
+.card.mark::before { left: 0; top: 0; bottom: 0; border-radius: 0; }
+.mark:hover::before { transform: none; }
+
+/* ── Form ──────────────────────────────────────────────────────────────── */
+.field svg { transition: scale 0.4s var(--ease-out-expo), rotate 0.4s var(--ease-out-expo), color 0.2s ease; }
+.field:focus-within svg { scale: 1.18; rotate: -14deg; color: rgb(var(--gold)); }
+.select-btn > svg { translate: 0 -50%; transition: rotate 0.4s var(--ease-out-expo); }
+.select-btn[aria-expanded='true'] > svg { rotate: 180deg; }
+.pick { transition: translate 0.4s var(--ease-out-expo), box-shadow 0.25s ease; }
+.pick:hover { translate: 0 -4px; }
+.pick:has(:checked) img { animation: right-pop 0.5s var(--ease-out-expo); }
+.pick img { transition: scale 0.6s var(--ease-out-expo); }
+.pick:hover img { scale: 1.1; }
+.pop { animation: pop 0.45s var(--ease-out-expo); }
+@keyframes pop { from { scale: 0.4; opacity: 0; } 55% { scale: 1.2; opacity: 1; } }
+.meter { transform-origin: 0 50%; transition: transform 0.45s var(--ease-out-expo), background-color 0.3s ease; }
+
+/* ── Pencere ───────────────────────────────────────────────────────────── */
+.sheet[open] { animation: sheet-in 0.5s var(--ease-out-expo); }
+.sheet[open]::backdrop { animation: fade-in 0.3s ease; }
+.sheet[data-closing] { animation: sheet-out 0.2s ease-in forwards; }
+.sheet[data-closing]::backdrop { opacity: 0; transition: opacity 0.2s ease; }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(3.5rem) scale(0.95); } }
+@keyframes sheet-out { to { opacity: 0; transform: translateY(1.5rem) scale(0.97); } }
+@keyframes fade-in { from { opacity: 0; } }
+kbd { transition: translate 0.15s ease; }
+li:hover > span > kbd { translate: 0 -2px; }
+
+/* Bildirimin süresi alttaki çizgide akar */
+.toast-item { position: relative; overflow: clip; }
+.toast-item::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 3px; background: rgb(var(--sun)); transform-origin: 0 50%; animation: toast-time var(--life, 4.2s) linear forwards; }
+.toast-error::after { background: rgb(var(--luffy)); }
+@keyframes toast-time { to { transform: scaleX(0); } }
+
+/* Favori: kalpten halka çıkar */
+.heart { position: relative; }
+.heart[data-burst='true']::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgb(var(--luffy)); animation: heart-ring 0.6s var(--ease-out-expo) forwards; }
+@keyframes heart-ring { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+
+/* Açılır soru: yükseklik de canlanır */
+.fold { interpolate-size: allow-keywords; }
+.fold::details-content { block-size: 0; overflow: clip; transition: block-size 0.45s var(--ease-out-expo), content-visibility 0.45s allow-discrete; }
+.fold[open]::details-content { block-size: auto; }
+
+/* Açık bölüm: oynuyor işareti */
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 0.875rem; }
+.eq i { width: 3px; height: 100%; border-radius: 1px; background: rgb(var(--sun)); transform-origin: 50% 100%; animation: eq 0.9s ease-in-out infinite alternate; }
+.eq i:nth-child(2) { animation-delay: -0.5s; }
+.eq i:nth-child(3) { animation-delay: -0.25s; }
+@keyframes eq { from { transform: scaleY(0.25); } }
+
+/* ── Sayfa başı çizimi imlece doğru yatar ──────────────────────────────── */
+.hero-emblem { transform: translate(calc(var(--px, 0) * 30px), calc(var(--py, 0) * 30px)) rotate(calc(var(--px, 0) * 14deg)); transition: transform 0.7s var(--ease-out-expo); }
+
+/* Harita durağı */
+.port > span:first-child > span { transition: scale 0.35s var(--ease-out-expo), background-color 0.2s ease; }
+.port:is(:hover, :focus-visible) > span:first-child > span { scale: 1.5; }
+.port[aria-pressed='true'] > span:first-child { position: relative; }
+.port[aria-pressed='true'] > span:first-child::after { content: ''; position: absolute; left: 50%; top: 50%; width: 1rem; height: 1rem; margin: -0.5rem; border-radius: 50%; border: 2px solid rgb(var(--sun)); animation: ping 2s ease-out infinite; }
+@keyframes ping { from { transform: scale(1); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+
+/* ── Kaydırınca: okudukça aydınlanan metin, sırası gelince yanan durak ─── */
+@keyframes fx-read { from { opacity: 0.3; translate: 0 24px; } }
+@keyframes fx-dot { from { scale: 0; } 70% { scale: 1.5; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .fx-read > * { animation: fx-read linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .fx-dot { animation: fx-dot ease-out both; animation-timeline: view(); animation-range: entry 100% cover 35%; }
+  }
+  /* Dokunmatikte üzerine gelme yok: meyve ekranın ortasından geçerken ısırılır */
+  @media (hover: none) {
+    @supports (animation-timeline: view()) {
+      .fruit .eater { animation: eater-pass linear both; animation-timeline: view(); }
+    }
+  }
+}
+@keyframes eater-pass { 0%, 42% { clip-path: circle(0% at 50% 58%); } 54%, 72% { clip-path: circle(110% at 50% 58%); } 84%, 100% { clip-path: circle(0% at 50% 58%); } }
+
+@media (prefers-reduced-motion: reduce) { .hero-emblem { transform: none; } }

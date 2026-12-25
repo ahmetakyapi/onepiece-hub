@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
+import Glide from '@/components/motion/Glide'
 import Link from '@/components/ui/Link'
 import { isEpisodeAvailable } from '@/lib/player-config'
 import type { Arc, Episode } from '@/types'
@@ -25,10 +26,12 @@ const Row = memo(function Row({ episode, globalNumber, current, watched, href }:
     <Link
       href={href}
       aria-current={current ? 'true' : undefined}
-      className={cn('flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 transition-colors duration-150', current ? 'bg-ink/10' : 'hover:bg-ink/[0.05]')}
+      data-g
+      data-on={current}
+      className="press flex min-h-14 items-center gap-3 rounded-xl px-3 py-2"
     >
       <span className="flex w-6 flex-shrink-0 justify-center text-sm tabular-nums text-pirate-muted">
-        {watched ? <Check className="h-4 w-4 text-gold" aria-label="İzlendi" /> : episode.number}
+        {current ? <span aria-hidden className="eq"><i /><i /><i /></span> : watched ? <Check className="h-4 w-4 text-gold" aria-label="İzlendi" /> : episode.number}
       </span>
       <span className={cn('line-clamp-2 min-w-0 flex-1 text-sm font-medium leading-snug', watched && !current ? 'text-pirate-muted' : 'text-pirate-text')}>{episode.title}</span>
       {!isEpisodeAvailable(globalNumber) && <span className="flex-shrink-0 text-xs text-pirate-muted">Yakında</span>}
@@ -58,6 +61,9 @@ export default function EpisodeRail({ arc, currentSlug, isWatched, watchedCount,
         <h2 className="text-lg font-bold text-pirate-text">Bölümler</h2>
         <p className="text-sm tabular-nums text-pirate-muted">{watchedCount}/{arc.episodeCount} izlendi</p>
       </div>
+      <div aria-hidden className="mx-3 mt-3 h-1.5 overflow-clip rounded-full bg-ink/10">
+        <div className="meter h-full rounded-full bg-sun" style={{ transform: `scaleX(${watchedCount / arc.episodeCount})` }} />
+      </div>
       {arc.episodeCount > SEARCH_FROM && (
         <input
           type="search"
@@ -69,6 +75,7 @@ export default function EpisodeRail({ arc, currentSlug, isWatched, watchedCount,
         />
       )}
       <div ref={listRef} className="scrollbar-thin mt-3 max-h-[min(60vh,34rem)] overflow-y-auto overscroll-contain" data-lenis-prevent>
+        <Glide>
         {visible.map((ep) => (
           <Row
             key={ep.slug}
@@ -79,6 +86,7 @@ export default function EpisodeRail({ arc, currentSlug, isWatched, watchedCount,
             href={`/arcs/${arc.slug}/${ep.slug}`}
           />
         ))}
+        </Glide>
         {visible.length === 0 && <p className="px-3 py-6 text-sm text-pirate-muted">Eşleşen bölüm yok.</p>}
       </div>
     </aside>

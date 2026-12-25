@@ -10,6 +10,7 @@ type ToastItem = {
   kind: ToastKind
   title: string
   message?: string
+  duration: number
 }
 
 type ShowToastDetail = {
@@ -48,10 +49,10 @@ export default function ToastContainer() {
         kind: detail.kind ?? 'info',
         title: detail.title,
         message: detail.message,
+        duration: detail.duration ?? DEFAULT_DURATION,
       }
       setToasts((prev) => [...prev, toast])
-      const duration = detail.duration ?? DEFAULT_DURATION
-      window.setTimeout(() => dismiss(id), duration)
+      window.setTimeout(() => dismiss(id), toast.duration)
     }
     window.addEventListener('show-toast', onShow)
     return () => window.removeEventListener('show-toast', onShow)
@@ -77,8 +78,9 @@ export default function ToastContainer() {
             key={t.id}
             className={`toast-item toast-${t.kind} ${isExiting ? 'toast-exit' : ''}`}
             role="status"
+            style={{ '--life': `${t.duration}ms` } as React.CSSProperties}
           >
-            <div className="mt-0.5 flex-shrink-0">
+            <div className="pop mt-0.5 flex-shrink-0">
               <Icon className={`h-5 w-5 ${ICON_COLORS[t.kind]}`} />
             </div>
             <div className="min-w-0 flex-1">
@@ -91,7 +93,7 @@ export default function ToastContainer() {
             </div>
             <button
               onClick={() => dismiss(t.id)}
-              className="flex-shrink-0 -my-1.5 -mr-2 flex h-10 w-10 items-center justify-center rounded-full text-pirate-muted transition-colors hover:bg-ocean-surface/60 hover:text-pirate-text"
+              className="ico flex-shrink-0 -my-1.5 -mr-2 flex h-10 w-10 items-center justify-center rounded-full text-pirate-muted transition-colors hover:bg-ocean-surface/60 hover:text-pirate-text"
               aria-label="Kapat"
             >
               <X className="h-4 w-4" />

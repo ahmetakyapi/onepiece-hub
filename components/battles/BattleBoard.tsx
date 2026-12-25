@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
+import Sift from '@/components/motion/Sift'
 import { FilterSelect } from '@/components/related/FilterChip'
 import NoResults from '@/components/related/NoResults'
 import SearchField from '@/components/related/SearchField'
@@ -73,9 +74,9 @@ export default function BattleBoard() {
       {battles.length === 0 ? (
         <NoResults title="Böyle bir savaş yok" onReset={() => { setCategory(''); setQuery('') }} />
       ) : (
-        <ul className="grid gap-3 sm:gap-5 md:grid-cols-2">
+        <Sift as="ul" sift={battles.map((b) => b.slug).join()} className="grid gap-3 sm:gap-5 md:grid-cols-2">
           {battles.map((b) => <li key={b.slug}><BattleCard battle={b} onOpen={openBattle} /></li>)}
-        </ul>
+        </Sift>
       )}
 
       {open && <BattleSheet battle={open} onClose={() => setOpen(null)} />}

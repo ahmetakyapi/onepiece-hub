@@ -18,7 +18,7 @@ function Fighters({ battle, side }: { battle: Battle; side: Side }) {
           : slugs.map((slug, i) => (
               <span key={slug}>
                 {i > 0 && ', '}
-                <Link href={`/characters/${slug}`} className="hover:underline hover:decoration-ink/30 hover:underline-offset-4">
+                <Link href={`/characters/${slug}`} className="link-line">
                   {shortName(getCharacterBySlug(slug)?.name ?? slug)}
                 </Link>
               </span>

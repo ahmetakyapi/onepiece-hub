@@ -31,9 +31,9 @@ export default function PageHero({ title, description, meta, emblem, image, tran
 
   if (!image) {
     return (
-      <header className="flex items-center justify-between gap-6 pb-10 pt-6 sm:pb-14 sm:pt-8">
+      <header data-parallax className="flex items-center justify-between gap-6 pb-10 pt-6 sm:pb-14 sm:pt-8">
         {text}
-        {emblem && <Emblem name={emblem} className="h-20 w-20 flex-shrink-0 self-start sm:h-44 sm:w-44 lg:mr-10 lg:h-52 lg:w-52" />}
+        {emblem && <Emblem name={emblem} className="hero-emblem h-20 w-20 flex-shrink-0 self-start sm:h-44 sm:w-44 lg:mr-10 lg:h-52 lg:w-52" />}
       </header>
     )
   }

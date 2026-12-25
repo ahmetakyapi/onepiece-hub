@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import Sift from '@/components/motion/Sift'
 import Link from '@/components/ui/Link'
 import ArcCard from '@/components/arcs/ArcCard'
 import PageHero from '@/components/wiki/PageHero'
@@ -45,17 +46,17 @@ export default function ArcsPage() {
       <div className="mt-14 space-y-14 sm:mt-16 sm:space-y-20">
         {groups.map(({ saga, arcs }) => (
           <section key={saga.slug} aria-labelledby={`saga-${saga.slug}`}>
-            <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <div className="fx-left mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <h2 id={`saga-${saga.slug}`} className="text-2xl font-bold leading-tight text-pirate-text">
-                <Link href={`/sagas/${saga.slug}`} className="hover:underline hover:decoration-ink/30 hover:underline-offset-4">{saga.name}</Link>
+                <Link href={`/sagas/${saga.slug}`} className="link-line">{saga.name}</Link>
               </h2>
               <p className="text-base text-pirate-muted">{SAGA_META[saga.slug]?.tagline}</p>
             </div>
-            <div className="fx-rise fx-row grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            <Sift sift={arcs.map((a) => a.slug).join()} className="fx-rise fx-row grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
               {arcs.map((arc, i) => (
                 <div key={arc.slug} className={span(i, arcs.length)}><ArcCard arc={arc} watched={watchedCount(arc.episodes.map((e) => e.slug))} className="h-full" wide={isWide(i, arcs.length)} /></div>
               ))}
-            </div>
+            </Sift>
           </section>
         ))}
       </div>

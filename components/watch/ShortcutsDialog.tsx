@@ -45,13 +45,13 @@ export default function ShortcutsDialog({ onClose }: Props) {
               type="button"
               onClick={onClose}
               aria-label="Kısayol yardımını kapat"
-              className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-pirate-muted transition-colors hover:text-pirate-text"
+              className="ico -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-pirate-muted transition-colors hover:text-pirate-text"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
-          <ul>
+          <ul className="cascade">
             {PLAYER_SHORTCUTS.map((shortcut) => (
               <li
                 key={shortcut.label}

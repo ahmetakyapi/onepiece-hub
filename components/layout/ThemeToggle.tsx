@@ -1,6 +1,7 @@
 'use client'
 
 import { Moon, Sun } from 'lucide-react'
+import { flushSync } from 'react-dom'
 import { useTheme } from '@/hooks/useTheme'
 
 /* "Gece seferi" ⇄ "gündüz seferi" anahtarı.
@@ -15,6 +16,30 @@ type Props = {
   className?: string
 }
 
+type Transition = { finished: Promise<void> }
+
+/** Yeni tema, düğmenin olduğu yerden daire gibi yayılır (`details.css`). */
+function wipe(from: HTMLElement, apply: () => void) {
+  const doc = document as unknown as { startViewTransition?: (cb: () => void) => Transition }
+  if (!doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return }
+  const box = from.getBoundingClientRect()
+  const html = document.documentElement
+  html.style.setProperty('--tx', `${box.right - 22}px`)
+  html.style.setProperty('--ty', `${box.top + box.height / 2}px`)
+  html.setAttribute('data-theme-wipe', '')
+  doc.startViewTransition(() => flushSync(apply)).finished.finally(() => html.removeAttribute('data-theme-wipe'))
+}
+
+/** Güneş batar, ay doğar. */
+function Sky({ light }: { light: boolean }) {
+  return (
+    <span aria-hidden className="sky">
+      <Moon data-away={!light} className="h-5 w-5" />
+      <Sun data-away={light} className="h-5 w-5" />
+    </span>
+  )
+}
+
 export function ThemeToggle({ variant = 'bar', className }: Props) {
   const { theme, mounted, toggleTheme } = useTheme()
 
@@ -25,11 +50,11 @@ export function ThemeToggle({ variant = 'bar', className }: Props) {
     return (
       <button
         type="button"
-        onClick={toggleTheme}
+        onClick={(e) => wipe(e.currentTarget, toggleTheme)}
         className={`flex min-h-12 w-full items-center justify-between text-base font-medium text-pirate-text ${className ?? ''}`}
       >
         {label}
-        {isLight ? <Moon className="h-5 w-5 text-pirate-muted" /> : <Sun className="h-5 w-5 text-pirate-muted" />}
+        <span className="text-pirate-muted"><Sky light={isLight} /></span>
       </button>
     )
   }
@@ -37,12 +62,12 @@ export function ThemeToggle({ variant = 'bar', className }: Props) {
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={(e) => wipe(e.currentTarget, toggleTheme)}
       title={label}
       aria-label={label}
-      className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-150 hover:bg-ink/[0.07] hover:text-pirate-text ${className ?? ''}`}
+      className={`ico flex h-11 w-11 items-center justify-center rounded-full transition-[color,background-color,scale] duration-150 hover:bg-ink/[0.07] hover:text-pirate-text ${className ?? ''}`}
     >
-      {isLight ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+      <Sky light={isLight} />
     </button>
   )
 }

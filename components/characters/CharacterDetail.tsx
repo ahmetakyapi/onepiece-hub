@@ -66,7 +66,7 @@ export default function CharacterDetail({ character }: { character: Character })
 
       <Section title="Hikâyesi">
         <div className={power ? 'grid gap-14 lg:grid-cols-[1fr_20rem] lg:gap-24' : ''}>
-          <div className="max-w-[42rem] space-y-5 text-lg leading-relaxed text-pirate-muted">
+          <div className="fx-read max-w-[42rem] space-y-5 text-lg leading-relaxed text-pirate-muted">
             <p className="font-semibold text-pirate-text">{tidy(character.role)}</p>
             {toParagraphs(character.backstory).map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
           </div>
@@ -100,7 +100,7 @@ export default function CharacterDetail({ character }: { character: Character })
               <h3 className="text-base text-pirate-muted">{category}</h3>
               <dl className="grid gap-x-12 gap-y-7 sm:grid-cols-2">
                 {abilities.map((ability) => (
-                  <div key={ability.name}>
+                  <div key={ability.name} className="mark">
                     <dt className="text-lg font-semibold text-pirate-text">{ability.name}</dt>
                     <dd className="mt-1 text-base text-pirate-muted">{tidy(ability.description)}</dd>
                   </div>

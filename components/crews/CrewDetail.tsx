@@ -54,7 +54,7 @@ export default function CrewDetail({ crew }: { crew: Crew }) {
             {others.map((m) => (
               <li key={m.name} className="card flex items-baseline justify-between gap-6 px-5 py-4">
                 {m.slug
-                  ? <Link href={`/characters/${m.slug}`} className="row-link -my-3 py-3 text-base font-semibold">{shortMember(m.name)}</Link>
+                  ? <Link href={`/characters/${m.slug}`} className="row-link -my-3 inline-block py-3 text-base font-semibold">{shortMember(m.name)}</Link>
                   : <span className="text-base font-semibold text-pirate-text">{m.name}</span>}
                 <span className="text-right text-sm text-pirate-muted">{tidy(m.role)}</span>
               </li>
@@ -65,13 +65,13 @@ export default function CrewDetail({ crew }: { crew: Crew }) {
 
       <Section title="Tarihçe">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <div className="max-w-[42rem] space-y-5 text-lg leading-relaxed text-pirate-muted">
+          <div className="fx-read max-w-[42rem] space-y-5 text-lg leading-relaxed text-pirate-muted">
             {toParagraphs(crew.history, 2).map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
           </div>
           <div>
             <h3 className="text-lg font-semibold text-pirate-text">Yaptıkları</h3>
             <ul className="fx-right mt-4 space-y-2.5">
-              {crew.achievements.map((text) => <li key={text} className="card px-5 py-4 text-base text-pirate-text">{tidy(text)}</li>)}
+              {crew.achievements.map((text) => <li key={text} className="card mark px-5 py-4 text-base text-pirate-text">{tidy(text)}</li>)}
             </ul>
           </div>
         </div>

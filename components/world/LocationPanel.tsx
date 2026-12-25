@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import Link from '@/components/ui/Link'
 import { DANGER_LABELS, TYPE_LABELS, type MapLocation } from './map-data'
 
-const STEP = 'flex h-11 w-11 items-center justify-center rounded-full bg-ink/[0.07] text-pirate-text transition-colors duration-150 hover:bg-ink/[0.14] disabled:cursor-default disabled:text-pirate-dim disabled:hover:bg-ink/[0.07]'
+const STEP = 'ico flex h-11 w-11 items-center justify-center rounded-full bg-ink/[0.07] text-pirate-text transition-colors duration-150 hover:bg-ink/[0.14] disabled:cursor-default disabled:text-pirate-dim disabled:hover:bg-ink/[0.07]'
 
 type Props = { location: MapLocation; onPrev?: () => void; onNext?: () => void }
 
@@ -30,7 +30,7 @@ export default function LocationPanel({ location, onPrev, onNext }: Props) {
       </div>
       <div className="mt-5 md:mt-0 xl:mt-5">
         <p className="text-base text-pirate-text">{location.description}</p>
-        <ul className="mt-3 space-y-1 text-base text-pirate-muted">
+        <ul className="cascade mt-3 space-y-1 text-base text-pirate-muted">
           {location.events.map((e) => <li key={e}>{e}</li>)}
         </ul>
         {location.characters.length > 0 && (
@@ -38,7 +38,7 @@ export default function LocationPanel({ location, onPrev, onNext }: Props) {
             {location.characters.map((c, i) => (
               <span key={c.slug}>
                 {i > 0 && ', '}
-                <Link href={`/characters/${c.slug}`} className="py-1.5 underline decoration-ink/20 underline-offset-4 transition-colors duration-150 hover:text-pirate-text">{c.name}</Link>
+                <Link href={`/characters/${c.slug}`} className="py-1.5 link-line is-set hover:text-pirate-text">{c.name}</Link>
               </span>
             ))}
           </p>

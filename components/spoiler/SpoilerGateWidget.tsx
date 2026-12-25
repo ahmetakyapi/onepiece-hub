@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X } from 'lucide-react'
+import { Lock, X } from 'lucide-react'
 import { ARCS } from '@/lib/constants/arcs'
 import { SAGAS } from '@/lib/constants/sagas'
 import { modalBackdrop, modalPanel, EASE } from '@/lib/variants'
 import { useSpoilerGate } from '@/hooks/useSpoilerGate'
+
+const ARC_ORDER = ARCS.map((a) => a.slug)
 
 export default function SpoilerGateWidget() {
   const { enabled, currentArcSlug, mounted, active, hiddenCount, setEnabled, setCurrentArc } = useSpoilerGate()
@@ -71,7 +73,7 @@ export default function SpoilerGateWidget() {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="-mr-2 -mt-1.5 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-pirate-muted transition-colors hover:text-pirate-text"
+                  className="ico -mr-2 -mt-1.5 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-pirate-muted transition-colors hover:text-pirate-text"
                   aria-label="Kapat"
                 >
                   <X className="h-5 w-5" />
@@ -121,7 +123,7 @@ export default function SpoilerGateWidget() {
                   kısa ekranlarda footer'ı panelden dışarı itip kapatma butonunu
                   tıklanamaz yapan ölü blok buydu. */}
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                <div className="min-h-[5rem] flex-1 overflow-y-auto scrollbar-thin space-y-5 border-t border-ink/10 px-6 py-5 short:pt-3 short:pb-3">
+                <div className="cascade min-h-[5rem] flex-1 overflow-y-auto scrollbar-thin space-y-5 border-t border-ink/10 px-6 py-5 short:pt-3 short:pb-3">
                   {groupedArcs.map(({ saga, arcs }) => (
                     <div key={saga.slug}>
                       <p className="mb-1 text-sm text-pirate-muted">
@@ -130,14 +132,16 @@ export default function SpoilerGateWidget() {
                       <div className="-mx-3 flex flex-wrap">
                         {arcs.map(arc => {
                           const isCurrent = arc.slug === currentArcSlug
+                          const locked = active && ARC_ORDER.indexOf(arc.slug) > ARC_ORDER.indexOf(currentArcSlug ?? '')
                           return (
                             <button
                               key={arc.slug}
                               onClick={() => setCurrentArc(isCurrent ? null : arc.slug)}
                               aria-pressed={isCurrent}
-                              className={`min-h-11 rounded-full px-3 text-base font-medium transition-colors ${isCurrent ? 'bg-pirate-text text-ocean-deep' : 'text-pirate-text hover:bg-ink/[0.07]'}`}
+                              className={`press inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-base font-medium ${isCurrent ? 'bg-pirate-text text-ocean-deep' : locked ? 'text-pirate-muted hover:bg-ink/[0.07]' : 'text-pirate-text hover:bg-ink/[0.07]'}`}
                             >
                               {arc.name}
+                              {locked && <Lock aria-label="Gizli" className="pop h-3.5 w-3.5" />}
                             </button>
                           )
                         })}

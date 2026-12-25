@@ -61,7 +61,7 @@ export default function WorldMap({ locations }: { locations: MapLocation[] }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => go(i)}
-                className="group absolute flex h-11 min-w-11 -translate-x-1/2 -translate-y-[0.875rem] flex-col items-center"
+                className="port group absolute flex h-11 min-w-11 -translate-x-1/2 -translate-y-[0.875rem] flex-col items-center"
                 style={{ left: `${(pos.x / MAP_WIDTH) * 100}%`, top: `${(pos.y / MAP_HEIGHT) * 100}%` }}
               >
                 <span className="flex h-7 items-center">

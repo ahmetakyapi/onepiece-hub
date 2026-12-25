@@ -16,10 +16,10 @@ export default function CharacterArcJourney({ firstArc, appearances }: Props) {
       {groups.map(({ saga, arcs }) => (
         <li key={saga.slug} className="card grid px-5 py-3 lg:grid-cols-[14rem_1fr] lg:items-center lg:gap-10">
           <h3 className="flex min-h-11 items-center text-base text-pirate-muted">{saga.name}</h3>
-          <ul className="flex flex-wrap gap-2">
+          <ul className="fx-grow flex flex-wrap gap-2">
             {arcs.map((arc) => (
               <li key={arc.slug}>
-                <Link href={`/arcs/${arc.slug}`} className="flex min-h-11 items-center gap-2 rounded-full bg-ink/[0.06] px-4 text-sm font-semibold text-pirate-text transition-colors duration-150 hover:bg-ink/[0.14]">
+                <Link href={`/arcs/${arc.slug}`} className="chip flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-pirate-text">
                   {arc.name}
                   {arc.slug === firstArc && <span className="text-sm font-normal text-pirate-muted">ilk görünüş</span>}
                 </Link>

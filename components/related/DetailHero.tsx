@@ -23,7 +23,7 @@ type Props = {
 export default function DetailHero({ title, subtitle, description, facts, image, art, back, actions }: Props) {
   return (
     <header>
-      <Link href={back.href} className="-ml-1 inline-flex h-11 items-center gap-2 text-sm font-medium text-pirate-muted transition-colors hover:text-pirate-text">
+      <Link href={back.href} className="crumb gap-2">
         <ArrowLeft aria-hidden className="h-4 w-4" />
         {back.label}
       </Link>
@@ -40,9 +40,9 @@ export default function DetailHero({ title, subtitle, description, facts, image,
           {description && <p className="mt-6 max-w-xl text-lg leading-relaxed text-pirate-text/90">{description}</p>}
           {actions && <div className="mt-7 flex flex-wrap items-center gap-3">{actions}</div>}
           {facts && facts.length > 0 && (
-            <dl className="mt-9 grid max-w-xl grid-cols-2 gap-2.5 sm:gap-3">
+            <dl className="cascade mt-9 grid max-w-xl grid-cols-2 gap-2.5 sm:gap-3">
               {facts.map((f) => (
-                <div key={f.label} className="card px-4 py-3 last:odd:col-span-2">
+                <div key={f.label} className="card mark px-4 py-3 last:odd:col-span-2">
                   <dt className="text-sm text-pirate-muted">{f.label}</dt>
                   <dd className="mt-0.5 text-base font-semibold tabular-nums text-pirate-text">{f.value}</dd>
                 </div>

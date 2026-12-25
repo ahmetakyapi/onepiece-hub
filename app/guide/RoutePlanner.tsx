@@ -34,10 +34,10 @@ export default function RoutePlanner() {
           {CHOICES.map((c) => (
             <label
               key={c.id}
-              className="flex cursor-pointer items-start gap-4 rounded-[1.25rem] bg-ocean-surface p-5 ring-inset transition-colors duration-150 hover:bg-ocean-elevated has-[:checked]:ring-2 has-[:checked]:ring-sun has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-gold"
+              className="card pick flex cursor-pointer items-start gap-4 p-5 ring-inset has-[:checked]:ring-2 has-[:checked]:ring-sun has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-gold"
             >
               <input type="radio" name="route" value={c.id} checked={route === c.id} onChange={() => setRoute(c.id)} className="peer sr-only" />
-              <span aria-hidden className="mt-1 h-5 w-5 flex-shrink-0 rounded-full border-2 border-pirate-dim peer-checked:border-[6px] peer-checked:border-sun" />
+              <span aria-hidden className="mt-1 h-5 w-5 flex-shrink-0 rounded-full border-2 border-pirate-dim transition-[border-width,border-color] duration-300 peer-checked:border-[6px] peer-checked:border-sun" />
               <span>
                 <span className="block text-lg font-semibold text-pirate-text">{c.title}</span>
                 <span className="mt-0.5 block text-base text-pirate-muted">{c.text}</span>
@@ -50,7 +50,7 @@ export default function RoutePlanner() {
       <section className="fx-line-scope mt-16 sm:mt-20" aria-labelledby="route-title">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
-            <h2 id="route-title" className="text-2xl font-bold text-pirate-text sm:text-[2rem]">Rotan</h2>
+            <h2 id="route-title" className="fx-left text-2xl font-bold text-pirate-text sm:text-[2rem]">Rotan</h2>
             <p className="mt-2 text-base tabular-nums text-pirate-muted" aria-live="polite">
               {episodes} bölüm, yaklaşık {hours(seconds)}.
             </p>
@@ -62,7 +62,7 @@ export default function RoutePlanner() {
         <ol key={route} className="fx-rise space-y-3 sm:space-y-4">
           {stops.map((stop) => (
             <li key={stop.id} className="relative pl-8 sm:pl-12">
-              <span aria-hidden className="absolute left-0 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 rounded-full border-4 border-ocean-deep bg-sun" />
+              <span aria-hidden className="fx-dot absolute left-0 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 rounded-full border-4 border-ocean-deep bg-sun" />
               <Link href={`/sagas/${stop.id}`} className="card grid grid-cols-[6rem_1fr] items-center gap-4 pr-4 sm:grid-cols-[13rem_1fr] sm:gap-8 lg:grid-cols-[13rem_1fr_8rem] lg:pr-8">
                 <span className="still block h-full min-h-[7rem] sm:min-h-[8.5rem]">
                   <Image src={getArcThumb(stop.image)} alt="" fill sizes="176px" />

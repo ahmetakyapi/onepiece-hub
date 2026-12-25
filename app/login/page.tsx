@@ -82,7 +82,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           {isRegister && (
-            <div>
+            <div className="after-title">
               <label htmlFor="login-name" className="mb-1.5 block text-sm font-semibold text-pirate-text">
                 Görünen isim <span className="font-normal text-pirate-muted">(isteğe bağlı)</span>
               </label>
@@ -127,7 +127,7 @@ export default function LoginPage() {
                 onClick={() => setShowPassword((v) => !v)}
                 aria-pressed={showPassword}
                 aria-label="Şifreyi göster"
-                className="absolute right-1 top-1 flex h-10 w-11 items-center justify-center rounded-lg text-pirate-muted transition-colors hover:text-pirate-text"
+                className="ico absolute right-1 top-1 flex h-10 w-11 items-center justify-center rounded-lg text-pirate-muted transition-colors hover:text-pirate-text"
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -140,7 +140,7 @@ export default function LoginPage() {
           </div>
 
           {isRegister && (
-            <fieldset>
+            <fieldset className="after-title">
               <legend className="mb-2 text-sm font-semibold text-pirate-text">Mürettebatını seç</legend>
               <div className="grid grid-cols-3 gap-2.5">
                 {CREW_AFFILIATIONS.map((c) => {
@@ -149,7 +149,7 @@ export default function LoginPage() {
                     <label
                       key={c.id}
                       className={cn(
-                        'cursor-pointer rounded-2xl border-2 p-1.5 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold',
+                        'pick cursor-pointer rounded-2xl border-2 p-1.5 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold',
                         active ? 'border-sun' : 'border-transparent hover:bg-ink/[0.05]',
                       )}
                     >
@@ -166,7 +166,7 @@ export default function LoginPage() {
           )}
 
           {error && (
-            <p id="login-error" role="alert" className="text-base font-medium text-luffy">
+            <p id="login-error" role="alert" className="is-wrong text-base font-medium text-luffy">
               {error}
             </p>
           )}
@@ -182,9 +182,9 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => switchMode(!isRegister)}
-              className="min-h-11 font-semibold text-pirate-text underline decoration-ink/25 underline-offset-4"
+              className="min-h-11 font-semibold text-pirate-text"
             >
-              {isRegister ? 'Giriş Yap' : 'Kayıt Ol'}
+              <span className="link-line is-set">{isRegister ? 'Giriş Yap' : 'Kayıt Ol'}</span>
             </button>
           </p>
         </section>

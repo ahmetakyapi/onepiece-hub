@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import { ArrowRight, Play } from 'lucide-react'
+import Words from '@/components/motion/Words'
+import { Skeleton } from '@/components/ui/Skeleton'
 import Link from '@/components/ui/Link'
 import BadgeList from '@/components/achievements/BadgeList'
 import { getBadges, getClosest } from '@/components/achievements/progress'
@@ -118,8 +120,8 @@ export default function ProfilePage() {
   if (loading || (user && !data)) {
     return (
       <main className="page" aria-busy="true">
-        <div className="mt-10 h-14 w-64 rounded-full bg-ocean-surface" />
-        <div className="mt-14 h-72 rounded-[1.25rem] bg-ocean-surface" />
+        <Skeleton className="mt-10 h-14 w-64 rounded-full" />
+        <Skeleton className="mt-14 h-72" />
         <p role="status" className="sr-only">Profilin yükleniyor</p>
       </main>
     )
@@ -164,15 +166,15 @@ export default function ProfilePage() {
     <main className="page">
       <header className="page-rise flex flex-wrap items-end justify-between gap-x-8 gap-y-2 pb-10 pt-6 sm:pb-12 sm:pt-10">
         <div className="min-w-0">
-          <h1 className="break-words text-[2.5rem] font-bold leading-[1.05] text-pirate-text sm:text-6xl">{user.name || user.username}</h1>
+          <h1 className="break-words text-[2.5rem] font-bold leading-[1.05] text-pirate-text sm:text-6xl"><Words text={user.name || user.username} /></h1>
           <p className="mt-3 text-base text-pirate-muted">@{user.username}{affiliation && `, ${affiliation.name} tayfası`}</p>
         </div>
-        <button type="button" onClick={logout} className="inline-flex min-h-11 items-center text-base font-semibold text-luffy transition-opacity hover:opacity-75">Çıkış Yap</button>
+        <button type="button" onClick={logout} className="inline-flex min-h-11 items-center press text-base font-semibold text-luffy"><span className="link-line">Çıkış Yap</span></button>
       </header>
 
       {/* İlk cevap: kaldığın yer */}
       {resume?.next ? (
-        <section aria-label="Kaldığın yer" className="grid overflow-hidden rounded-[1.25rem] bg-ocean-surface md:grid-cols-[7fr_5fr]">
+        <section aria-label="Kaldığın yer" className="card swap-in grid md:grid-cols-[7fr_5fr]">
           <div className="still aspect-[16/9] !rounded-none md:aspect-auto md:min-h-[22rem]">
             <Image src={getArcImage(resume.arc.slug)} alt="" fill priority className="object-[50%_25%]" sizes="(min-width: 768px) 720px, 100vw" />
           </div>

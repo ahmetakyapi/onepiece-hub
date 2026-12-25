@@ -3,6 +3,7 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
+import Sift from '@/components/motion/Sift'
 import { FilterSelect } from '@/components/related/FilterChip'
 import NoResults from '@/components/related/NoResults'
 import SearchField from '@/components/related/SearchField'
@@ -16,8 +17,8 @@ const ERA_OPTIONS = [{ value: '', label: 'Bütün Dönemler' }, ...ERAS.map((e) 
 function EventRow({ event }: { event: TimelineEvent }) {
   return (
     <li className="relative pl-8 sm:pl-12">
-      <span aria-hidden className="absolute left-0 top-7 h-[1.125rem] w-[1.125rem] rounded-full border-4 border-ocean-deep bg-sun" />
-      <div className="card card-pad">
+      <span aria-hidden className="fx-dot absolute left-0 top-7 h-[1.125rem] w-[1.125rem] rounded-full border-4 border-ocean-deep bg-sun" />
+      <div className="card mark card-pad">
         <p className="text-base font-semibold tabular-nums text-gold">{event.year}</p>
         <h3 className="mt-1 text-lg font-semibold leading-snug text-pirate-text">
           {event.arc ? (
@@ -48,9 +49,9 @@ function EraSection({ era, events }: { era: Era; events: TimelineEvent[] }) {
       <div className="relative">
         {/* Çizgi kaydırdıkça dolar */}
         <span aria-hidden className="absolute bottom-6 left-2 top-7 w-0.5 bg-ink/10"><span className="fx-line block h-full bg-sun" /></span>
-        <ol className="fx-rise space-y-3 sm:space-y-4">
+        <Sift as="ol" sift={events.map((e) => e.title).join()} className="fx-rise space-y-3 sm:space-y-4">
           {events.map((e) => <EventRow key={e.title} event={e} />)}
-        </ol>
+        </Sift>
       </div>
     </section>
   )

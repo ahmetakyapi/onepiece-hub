@@ -17,15 +17,17 @@ export default function HakiSection({ haki }: { haki: HakiType }) {
         <HakiAura id={haki.id} />
       </div>
       <div>
-        <h2 id={haki.id} className="text-3xl font-bold leading-tight text-pirate-text sm:text-[2.75rem]">{haki.meaning}</h2>
+        <h2 id={haki.id} className="fx-left text-3xl font-bold leading-tight text-pirate-text sm:text-[2.75rem]">{haki.meaning}</h2>
         <p className="mt-2 text-lg text-pirate-muted">{haki.name}, <span lang="ja">{haki.japaneseName}</span></p>
-        <p className="mt-6 text-lg leading-relaxed text-pirate-text">{haki.description}</p>
-        <p className="mt-4 text-base leading-relaxed text-pirate-muted">{haki.howItWorks}</p>
+        <div className="fx-read">
+          <p className="mt-6 text-lg leading-relaxed text-pirate-text">{haki.description}</p>
+          <p className="mt-4 text-base leading-relaxed text-pirate-muted">{haki.howItWorks}</p>
+        </div>
 
         <h3 className="mt-12 text-lg font-semibold text-pirate-text">İleri Formlar</h3>
         <dl className="fx-rise mt-4 space-y-3">
           {haki.advancedForms.map((form) => (
-            <div key={form.name} className="card px-5 py-4 sm:grid sm:grid-cols-[10rem_1fr] sm:gap-6">
+            <div key={form.name} className="card mark px-5 py-4 sm:grid sm:grid-cols-[10rem_1fr] sm:gap-6">
               <dt className="text-base font-semibold text-pirate-text">{form.name}</dt>
               <dd className="mt-1 text-base text-pirate-muted sm:mt-0">{form.description}</dd>
             </div>

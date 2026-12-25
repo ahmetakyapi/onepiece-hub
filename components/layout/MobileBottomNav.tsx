@@ -1,6 +1,7 @@
 'use client'
 
 import Link from '@/components/ui/Link'
+import Glide from '@/components/motion/Glide'
 import { usePathname } from 'next/navigation'
 import { Home, Compass, Users, Globe, User } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
@@ -31,13 +32,15 @@ export default function MobileBottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-ocean-deep md:hidden"
       style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.25rem)' }}
     >
-      <div className="flex items-center justify-around px-1 py-1">
+      <Glide follow={false} className="dock flex items-center justify-around px-1 py-1">
         {tabs.map(({ href, icon: Icon, label }) => {
           const active = isActive(pathname, href)
           return (
             <Link
               key={href}
               href={href}
+              data-g
+              data-on={active}
               aria-current={active ? 'page' : undefined}
               className={`flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-1 text-xs transition-colors ${active ? 'font-semibold text-pirate-text' : 'font-medium text-pirate-muted'}`}
             >
@@ -46,7 +49,7 @@ export default function MobileBottomNav() {
             </Link>
           )
         })}
-      </div>
+      </Glide>
     </nav>
   )
 }

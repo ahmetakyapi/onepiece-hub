@@ -27,7 +27,7 @@ export default function PowerRankingClient() {
         </div>
         <div className="card card-pad">
           <h2 className="text-2xl font-bold text-pirate-text sm:text-[2rem]">
-            <Link href={`/characters/${slug}`} className="hover:underline hover:decoration-ink/30 hover:underline-offset-4">{name}</Link>
+            <Link href={`/characters/${slug}`} className="link-line">{name}</Link>
           </h2>
           <p role="status" className="mt-1 text-base tabular-nums text-pirate-muted">
             {character.epithet && `${tidy(character.epithet)}, `}genel güç {power.overall}

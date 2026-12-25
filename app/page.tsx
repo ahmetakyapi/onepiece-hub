@@ -61,7 +61,7 @@ const FRUITS = [['Paramecia', 'gomu'], ['Logia', 'mera'], ['Mythical Zoan', 'nik
 function Head({ title, text, href, cta }: { title: string; text?: string; href?: string; cta?: string }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-      <div className="max-w-xl">
+      <div className="fx-left max-w-xl">
         <h2 className="text-3xl font-bold text-pirate-text sm:text-[2.75rem] sm:leading-[1.1]">{title}</h2>
         {text && <p className="mt-3 text-base text-pirate-muted sm:text-lg">{text}</p>}
       </div>

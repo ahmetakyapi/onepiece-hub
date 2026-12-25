@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
+import Sift from '@/components/motion/Sift'
 import { FilterSelect } from '@/components/related/FilterChip'
 import NoResults from '@/components/related/NoResults'
 import SearchField from '@/components/related/SearchField'
@@ -40,9 +41,9 @@ export default function BountyBoard() {
       {list.length === 0 ? (
         <NoResults title="Bu adla aranan yok" onReset={() => { setCrew(''); setQuery('') }} />
       ) : (
-        <ol className="fx-swing fx-row grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-7 sm:gap-y-9 lg:grid-cols-4">
+        <Sift as="ol" sift={visible.map((e) => e.name).join()} className="fx-swing fx-row grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-7 sm:gap-y-9 lg:grid-cols-4">
           {visible.map((e, i) => <li key={e.name}><WantedPoster entry={e} lean={LEAN[i % LEAN.length]} /></li>)}
-        </ol>
+        </Sift>
       )}
       {visible.length < list.length && (
         <button type="button" onClick={() => setAll(true)} className="btn-ghost mx-auto mt-14 flex">Daha Fazla Göster</button>

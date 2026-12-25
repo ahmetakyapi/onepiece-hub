@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence, useMotionValueEvent, useScroll } from 'framer-motion'
-import { ChevronDown, Menu, Search, Shield, X } from 'lucide-react'
+import { ChevronDown, Search, Shield } from 'lucide-react'
+import Emblem, { emblemFor } from '@/components/brand/Emblem'
+import Glide from '@/components/motion/Glide'
 import Link from '@/components/ui/Link'
 import { usePathname } from 'next/navigation'
 import { BrandLockup } from '@/components/brand/CompassMark'
@@ -11,13 +13,15 @@ import { useAuth } from '@/hooks/useAuth'
 import { useSpoilerGate } from '@/hooks/useSpoilerGate'
 import { MAIN_LINKS, WIKI_LINKS } from '@/lib/constants/navigation'
 
-const EASE = [0.16, 1, 0.3, 1] as const
+const WIKI_HOME = WIKI_LINKS[0]
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [wikiOpen, setWikiOpen] = useState(false)
+  /** Ansiklopedi menüsünde önizlenen sayfa */
+  const [peek, setPeek] = useState<(typeof WIKI_LINKS)[number]>(WIKI_HOME)
   const wikiRef = useRef<HTMLDivElement>(null)
   const { user, logout, loading } = useAuth()
   const { active: spoilerActive } = useSpoilerGate()
@@ -70,9 +74,13 @@ export default function Header() {
     return () => document.removeEventListener('keydown', fn)
   }, [])
 
+  const toggleWiki = () => {
+    setPeek(WIKI_LINKS.find((l) => pathname.startsWith(l.href)) ?? WIKI_HOME)
+    setWikiOpen((v) => !v)
+  }
   const close = () => setMenuOpen(false)
   const tool = (event: string) => window.dispatchEvent(new Event(event))
-  const iconButton = 'flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-150 hover:bg-ink/[0.07] hover:text-pirate-text'
+  const iconButton = 'ico flex h-11 w-11 items-center justify-center rounded-full transition-[color,background-color,scale] duration-150 hover:bg-ink/[0.07] hover:text-pirate-text'
 
   return (
     <>
@@ -80,22 +88,26 @@ export default function Header() {
         className="header-shell fixed inset-x-0 top-0 z-50"
         data-hidden={hidden && !menuOpen && !wikiOpen ? 'true' : 'false'}
       >
-        <div aria-hidden className={`absolute inset-0 bg-ocean-deep transition-opacity duration-300 ${scrolled || menuOpen ? 'opacity-100' : 'opacity-0'}`} />
+        <div aria-hidden className={`absolute inset-0 bg-ocean-deep transition-opacity duration-300 ${scrolled || menuOpen ? 'opacity-100' : 'opacity-0'}`}>
+          <span className="voyage" />
+        </div>
 
-        <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-8 px-5 sm:h-20 sm:px-6">
-          <Link href="/" className="flex flex-shrink-0 items-center whitespace-nowrap" aria-label="One Piece Hub ana sayfa">
+        <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-8 px-5 sm:h-20 lg:gap-4 xl:gap-8 sm:px-6">
+          <Link href="/" className="brand flex flex-shrink-0 items-center whitespace-nowrap" aria-label="One Piece Hub ana sayfa">
             <BrandLockup markSize={30} size="md" />
           </Link>
 
-          <nav aria-label="Ana gezinme" className="hidden items-center gap-1 lg:flex">
+          <Glide as="nav" aria-label="Ana gezinme" className="glide-round hidden items-center lg:flex xl:gap-1">
             {MAIN_LINKS.map((link) => {
               const active = pathname.startsWith(link.href)
               return (
                 <Link
                   key={link.href}
                   href={link.href}
+                  data-g
+                  data-on={active && !wikiOpen}
                   aria-current={active ? 'page' : undefined}
-                  className={`rounded-full px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 hover:text-pirate-text ${active ? 'text-pirate-text' : 'text-pirate-muted'}`}
+                  className={`rounded-full px-3 py-2.5 text-sm xl:px-3.5 font-medium transition-colors duration-150 hover:text-pirate-text ${active ? 'text-pirate-text' : 'text-pirate-muted'}`}
                 >
                   {link.label}
                 </Link>
@@ -104,37 +116,46 @@ export default function Header() {
             <div ref={wikiRef} className="relative">
               <button
                 type="button"
-                onClick={() => setWikiOpen(!wikiOpen)}
+                data-g
+                data-on={wikiOpen || isWikiActive}
+                onClick={toggleWiki}
                 aria-expanded={wikiOpen}
-                className={`flex items-center gap-1 rounded-full px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 hover:text-pirate-text ${wikiOpen || isWikiActive ? 'text-pirate-text' : 'text-pirate-muted'}`}
+                className={`flex items-center gap-1 rounded-full px-3 py-2.5 text-sm xl:px-3.5 font-medium transition-colors duration-150 hover:text-pirate-text ${wikiOpen || isWikiActive ? 'text-pirate-text' : 'text-pirate-muted'}`}
               >
                 Ansiklopedi
-                <ChevronDown aria-hidden className={`h-4 w-4 transition-transform duration-200 ${wikiOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown aria-hidden className={`h-4 w-4 transition-transform duration-300 ${wikiOpen ? 'rotate-180' : ''}`} />
               </button>
               <AnimatePresence>
                 {wikiOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18, ease: EASE }}
-                    className="absolute left-1/2 top-full mt-2 grid w-[30rem] -translate-x-1/2 grid-cols-2 gap-x-2 rounded-3xl bg-ocean-surface p-4 shadow-float"
-                  >
-                    {WIKI_LINKS.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        onClick={() => setWikiOpen(false)}
-                        className="rounded-xl px-4 py-2.5 text-base font-medium text-pirate-text transition-colors duration-150 hover:bg-ink/[0.06]"
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
+                  <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute left-1/2 top-full z-10 mt-2 w-[44rem] -translate-x-[62%] xl:-translate-x-1/2">
+                    <div className="unroll grid grid-cols-[1fr_15rem] gap-4 rounded-3xl bg-ocean-surface p-4 shadow-float">
+                      <Glide className="cascade grid grid-cols-2 content-start gap-x-2">
+                        {WIKI_LINKS.map((link) => (
+                          <Link
+                            key={link.href}
+                            href={link.href}
+                            data-g
+                            data-on={pathname.startsWith(link.href)}
+                            onClick={() => setWikiOpen(false)}
+                            onPointerEnter={() => setPeek(link)}
+                            onFocus={() => setPeek(link)}
+                            className="rounded-2xl px-4 py-2.5 text-base font-medium text-pirate-text"
+                          >
+                            {link.label}
+                          </Link>
+                        ))}
+                      </Glide>
+                      {/* Üzerine gelinen sayfanın çizimi kendini çizer */}
+                      <div aria-hidden className="flex flex-col justify-end overflow-clip rounded-2xl bg-ocean-elevated p-5">
+                        <Emblem key={peek.href} name={emblemFor(peek.href)} className="mb-auto h-28 w-28" />
+                        <p key={peek.label} className="after-title text-base font-semibold text-pirate-text">{peek.label}<span className="mt-0.5 block text-sm font-normal text-pirate-muted">{peek.desc}</span></p>
+                      </div>
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
-          </nav>
+          </Glide>
 
           <div className="ml-auto flex items-center gap-0.5 text-pirate-muted">
             <button type="button" onClick={() => tool('open-command-palette')} aria-label="Ara" className={iconButton}>
@@ -150,7 +171,7 @@ export default function Header() {
             </button>
             <ThemeToggle className="hidden sm:flex" />
             {!loading && (
-              <Link href={user ? '/profile' : '/login'} className="ml-2 hidden h-11 items-center whitespace-nowrap rounded-full bg-ink/[0.08] px-5 text-sm font-semibold text-pirate-text transition-colors duration-150 hover:bg-ink/[0.14] sm:flex">
+              <Link href={user ? '/profile' : '/login'} className="btn-ghost ml-2 !hidden !px-5 !text-sm sm:!inline-flex">
                 <span className="max-w-28 truncate">{user ? user.name || user.username : 'Giriş Yap'}</span>
               </Link>
             )}
@@ -161,7 +182,7 @@ export default function Header() {
               aria-expanded={menuOpen}
               className={`${iconButton} -mr-2.5 text-pirate-text lg:hidden`}
             >
-              {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              <span aria-hidden className="burger"><i /><i /></span>
             </button>
           </div>
         </div>
@@ -171,25 +192,26 @@ export default function Header() {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             data-lenis-prevent
-            className="fixed inset-0 z-[45] overflow-y-auto bg-ocean-deep px-5 pb-32 pt-20 sm:px-6 sm:pt-24 lg:hidden"
+            className="menu-open fixed inset-0 z-[45] overflow-y-auto bg-ocean-deep px-5 pb-32 pt-20 sm:px-6 sm:pt-24 lg:hidden"
           >
             <nav aria-label="Menü">
-              <ul>
+              <ul className="cascade">
                 {MAIN_LINKS.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} onClick={close} className="block py-2.5 text-3xl font-bold tracking-[-0.03em] text-pirate-text">{link.label}</Link>
+                    <Link href={link.href} onClick={close} aria-current={pathname.startsWith(link.href) ? 'page' : undefined} className="menu-link flex items-center justify-between gap-4 py-2 text-3xl font-bold tracking-[-0.03em] text-pirate-text">
+                      {link.label}
+                      <Emblem name={emblemFor(link.href)} className="mr-2 h-11 w-11" />
+                    </Link>
                   </li>
                 ))}
               </ul>
-              <ul className="mt-8 grid grid-cols-2 gap-x-4 border-t border-ink/10 pt-6">
+              <ul className="cascade mt-8 grid grid-cols-2 gap-x-4 border-t border-ink/10 pt-6">
                 {[...WIKI_LINKS, { label: 'Hakkında', href: '/about' }].map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} onClick={close} className="block py-2.5 text-base font-medium text-pirate-muted">{link.label}</Link>
+                    <Link href={link.href} onClick={close} aria-current={pathname.startsWith(link.href) ? 'page' : undefined} className="menu-link block py-2.5 text-base font-medium text-pirate-muted aria-[current]:text-pirate-text">{link.label}</Link>
                   </li>
                 ))}
               </ul>

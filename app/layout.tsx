@@ -10,6 +10,7 @@ import { SITE_STATS } from '@/lib/constants/stats'
 import '@/lib/env'
 import './globals.css'
 import './cards.css'
+import './details.css'
 
 /* Tek yazı ailesi: Manrope. */
 const manrope = Manrope({

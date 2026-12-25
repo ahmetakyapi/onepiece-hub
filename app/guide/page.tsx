@@ -62,7 +62,7 @@ export default function GuidePage() {
         <Section title="Bitirince Nereden Devam?" note={`Son güncelleme: ${formatDate(STATUS_AS_OF)}.`}>
           <dl className="fx-rise fx-row grid gap-3 sm:gap-5 lg:grid-cols-3">
             {AFTER.map((step) => (
-              <div key={step.title} className="card card-pad">
+              <div key={step.title} className="card mark card-pad">
                 <dt className="text-xl font-bold text-pirate-text">{step.title}</dt>
                 <dd className="mt-2 text-base text-pirate-muted">
                   <span className="text-pirate-text">{step.where}.</span> {step.text}
@@ -75,10 +75,10 @@ export default function GuidePage() {
         <Section title="Sık Sorulanlar">
           <div className="fx-rise max-w-3xl space-y-3">
             {QUESTIONS.map((item) => (
-              <details key={item.q} className="card group px-5">
+              <details key={item.q} className="card fold group px-5">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold text-pirate-text [&::-webkit-details-marker]:hidden">
                   {item.q}
-                  <ChevronDown aria-hidden className="h-5 w-5 flex-shrink-0 text-pirate-muted transition-transform duration-200 group-open:rotate-180" />
+                  <ChevronDown aria-hidden className="h-5 w-5 flex-shrink-0 text-pirate-muted transition-transform duration-300 group-open:rotate-180" />
                 </summary>
                 <p className="after-title pb-5 text-base text-pirate-muted">{item.a}</p>
               </details>

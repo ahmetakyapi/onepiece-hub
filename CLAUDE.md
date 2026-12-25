@@ -85,9 +85,25 @@ beyaz ya da krem zemin YOK.
   sayfada üçü birden buradan beslenir.
 - **Süzgeç** `related/SearchField` + `related/FilterChip` (`FilterSelect`);
   yan yana çip dizisi yapma. Sonuç yoksa `related/NoResults`.
+  `FilterSelect` kendi açılır listemiz (klavye, harfle atlama); yerel `<select>`
+  canlandırılamadığı için kullanılmaz.
 - Sayfa kabı `.page`; başı `wiki/PageHero` (liste, `emblem`) ya da
   `related/DetailHero`; bölüm `related/Section`; önceki/sonraki
   `related/Neighbors`; portre kartı `related/PortraitCard`; iskelet `ui/Skeleton`.
+
+### Menüler ve küçük parçalar (`app/details.css`)
+
+Sahibinin isteği: her menü, her bölüm, her ayrıntı hareketli ve tepkili.
+Yeni parça aşağıdakilerden birini kullanır, yalnız renk değiştiren hover yazma.
+- **Kayan zemin** `motion/Glide.tsx`: kap `Glide`, öğe `data-g`, seçili
+  `data-on`. Üst menü, alt çubuk, arama, süzgeç, bölüm listesi hep bu.
+- **Süzülen liste** `motion/Sift.tsx`: süzgeç ya da sıralama değişince kartlar
+  yeni yerine kayar. `sift` görünen öğelerin kimliği; çocuklar `key`li olmalı.
+- `.cascade` sırayla gelen satırlar · `.unroll` açılan menü · `.ico` simge
+  düğmesi · `.press` basınca küçülme · `.link-line` (`is-set` hep çizgili) metin
+  bağlantısı · `.slide` altbilgi · `.chip` · `.mark` bilgi kutusunun altın kenarı ·
+  `.fx-read` okudukça aydınlanan paragraf · `.fold` açılır soru · `.sheet` pencere.
+- Tema, düğmeden yayılan daireyle değişir (`ThemeToggle` → `wipe`).
 
 ### Sayfa imzaları
 

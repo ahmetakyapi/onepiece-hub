@@ -33,7 +33,7 @@ export default function AboutPage() {
       </PageHero>
       <dl className="fx-sides grid gap-3 sm:gap-5 md:grid-cols-2">
         {FACTS.map((f) => (
-          <div key={f.title} className="card card-pad">
+          <div key={f.title} className="card mark card-pad">
             <dt className="text-xl font-semibold text-pirate-text">{f.title}</dt>
             <dd className="mt-2 text-base text-pirate-muted">{f.text}</dd>
           </div>
@@ -41,7 +41,7 @@ export default function AboutPage() {
         <div className="card card-pad md:col-span-2">
           <dt className="text-xl font-semibold text-pirate-text">Kim yapıyor?</dt>
           <dd className="text-lg text-pirate-muted">
-            <a href="https://github.com/ahmetakyapi" target="_blank" rel="noopener noreferrer" className="text-pirate-text underline decoration-ink/25 underline-offset-4">ahmetakyapi</a>
+            <a href="https://github.com/ahmetakyapi" target="_blank" rel="noopener noreferrer" className="link-line is-set text-pirate-text">ahmetakyapi</a>
           </dd>
         </div>
       </dl>

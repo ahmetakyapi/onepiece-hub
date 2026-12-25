@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import Sift from '@/components/motion/Sift'
 import FilterChip, { FilterRail } from '@/components/related/FilterChip'
 import { QUIZZES } from '@/lib/constants/quizzes'
 import { ARCS } from '@/lib/constants/arcs'
@@ -77,13 +78,13 @@ export default function QuizHub() {
         {SEAS.map((s) => <FilterChip key={s.id} active={sea === s.id} onClick={() => setSea(s.id)} label={s.label} />)}
       </FilterRail>
 
-      <ul key={sea} className="fx-flip fx-row mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+      <Sift as="ul" sift={visible.map(({ arc }) => arc.slug).join()} className="fx-flip fx-row mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
         {visible.map(({ arc, questionCount }) => (
           <li key={arc.slug}>
             <QuizCard slug={arc.slug} name={arc.name} questionCount={questionCount} best={best?.[arc.slug]} />
           </li>
         ))}
-      </ul>
+      </Sift>
 
       {collapsed && (
         <button type="button" onClick={() => setExpanded(true)} className="btn-ghost mx-auto mt-12 flex">Daha Fazla Göster</button>

@@ -16,6 +16,14 @@ export default function Sheet({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
 
+  /* Kapanış da canlanır; animasyon yoksa (hareket azaltma) hemen kapanır */
+  const close = () => {
+    const dialog = ref.current
+    if (!dialog || dialog.dataset.closing) return
+    dialog.dataset.closing = 'true'
+    Promise.allSettled(dialog.getAnimations().map((a) => a.finished)).then(onClose)
+  }
+
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -35,21 +43,22 @@ export default function Sheet({
       data-lenis-prevent
       onCancel={(e) => {
         e.preventDefault()
-        onClose()
+        close()
       }}
       onClick={(e) => {
         const target = e.target as HTMLElement
-        if (target === e.currentTarget || target.closest('a')) onClose()
+        if (target.closest('a')) onClose()
+        else if (target === e.currentTarget) close()
       }}
-      className="m-auto max-h-[90dvh] w-[min(48rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-2xl bg-ocean-surface p-0 text-pirate-text backdrop:bg-black/70"
+      className="sheet m-auto max-h-[90dvh] w-[min(48rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-2xl bg-ocean-surface p-0 text-pirate-text backdrop:bg-black/70"
     >
       <div className="relative">
         <div className="pointer-events-none sticky top-0 z-20 flex h-0 justify-end">
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             aria-label="Kapat"
-            className="pointer-events-auto mr-3 mt-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ocean-surface text-pirate-muted transition-colors duration-150 hover:bg-ocean-elevated hover:text-pirate-text"
+            className="ico pointer-events-auto mr-3 mt-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ocean-surface text-pirate-muted transition-colors duration-150 hover:bg-ocean-elevated hover:text-pirate-text"
           >
             <X className="h-5 w-5" />
           </button>

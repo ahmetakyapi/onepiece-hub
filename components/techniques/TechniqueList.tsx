@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { memo, useDeferredValue, useMemo, useState } from 'react'
+import Sift from '@/components/motion/Sift'
 import { FilterSelect } from '@/components/related/FilterChip'
 import NoResults from '@/components/related/NoResults'
 import SearchField from '@/components/related/SearchField'
@@ -11,7 +12,7 @@ import { matchesSearch } from '@/lib/utils'
 import type { Technique } from './technique-data'
 
 const PAGE_SIZE = 30
-const CHIP = 'flex min-h-11 items-center gap-2 rounded-full bg-ink/[0.06] py-1 pl-1 pr-3.5 text-sm font-semibold text-pirate-text transition-colors duration-150 hover:bg-ink/[0.14]'
+const CHIP = 'chip flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm font-semibold text-pirate-text'
 
 /* Teknik kartı: üstünden kılıç izi geçer, altında kullananların yüzü. */
 const TechniqueCard = memo(function TechniqueCard({ technique }: { technique: Technique }) {
@@ -70,9 +71,9 @@ export default function TechniqueList({ techniques }: { techniques: Technique[] 
       {list.length === 0 ? (
         <NoResults title="Bu adla bir teknik yok" onReset={() => { pick(''); setQuery('') }} />
       ) : (
-        <ul className="fx-sides grid gap-3 sm:gap-5 md:grid-cols-2">
+        <Sift as="ul" sift={list.slice(0, limit).map((t) => t.id).join()} className="fx-sides grid gap-3 sm:gap-5 md:grid-cols-2">
           {list.slice(0, limit).map((t) => <li key={t.id}><TechniqueCard technique={t} /></li>)}
-        </ul>
+        </Sift>
       )}
       {list.length > limit && (
         <button type="button" onClick={() => setLimit((n) => n + PAGE_SIZE)} className="btn-ghost mx-auto mt-12 flex">Daha Fazla Göster</button>
